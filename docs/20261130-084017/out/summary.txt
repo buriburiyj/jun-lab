@@ -1,0 +1,6 @@
+sink_fast=12644.814453 sink_std=6308283.000000
+fast_inv_sqrt time: 125.481 ms
+standard 1/sqrt   time: 0.469 ms
+speedup: 0.00x
+max abs error: 3.771019e-02
+max rel error: 0.175226 %
