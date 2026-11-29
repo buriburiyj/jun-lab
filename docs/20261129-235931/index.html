@@ -1,0 +1,136 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>인터넷 데이터로 비트코인 가격 추세 분석 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>인터넷 데이터로 비트코인 가격 추세 분석 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 10번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 흥미로운 주제로 가상자산 가격 데이터를 선택하고, 코인게코 API를 통해 비트코인 최근 30일 시세를 가져와 분석했다. 파이썬으로 데이터를 수집해 최소/최대/평균 가격을 계산하고, 시작가 대비 수익률을 구했다. matplotlib으로 가격 추세 그래프를 ~/ws/out/bitcoin_30days.png에 저장했다. 결과는 포인트 721개, 최소 55711.45달러, 최대 80668.65달러, 평균 68475.29달러, 수익률 -22.34%였다. 직접 실행해 그래프 파일 생성까지 확인했다. 다음에는 여러 코인을 비교하거나 이동평균선 같은 기술적 지표를 추가해 볼 수 있다.</p><img src="out/bitcoin_30days.png">
+<h2>결과 파일</h2><ul><li><a href="out/bitcoin_30days.png">bitcoin_30days.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting computer science experiment to try on Linux Ubuntu terminal</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://en.wikipedia.org/wiki/Special:Random</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy. If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[3] shell curl -s -I https://example.com | head -5</summary><pre>curl -s -I https://example.com | head -5</pre><pre>[종료코드 0]
+HTTP/2 200 
+date: Sun, 29 Nov 2026 14:59:47 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+last-modified: Wed, 25 Nov 2026 23:44:53 GMT
+</pre></details><details><summary>[4] shell mkdir -p ~/ws/out &amp;&amp; python3 --version &amp;&amp; python3 -c &quot;import matplotlib; print(&#x27;matplotlib ok&#x27;)&quot;</summary><pre>mkdir -p ~/ws/out &amp;&amp; python3 --version &amp;&amp; python3 -c &quot;import matplotlib; print(&#x27;matplotlib ok&#x27;)&quot;</pre><pre>[종료코드 1]
+Python 3.12.16
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[5] shell pip install matplotlib --quiet &amp;&amp; python3 -c &quot;import matplotlib; print(&#x27;matplotlib installed&#x27;, matpl</summary><pre>pip install matplotlib --quiet &amp;&amp; python3 -c &quot;import matplotlib; print(&#x27;matplotlib installed&#x27;, matplotlib.__version__)&quot;</pre><pre>[종료코드 0]
+matplotlib installed 3.11.2
+</pre></details><details><summary>[6] fetch https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&amp;days=30</summary><pre></pre><pre>{&quot;prices&quot;:[[1793372400000,77184.43236547176],[1793376000000,77486.83828528521],[1793379600000,77285.24465807845],[1793383200000,77092.46351041435],[1793386800000,76586.2137605019],[1793390400000,76845.61355490993],[1793394000000,76839.07753023462],[1793397600000,76652.66901347748],[1793401200000,76871.74646408125],[1793404800000,77275.05222635057],[1793408400000,77477.25415736144],[1793412000000,77314.38750996333],[1793415600000,77366.93146700393],[1793419200000,77085.4827852216],[1793422800000,77113.74442663579],[1793426400000,77195.60075548747],[1793430000000,77315.69865487798],[1793433600000,77269.62047234968],[1793437200000,77277.78994685512],[1793440800000,77377.36191227935],[1793444400000,77341.123121468],[1793448000000,77535.35614605504],[1793451600000,77465.5828916163],[1793455200000,77451.68646801618],[1793458800000,77377.33234251698],[1793462400000,77537.92195164805],[1793466000000,77554.42273856123],[1793469600000,77654.76211436027],[1793473200000,77576.9411989402],[1793476800000,77535.30811551225],[1793480400000,77510.49176241993],[1793484000000,77633.760205466],[1793487600000,77498.59600118521],[1793491200000,77520.88632950958],[1793494800000,77636.45620416275],[1793498400000,77674.23888022012],[1793502000000,77695.27175531401],[1793505600000,77750.96175807169],[1793509200000,77770.78362539572],[1793512800000,77864.574554131],[1793516400000,77973.34844757037],[1793520000000,77945.7548703211],[1793523600000,78222.12191067704],[1793527200000,78074.87668060987],[1793530800000,77982.67119298392],[1793534400000,77924.17429892562],[1793538000000,77845.42159280961],[1793541600000,77956.65873169876],[1793545200000,77994.69678400266],[1793548800000,77923.74399100161],[1793552400000,78073.85569742564],[1793556000000,77911.63989214596],[1793559600000,77808.00490040184],[1793563200000,77731.66451559175],[1793566800000,77830.06919661908],[1793570400000,77834.14662452978],[1793574000000,77782.52147233392],[1793577600000,78293.83909746421],[1793581200000,78060.8056051
+...(중략)...
+80912],[1793797200000,78213.86685136944],[1793800800000,78288.46357552802],[1793804400000,79225.85953304294],[1793808000000,80261.2741092466],[1793811600000,80490.6358327748],[1793815200000,80397.95625080838],[1793818800000,80302.21049328243],[1793822400000,79960.04863966719],[1793826000000,80087.1475199352],[1793829600000,80175.1988973403],[1793833200000,80668.65436757113],[1793836800000,80442.71214714671],[1793840400000,80494.09479955107],[1793844000000,80637.23662374359],[1793847600000,80514.51864390814],[1793851200000,80488.87660386236],[1793854800000,80477.41331277731],[1793858400000,80354.35456679382],[1793862000000,80563.6318836917],[1793865600000,80297.23200678297],[1793869200000,80448.62671865348],[1793872800000,80397.1848829171],[1793876400000,80221.62219415704],[1793880000000,80332.02571637194],[1793883600000,79605.50745972029],[1793887200000,79599.71265187269],[1793890800000,78172.4947994866],[1793894400000,75959.96847076336],[1793898000000,76339.19843456255],[1793901600000,75809.71127101764],[1793905200000,76017.10805193972],[1793908800000,76269.03551557021],[1793912400000,76107.77539298809],[1793916000000,75773.44648627685],[1793919600000,75663.44783394283],[1793923200000,76005.50915811297],[1793926800000,76209.49763196529],[1793930400000,76043.52825101445],[1793934000000,76101.16583010495],[1793937600000,75810.55922100782],[1793941200000,75707.96553019638],[1793944800000,75617.38087634738],[1793948400000,75620.94128048554],[1793952000000,75538.15429637927],[1793955600000,75597.05918718294],[1793959200000,76093.33905855268],[1793962800000,76009.06068582393],[1793966400000,76055.05619223442],[1793970000000,75965.72275075832],[1793973600000,75828.2593009816],[1793977200000,75457.8859219142],[1793980800000,75757.32632769365],[1793984400000,75914.10237961625],[1793988000000,75693.57659537086],[1793991600000,75724.43604662163],[1793995200000,75805.87883563981],[1793998800000,75800.56619001976],[1794002400000,75843.57227174166],[1794006000000,75850.438602645</pre></details><details><summary>[7] write ~/ws/analyze_btc.py</summary><pre>import urllib.request
+import json
+import datetime
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&amp;days=30&quot;
+with urllib.request.urlopen(url, timeout=30) as r:
+    data = json.loads(r.read().decode())
+
+prices = data[&quot;prices&quot;]
+times = [datetime.datetime.fromtimestamp(p[0]/1000) for p in prices]
+vals = [p[1] for p in prices]
+
+print(&quot;포인트 수:&quot;, len(prices))
+print(&quot;최소 가격: $%.2f&quot; % min(vals))
+print(&quot;최대 가격: $%.2f&quot; % max(vals))
+print(&quot;평균 가격: $%.2f&quot; % (sum(vals)/len(vals)))
+print(&quot;시작 가격: $%.2f&quot; % vals[0])
+print(&quot;끝 가격: $%.2f&quot; % vals[-1])
+print(&quot;수익률: %.2f%%&quot; % ((vals[-1]-vals[0])/vals[0]*100))
+
+plt.figure(figsize=(10,5))
+plt.plot(times, vals, color=&#x27;orange&#x27;, linewidth=1.5)
+plt.title(&quot;Bitcoin Price (USD) - Last 30 Days&quot;)
+plt.xlabel(&quot;Date&quot;)
+plt.ylabel(&quot;Price (USD)&quot;)
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig(&quot;~/ws/out/bitcoin_30days.png&quot;, dpi=150)
+print(&quot;그래프 저장: ~/ws/out/bitcoin_30days.png&quot;)</pre><pre>저장함: analyze_btc.py (1010자)</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; python3 analyze_btc.py &amp;&amp; ls -la out/</summary><pre>cd ~/ws &amp;&amp; python3 analyze_btc.py &amp;&amp; ls -la out/</pre><pre>[종료코드 1]
+포인트 수: 721
+최소 가격: $55711.45
+최대 가격: $80668.65
+평균 가격: $68475.28
+시작 가격: $77184.43
+끝 가격: $59931.94
+수익률: -22.35%
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_btc.py&quot;, line 31, in &lt;module&gt;
+    plt.savefig(&quot;~/ws/out/bitcoin_30days.png&quot;, dpi=150)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/bitcoin_30days.png&#x27;
+</pre></details><details><summary>[9] write ~/ws/analyze_btc.py</summary><pre>import urllib.request
+import json
+import datetime
+import os
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&amp;days=30&quot;
+with urllib.request.urlopen(url, timeout=30) as r:
+    data = json.loads(r.read().decode())
+
+prices = data[&quot;prices&quot;]
+times = [datetime.datetime.fromtimestamp(p[0]/1000) for p in prices]
+vals = [p[1] for p in prices]
+
+print(&quot;포인트 수:&quot;, len(prices))
+print(&quot;최소 가격: $%.2f&quot; % min(vals))
+print(&quot;최대 가격: $%.2f&quot; % max(vals))
+print(&quot;평균 가격: $%.2f&quot; % (sum(vals)/len(vals)))
+print(&quot;시작 가격: $%.2f&quot; % vals[0])
+print(&quot;끝 가격: $%.2f&quot; % vals[-1])
+print(&quot;수익률: %.2f%%&quot; % ((vals[-1]-vals[0])/vals[0]*100))
+
+plt.figure(figsize=(10,5))
+plt.plot(times, vals, color=&#x27;orange&#x27;, linewidth=1.5)
+plt.title(&quot;Bitcoin Price (USD) - Last 30 Days&quot;)
+plt.xlabel(&quot;Date&quot;)
+plt.ylabel(&quot;Price (USD)&quot;)
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+
+outdir = os.path.expanduser(&quot;~/ws/out&quot;)
+os.makedirs(outdir, exist_ok=True)
+outpath = os.path.join(outdir, &quot;bitcoin_30days.png&quot;)
+plt.savefig(outpath, dpi=150)
+print(&quot;그래프 저장:&quot;, outpath)</pre><pre>저장함: analyze_btc.py (1108자)</pre></details><details><summary>[10] shell cd ~/ws &amp;&amp; python3 analyze_btc.py &amp;&amp; ls -la out/</summary><pre>cd ~/ws &amp;&amp; python3 analyze_btc.py &amp;&amp; ls -la out/</pre><pre>[종료코드 0]
+포인트 수: 721
+최소 가격: $55711.45
+최대 가격: $80668.65
+평균 가격: $68475.29
+시작 가격: $77184.43
+끝 가격: $59939.01
+수익률: -22.34%
+그래프 저장: /home/runner/ws/out/bitcoin_30days.png
+total 84
+drwxr-xr-x 2 runner runner  4096 Nov 29 15:00 .
+drwxr-xr-x 3 runner runner  4096 Nov 29 15:00 ..
+-rw-r--r-- 1 runner runner 74946 Nov 29 15:00 bitcoin_30days.png
+</pre></details></html>
