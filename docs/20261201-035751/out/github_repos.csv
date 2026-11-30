@@ -1,0 +1,21 @@
+full_name,stars,forks,open_issues,language,description
+public-apis/public-apis,502250,56611,3055,Python,A collective list of free APIs
+EbookFoundation/free-programming-books,402529,67311,139,Python,:books: Freely available programming books
+donnemartin/system-design-primer,379850,59434,647,Python,Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards.
+vinta/awesome-python,338157,29165,19,Python,"The definitive list that answers ""I want to do X in Python, which tool should I use?"""
+practical-tutorials/project-based-learning,290751,36889,214,Python,Curated list of project-based tutorials
+NousResearch/hermes-agent,267233,60775,54645,Python,The agent that grows with you
+TheAlgorithms/Python,226565,51370,165,Python,All Algorithms implemented in Python
+yt-dlp/yt-dlp,211859,18793,2801,Python,A feature-rich command-line audio/video downloader
+anthropics/skills,202719,23732,1599,Python,Public repository for Agent Skills
+microsoft/markitdown,199125,15131,847,Python,Python tool for converting files and office documents to Markdown.
+521xueweihan/HelloGitHub,192153,13428,1597,Python,":octocat: 分享 GitHub 上有趣、入门级的开源项目。Share interesting, entry-level open source projects on GitHub."
+Significant-Gravitas/AutoGPT,188233,45817,816,Python,"AutoGPT is the vision of accessible AI for everyone, to use and to build on. Our mission is to provide the tools, so that you can focus on what matters."
+huggingface/transformers,169435,35343,1232,Python,"🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training. "
+AUTOMATIC1111/stable-diffusion-webui,165416,30975,2511,Python,Stable Diffusion web UI
+langgenius/dify,162170,25610,1344,Python,"Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack."
+langflow-ai/langflow,157039,10473,1391,Python,Langflow is a powerful tool for building and deploying AI-powered agents and workflows.
+nextlevelbuilder/ui-ux-pro-max-skill,156301,16479,90,Python,An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.
+Graphify-Labs/graphify,155372,14967,1740,Python,"Turn any codebase, with its docs, SQL schemas, configs, and PDFs, into a queryable knowledge graph. A /graphify skill for Claude Code, Cursor, Codex, and Gemini CLI: local deterministic AST parsing, every edge explained, no vector store."
+github/spec-kit,153110,13754,279,Python,💫 Toolkit to help you get started with SDD or any other process!
+langchain-ai/langchain,150194,25215,795,Python,The agent engineering platform.

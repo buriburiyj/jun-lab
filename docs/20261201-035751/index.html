@@ -1,0 +1,95 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 인기 Python 저장소 분석</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>GitHub 인기 Python 저장소 분석</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 13번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 흥미로운 주제로 GitHub 인기 Python 저장소를 선택했다. GitHub API에서 언어가 Python인 저장소를 별 개수 내림차순으로 상위 20개 수집해 ~/ws/out/github_repos.csv에 저장했다. 수집 결과 저장소 수는 20개이며, 가장 많은 별을 받은 저장소는 public-apis/public-apis로 약 50만 2천 개였다. 다음으로 EbookFoundation/free-programming-books 약 40만 2천 개, donnemartin/system-design-primer 약 37만 9천 개, vinta/awesome-python 약 33만 8천 개 순이었다. matplotlib로 별 개수 가로 막대 그래프를 ~/ws/out/github_stars.png로 저장했다. 알게 된 점은 GitHub API는 User-Agent 헤더만 있으면 인증 없이도 공개 저장소 정보를 쉽게 가져올 수 있다는 점이다. 다음에 해 볼 것은 저장소 설명 텍스트에서 자주 나오는 키워드를 분석하거나, 저장소 업데이트 주기별로 인기도 변화를 살펴보는 것이다.</p><img src="out/github_stars.png">
+<h2>결과 파일</h2><ul><li><a href="out/github_repos.csv">github_repos.csv</a></li><li><a href="out/github_stars.png">github_stars.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search Project Gutenberg 인기 도서 텍스트 데이터 분석 주제</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://www.gutenberg.org/</summary><pre></pre><pre>오류: HTTP Error 503: Service Unavailable</pre></details><details><summary>[3] shell curl -s -o /dev/null -w &quot;%{http_code}&quot; https://www.gutenberg.org/ ; echo
+</summary><pre>curl -s -o /dev/null -w &quot;%{http_code}&quot; https://www.gutenberg.org/ ; echo
+</pre><pre>[종료코드 0]
+503
+</pre></details><details><summary>[4] fetch https://example.com</summary><pre></pre><pre>Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</pre></details><details><summary>[5] fetch https://en.wikipedia.org/w/api.php?action=query&amp;list=search&amp;srsearch=python&amp;format=json</summary><pre></pre><pre>{&quot;batchcomplete&quot;:&quot;&quot;,&quot;continue&quot;:{&quot;sroffset&quot;:10,&quot;continue&quot;:&quot;-||&quot;},&quot;query&quot;:{&quot;searchinfo&quot;:{&quot;totalhits&quot;:13603},&quot;search&quot;:[{&quot;ns&quot;:0,&quot;title&quot;:&quot;Python (programming language)&quot;,&quot;pageid&quot;:23862,&quot;size&quot;:138788,&quot;wordcount&quot;:11050,&quot;snippet&quot;:&quot; Python is a high-level, general-purpose programming language that emphasizes code readability, simplicity, and ease-of-writing with the use of significant&quot;,&quot;timestamp&quot;:&quot;2026-11-30T09:27:44Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;Monty Python&quot;,&quot;pageid&quot;:18942,&quot;size&quot;:190648,&quot;wordcount&quot;:19422,&quot;snippet&quot;:&quot;Monty Python , also known as the Pythons , were a British comedy troupe formed in 1969 consisting of Graham Chapman, John Cleese, Terry Gilliam, Eric Idle&quot;,&quot;timestamp&quot;:&quot;2026-11-28T09:48:05Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;Python&quot;,&quot;pageid&quot;:46332325,&quot;size&quot;:2264,&quot;wordcount&quot;:312,&quot;snippet&quot;:&quot;Look up Python \u00a0or python in Wiktionary, the free dictionary. Python may refer to: Pythonidae, a family of nonvenomous snakes found in Africa, Asia, and&quot;,&quot;timestamp&quot;:&quot;2026-10-23T17:52:28Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;Python (codename)&quot;,&quot;pageid&quot;:53672527,&quot;size&quot;:5526,&quot;wordcount&quot;:614,&quot;snippet&quot;:&quot; Python was a Cold War contingency plan of the British Government for the continuity of government in the event of nuclear war. Following the report of&quot;,&quot;timestamp&quot;:&quot;2025-04-24T01:38:59Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;Ball python&quot;,&quot;pageid&quot;:271890,&quot;size&quot;:24524,&quot;wordcount&quot;:2547,&quot;snippet&quot;:&quot;The ball python ( Python regius), also called the royal python , is a python species native to West and Central Africa, where it lives in grasslands, shrublands&quot;,&quot;timestamp&quot;:&quot;2026-11-01T12:42:45Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;Reticulated python&quot;,&quot;pageid&quot;:88595,&quot;size&quot;:55644,&quot;wordcount&quot;:5951,&quot;snippet&quot;:&quot;The reticulated python (Malayopython reticulatus) is a python species native to South and Southeast Asia. The mainland subspecies is the world&#x27;s longest&quot;,&quot;timestamp&quot;:&quot;2026-11-29T18:48:08Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;History of Python&quot;,&quot;pageid&quot;:21356332,&quot;size&quot;:59890,&quot;wordcount&quot;:4348,&quot;snippet&quot;:&quot;The programming language Python was conceived in the late 1980s, and its implementation was started in December 1989 by Guido van Rossum at CWI in the&quot;,&quot;timestamp&quot;:&quot;2026-11-28T21:03:19Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;Burmese python&quot;,&quot;pageid&quot;:819149,&quot;size&quot;:43991,&quot;wordcount&quot;:5000,&quot;snippet&quot;:&quot;The Burmese python ( Python bivittatus) is one of the largest species of snakes. It is native to a large area of Southeast Asia and is listed as Vulnerable&quot;,&quot;timestamp&quot;:&quot;2026-11-24T23:20:54Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;Indian python&quot;,&quot;pageid&quot;:2032271,&quot;size&quot;:16237,&quot;wordcount&quot;:1534,&quot;snippet&quot;:&quot;The Indian python ( Python molurus) is a large python species native to tropical and subtropical regions of the Indian subcontinent and Southeast Asia&quot;,&quot;timestamp&quot;:&quot;2026-11-23T14:04:40Z&quot;},{&quot;ns&quot;:0,&quot;title&quot;:&quot;Monty Python and the Holy Grail&quot;,&quot;pageid&quot;:19701,&quot;size&quot;:62498,&quot;wordcount&quot;:6412,&quot;snippet&quot;:&quot;Monty Python and the Holy Grail is a 1975 British comedy film based on the Arthurian legend, written and performed by the Monty Python comedy group (Graham&quot;,&quot;timestamp&quot;:&quot;2026-11-16T19:23:13Z&quot;}]}}</pre></details><details><summary>[6] shell python3 --version &amp;&amp; pip3 list 2&gt;/dev/null | head -20 &amp;&amp; mkdir -p ~/ws/out
+</summary><pre>python3 --version &amp;&amp; pip3 list 2&gt;/dev/null | head -20 &amp;&amp; mkdir -p ~/ws/out
+</pre><pre>[종료코드 0]
+Python 3.12.16
+Package Version
+------- -------
+pip     26.3
+</pre></details><details><summary>[7] fetch https://en.wikipedia.org/w/api.php?action=query&amp;list=search&amp;srsearch=machine%20learning&amp;format=json</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy. If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[8] fetch https://api.github.com/search/repositories?q=python&amp;sort=stars&amp;order=desc&amp;per_page=5</summary><pre></pre><pre>{ &quot;total_count&quot;: 7743290, &quot;incomplete_results&quot;: false, &quot;items&quot;: [ { &quot;id&quot;: 1209966933, &quot;node_id&quot;: &quot;R_kgDOSB6hVQ&quot;, &quot;name&quot;: &quot;rea&quot;, &quot;full_name&quot;: &quot;morluto/rea&quot;, &quot;private&quot;: false, &quot;owner&quot;: { &quot;login&quot;: &quot;morluto&quot;, &quot;id&quot;: 76467478, &quot;node_id&quot;: &quot;MDQ6VXNlcjc2NDY3NDc4&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/76467478?v=4&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/morluto&quot;, &quot;html_url&quot;: &quot;https://github.com/morluto&quot;, &quot;followers_url&quot;: &quot;https://api.github.com/users/morluto/followers&quot;, &quot;following_url&quot;: &quot;https://api.github.com/users/morluto/following{/other_user}&quot;, &quot;gists_url&quot;: &quot;https://api.github.com/users/morluto/gists{/gist_id}&quot;, &quot;starred_url&quot;: &quot;https://api.github.com/users/morluto/starred{/owner}{/repo}&quot;, &quot;subscriptions_url&quot;: &quot;https://api.github.com/users/morluto/subscriptions&quot;, &quot;organizations_url&quot;: &quot;https://api.github.com/users/morluto/orgs&quot;, &quot;repos_url&quot;: &quot;https://api.github.com/users/morluto/repos&quot;, &quot;events_url&quot;: &quot;https://api.github.com/users/morluto/events{/privacy}&quot;, &quot;received_events_url&quot;: &quot;https://api.github.com/users/morluto/received_events&quot;, &quot;type&quot;: &quot;User&quot;, &quot;user_view_type&quot;: &quot;public&quot;, &quot;site_admin&quot;: false }, &quot;html_url&quot;: &quot;https://github.com/morluto/rea&quot;, &quot;description&quot;: &quot;Reverse engineer anything with agents, from app behavior down to native binaries.&quot;, &quot;fork&quot;: false, &quot;url&quot;: &quot;https://api.github.com/repos/morluto/rea&quot;, &quot;forks_url&quot;: &quot;https://api.github.com/repos/morluto/rea/forks&quot;, &quot;keys_url&quot;: &quot;https://api.github.com/repos/morluto/rea/keys{/key_id}&quot;, &quot;collaborators_url&quot;: &quot;https://api.github.com/repos/morluto/rea/collaborators{/collaborator}&quot;, &quot;teams_url&quot;: &quot;https://api.github.com/repos/morluto/rea/teams&quot;, &quot;hooks_url&quot;: &quot;https://api.github.com/repos/morluto/rea/hooks&quot;, &quot;issue_events_url&quot;: &quot;https://api.github.com/repos/morluto/rea/issues/events{/number}&quot;, &quot;events_url&quot;: &quot;https://api.github.com/repos/morluto/rea/events&quot;, &quot;assignees_url&quot;: &quot;https://api.github.com/repos/morluto/rea/assignees{/user}&quot;, &quot;branches_url&quot;: &quot;https://api.github.com/repos/morluto/rea/br
+...(중략)...
+, &quot;deployments_url&quot;: &quot;https://api.github.com/repos/morluto/rea/deployments&quot;, &quot;created_at&quot;: &quot;2026-04-14T00:51:32Z&quot;, &quot;updated_at&quot;: &quot;2026-11-30T18:58:10Z&quot;, &quot;pushed_at&quot;: &quot;2026-11-30T18:57:18Z&quot;, &quot;git_url&quot;: &quot;git://github.com/morluto/rea.git&quot;, &quot;ssh_url&quot;: &quot;git@github.com:morluto/rea.git&quot;, &quot;clone_url&quot;: &quot;https://github.com/morluto/rea.git&quot;, &quot;svn_url&quot;: &quot;https://github.com/morluto/rea&quot;, &quot;homepage&quot;: &quot;https://rea.tools&quot;, &quot;size&quot;: 247060, &quot;stargazers_count&quot;: 484567, &quot;watchers_count&quot;: 484567, &quot;language&quot;: &quot;TypeScript&quot;, &quot;has_issues&quot;: true, &quot;has_projects&quot;: true, &quot;has_downloads&quot;: false, &quot;has_wiki&quot;: false, &quot;has_pages&quot;: true, &quot;has_discussions&quot;: true, &quot;forks_count&quot;: 117505, &quot;mirror_url&quot;: null, &quot;archived&quot;: false, &quot;disabled&quot;: false, &quot;open_issues_count&quot;: 1061, &quot;license&quot;: { &quot;key&quot;: &quot;mit&quot;, &quot;name&quot;: &quot;MIT License&quot;, &quot;spdx_id&quot;: &quot;MIT&quot;, &quot;url&quot;: &quot;https://api.github.com/licenses/mit&quot;, &quot;node_id&quot;: &quot;MDc6TGljZW5zZTEz&quot; }, &quot;allow_forking&quot;: true, &quot;is_template&quot;: false, &quot;web_commit_signoff_required&quot;: false, &quot;has_pull_requests&quot;: true, &quot;pull_request_creation_policy&quot;: &quot;all&quot;, &quot;topics&quot;: [ &quot;agent-skills&quot;, &quot;ai&quot;, &quot;android&quot;, &quot;claude-code&quot;, &quot;cli&quot;, &quot;cpp&quot;, &quot;dsh-plugin&quot;, &quot;html&quot;, &quot;java&quot;, &quot;javascript&quot;, &quot;linux&quot;, &quot;mcp&quot;, &quot;nodejs&quot;, &quot;python&quot;, &quot;rea&quot;, &quot;react&quot;, &quot;rust&quot;, &quot;security&quot;, &quot;touhou&quot;, &quot;typescript&quot; ], &quot;visibility&quot;: &quot;public&quot;, &quot;forks&quot;: 117505, &quot;open_issues&quot;: 1061, &quot;watchers&quot;: 484567, &quot;default_branch&quot;: &quot;main&quot;, &quot;score&quot;: 1.0 }, { &quot;id&quot;: 83222441, &quot;node_id&quot;: &quot;MDEwOlJlcG9zaXRvcnk4MzIyMjQ0MQ==&quot;, &quot;name&quot;: &quot;system-design-primer&quot;, &quot;full_name&quot;: &quot;donnemartin/system-design-primer&quot;, &quot;private&quot;: false, &quot;owner&quot;: { &quot;login&quot;: &quot;donnemartin&quot;, &quot;id&quot;: 5458997, &quot;node_id&quot;: &quot;MDQ6VXNlcjU0NTg5OTc=&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/5458997?v=4&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/donnemartin&quot;, &quot;html_url&quot;: &quot;https://github.com/donnemartin&quot;, &quot;followers_url&quot;: &quot;https://api.github.com/users/donnemartin/followers&quot;, &quot;following_url&quot;: &quot;https://api.github.com/users/donnemartin/following{/other_user}&quot;, &quot;gists_url&quot;: &quot;https://api.githu</pre></details><details><summary>[9] write collect_github.py</summary><pre>import urllib.request
+import json
+import csv
+import os
+
+url = &quot;https://api.github.com/search/repositories?q=language:python&amp;sort=stars&amp;order=desc&amp;per_page=20&quot;
+req = urllib.request.Request(url, headers={&quot;User-Agent&quot;: &quot;research-script/1.0&quot;})
+with urllib.request.urlopen(req, timeout=30) as resp:
+    data = json.load(resp)
+
+items = data.get(&quot;items&quot;, [])
+out_dir = os.path.expanduser(&quot;~/ws/out&quot;)
+os.makedirs(out_dir, exist_ok=True)
+path = os.path.join(out_dir, &quot;github_repos.csv&quot;)
+with open(path, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+    w = csv.writer(f)
+    w.writerow([&quot;full_name&quot;, &quot;stars&quot;, &quot;forks&quot;, &quot;open_issues&quot;, &quot;language&quot;, &quot;description&quot;])
+    for it in items:
+        w.writerow([
+            it.get(&quot;full_name&quot;, &quot;&quot;),
+            it.get(&quot;stargazers_count&quot;, 0),
+            it.get(&quot;forks_count&quot;, 0),
+            it.get(&quot;open_issues_count&quot;, 0),
+            it.get(&quot;language&quot;, &quot;&quot;),
+            (it.get(&quot;description&quot;) or &quot;&quot;).replace(&quot;\n&quot;, &quot; &quot;)
+        ])
+print(&quot;saved&quot;, path, &quot;count&quot;, len(items))
+</pre><pre>저장함: collect_github.py (1001자)</pre></details><details><summary>[10] shell cd ~/ws &amp;&amp; python3 collect_github.py &amp;&amp; head -5 out/github_repos.csv &amp;&amp; wc -l out/github_repos.csv
+</summary><pre>cd ~/ws &amp;&amp; python3 collect_github.py &amp;&amp; head -5 out/github_repos.csv &amp;&amp; wc -l out/github_repos.csv
+</pre><pre>[종료코드 0]
+saved /home/runner/ws/out/github_repos.csv count 20
+full_name,stars,forks,open_issues,language,description
+public-apis/public-apis,502250,56611,3055,Python,A collective list of free APIs
+EbookFoundation/free-programming-books,402529,67311,139,Python,:books: Freely available programming books
+donnemartin/system-design-primer,379850,59434,647,Python,Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards.
+vinta/awesome-python,338157,29165,19,Python,&quot;The definitive list that answers &quot;&quot;I want to do X in Python, which tool should I use?&quot;&quot;&quot;
+21 out/github_repos.csv
+</pre></details><details><summary>[11] shell pip3 install matplotlib 2&gt;&amp;1 | tail -2
+</summary><pre>pip3 install matplotlib 2&gt;&amp;1 | tail -2
+</pre><pre>[종료코드 0]
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[12] write plot_github.py</summary><pre>import csv
+import os
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+path = os.path.expanduser(&quot;~/ws/out/github_repos.csv&quot;)
+names, stars = [], []
+with open(path, encoding=&quot;utf-8&quot;) as f:
+    r = csv.DictReader(f)
+    for row in r:
+        names.append(row[&quot;full_name&quot;])
+        stars.append(int(row[&quot;stars&quot;]))
+
+plt.figure(figsize=(10, 6))
+plt.barh(names[::-1], stars[::-1], color=&quot;steelblue&quot;)
+plt.xlabel(&quot;Stars&quot;)
+plt.title(&quot;Top Python Repositories on GitHub by Stars&quot;)
+plt.tight_layout()
+out = os.path.expanduser(&quot;~/ws/out/github_stars.png&quot;)
+plt.savefig(out, dpi=150)
+print(&quot;saved&quot;, out)
+</pre><pre>저장함: plot_github.py (612자)</pre></details><details><summary>[13] shell cd ~/ws &amp;&amp; python3 plot_github.py &amp;&amp; ls -la out/
+</summary><pre>cd ~/ws &amp;&amp; python3 plot_github.py &amp;&amp; ls -la out/
+</pre><pre>[종료코드 0]
+saved /home/runner/ws/out/github_stars.png
+total 124
+drwxr-xr-x 2 runner runner   4096 Nov 30 18:59 .
+drwxr-xr-x 3 runner runner   4096 Nov 30 18:59 ..
+-rw-r--r-- 1 runner runner   2846 Nov 30 18:58 github_repos.csv
+-rw-r--r-- 1 runner runner 112126 Nov 30 18:59 github_stars.png
+</pre></details></html>
