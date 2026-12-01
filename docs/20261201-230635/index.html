@@ -1,0 +1,429 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>리눅스 nice 우선순위 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>리눅스 nice 우선순위 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 15번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>리눅스 nice 명령어의 CPU 우선순위 효과를 직접 실험했습니다. 먼저 Ubuntu 시스템 사양을 확인했고, nice 값 0부터 19까지 단독 실행했을 때는 CPU 경쟁이 없어 처리량 차이가 거의 없었습니다. 이후 백그라운드에서 CPU 집약적 작업 4개를 동시에 돌리는 상황에서 nice 0, 10, 19로 foreground 작업을 5초씩 실행해 측정한 결과, nice 0은 소수 28791개를 찾았고 nice 10은 9888개, nice 19는 5635개를 찾아 우선순위가 낮을수록 처리량이 크게 떨어졌습니다. 결과를 그래프로 만들어 ~/ws/out/nice_chart.png에 저장했고 수치는 ~/ws/out/nice_contention.txt에 기록했습니다. 알게 된 점은 nice는 CPU 자원 경쟁이 있을 때만 의미가 크며, 낮은 우선순위 프로세스는 높은 우선순위 작업에 밀려 처리량이 반 이하로 감소할 수 있다는 점입니다. 다음에는 ionice로 디스크 I/O 우선순위 효과를 측정해 볼 수 있습니다.</p><img src="out/nice_chart.png">
+<h2>결과 파일</h2><ul><li><a href="out/nice_chart.png">nice_chart.png</a></li><li><a href="out/nice_contention.txt">nice_contention.txt</a></li><li><a href="out/nice_results.txt">nice_results.txt</a></li></ul><h2>작업 기록</h2><details><summary>[1] search 재미있는 리눅스 터미널 실험 주제 네트워크 시스템</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://en.wikipedia.org/wiki/Linux</summary><pre></pre><pre>Linux - Wikipedia Jump to content Main menu Main menu move to sidebar hide Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents move to sidebar hide (Top) 1 Overview 2 History Toggle History subsection 2.1 Precursors 2.2 Creation 2.3 Copyright, trademark, and naming 2.3.1 Naming 2.4 Commercial and popular uptake 2.5 Development 3 Usage Toggle Usage subsection 3.1 Market share and uptake 4 Design Toggle Design subsection 4.1 User interface 4.2 Video input infrastructure 5 Development Toggle Development subsection 5.1 Community 5.2 Programming on Linux 5.3 Graphics and graphics design 6 Hardware support 7 Security 8 See also 9 Notes 10 References 11 External links Toggle the table of contents Linux 166 languages Acèh Afrikaans Alemannisch አማርኛ Aragonés अंगिका العربية ܐܪܡܝܐ الدارجة مصرى অসমীয়া Asturianu Azərbaycanca تۆرکجه Башҡортса Boarisch Žemaitėška Bikol Central Беларуская (тарашкевіца) Беларуская Български भोजपुरी বাংলা Brezhoneg Bosanski Basa Ugi Català 閩東語 / Mìng-dĕ̤ng-ngṳ̄ Cebuano کوردی Corsu Čeština Kaszëbsczi Cymraeg Dansk Deutsch Zazaki Dolnoserbski Ελληνικά Esperanto Español Eesti Euskara فارسی Suomi Võro Français Frysk Gaeilge Galego Avañe&#x27;ẽ 客家語 / Hak-kâ-ngî עברית हिन्दी Hrvatski Hornjoserbsce Kreyòl ayisyen Magyar Հայերեն Արեւմտահայերէն Interlingua Bahasa Indonesia Interlingue Ido Íslenska Medžuslovjansky Italiano 日本語 La .lojban. Jawa ქართული Qaraqalpaqsha Taqbaylit Қазақша ភាសាខ្មែរ ಕನ್ನಡ 한국어 کٲشُر Ripoarisch Kurdî Коми Кыргызча Latina Lëtzebuergesch Lingua Franca Nova Ligure Lombard Lingála ລາວ Lietuvių Latviešu मगही Basa Banyumasan Malagasy Māori Македонски Монгол मराठी Bahasa Melayu မြန်မာဘာသာ Nedersaksies Plattdüütsch नेपाली नेपाल भाषा Nederlands Norsk nynorsk Norsk bokmål Occitan ଓଡ଼ିଆ Ирон ਪੰਜਾਬੀ Polski Piemontèis پنجابی پ
+...(중략)...
+ing state&quot;:{&quot;wt&quot;:&quot;Current&quot;},&quot;source model&quot;:{&quot;wt&quot;:&quot;[[Open source]] ([[Linux kernel|kernel]])&quot;},&quot;released&quot;:{&quot;wt&quot;:&quot;{{start date and age|1991|9|17|df=yes}} (kernel)&lt;ref&gt;{{Cite web|url=https://www.zdnet.com/article/linus-torvalds-reveals-the-true-30th-anniversary-of-linux-code/|title=Linus Torvalds reveals the &#x27;true&#x27; anniversary of Linux code |website=[[ZDNet]] |date=September 20, 2021 |access-date=August 29, 2025}}&lt;/ref&gt;&quot;},&quot;latest release version&quot;:{&quot;wt&quot;:&quot;&lt;!-- The kernel version is displayed on the \&quot;Linux kernel\&quot; article; please don&#x27;t insert it here, as this article covers Linux kernel + userland combos. --&gt;&quot;},&quot;latest release date&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;latest preview version&quot;:{&quot;wt&quot;:&quot;&lt;!-- The kernel version is displayed on the \&quot;Linux kernel\&quot; article; please don&#x27;t insert it here, as this article covers Linux kernel + userland combos. --&gt;&quot;},&quot;latest preview date&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;marketing target&quot;:{&quot;wt&quot;:&quot;General-purpose{{efn|[[Cloud computing]], [[embedded device]]s, [[mainframe computer]]s, [[mobile device]]s, [[personal computer]]s, [[server (computing)|servers]], and [[supercomputer]]s}}&quot;},&quot;language&quot;:{&quot;wt&quot;:&quot;Multilingual&quot;},&quot;updatemodel&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;supported platforms&quot;:{&quot;wt&quot;:&quot;Various{{efn|[[DEC Alpha|Alpha]], [[ARC (processor)|ARC]], [[ARM architecture|ARM]], [[M·CORE|C-Sky]], [[Qualcomm Hexagon|Hexagon]], [[Loongson|LoongArch]], [[m68k]], [[Microblaze]], [[MIPS architecture|MIPS]], [[Nios II]], [[OpenRISC]], [[PA-RISC]], [[PowerPC]], [[Power ISA]], [[RISC-V]], [[ESA/390]], [[z/Architecture]], [[SuperH]], [[SPARC]], [[x86]], and [[Xtensa]]}} &lt;!-- Please do not include 64-bit extensions of 32-bit ISAs, e.g. sparc64, ppc64, x86-64, etc.; z/Architecture is an exception, as there&#x27;s no page for all flavors of the ISA from S/360 to z/Architecture --&gt;&quot;},&quot;kernel type&quot;:{&quot;wt&quot;:&quot;[[Monolithic kernel|Monolithic]] with [[loadable kernel module|dynamically loadable modules]]&quot;},&quot;influenced by&quot;:{&quot;wt&quot;:&quot;[[Unix]] and [[Minix]]&quot;},&quot;userland&quot;:{&quot;wt&quot;:&quot;Typically [[util-linux]]{{efn|util-linux is the standard set</pre></details><details><summary>[3] shell uname -a &amp;&amp; echo &quot;---&quot; &amp;&amp; cat /proc/cpuinfo | head -20 &amp;&amp; echo &quot;---&quot; &amp;&amp; free -h &amp;&amp; echo &quot;---&quot; &amp;&amp; df </summary><pre></pre><pre>[종료코드 0]
+Linux runnervm3lb7s 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+---
+processor	: 0
+vendor_id	: AuthenticAMD
+cpu family	: 25
+model		: 1
+model name	: AMD EPYC 7763 64-Core Processor
+stepping	: 1
+microcode	: 0xffffffff
+cpu MHz		: 3242.185
+cache size	: 512 KB
+physical id	: 0
+siblings	: 4
+core id		: 0
+cpu cores	: 2
+apicid		: 0
+initial apicid	: 0
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 13
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves user_shstk clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload umip vaes vpclmulqdq rdpid fsrm
+---
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       869Mi        14Gi        44Mi       921Mi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+---
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   58G   87G  40% /
+</pre></details><details><summary>[4] write ~/ws/cpu_nice_test.py</summary><pre>import time
+import subprocess
+import os
+import sys
+
+def heavy_work(duration=3):
+    &quot;&quot;&quot;CPU 집약적 작업: 소수 판별 반복&quot;&quot;&quot;
+    end = time.time() + duration
+    count = 0
+    n = 2
+    while time.time() &lt; end:
+        is_prime = True
+        i = 2
+        while i * i &lt;= n:
+            if n % i == 0:
+                is_prime = False
+                break
+            i += 1
+        if is_prime:
+            count += 1
+        n += 1
+    return count
+
+def run_with_nice(nice_val, duration=3):
+    cmd = [&quot;nice&quot;, &quot;-n&quot;, str(nice_val), &quot;python3&quot;, &quot;-c&quot;,
+           f&quot;import time; end=time.time()+{duration}; c=0; n=2\n&quot;
+           f&quot;while time.time()&lt;end:\n&quot;
+           f&quot;    p=True; i=2\n&quot;
+           f&quot;    while i*i&lt;=n:\n&quot;
+           f&quot;        if n%i==0: p=False; break\n&quot;
+           f&quot;        i+=1\n&quot;
+           f&quot;    if p: c+=1\n&quot;
+           f&quot;    n+=1\n&quot;
+           f&quot;print(c)&quot;]
+    start = time.time()
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=duration+10)
+    elapsed = time.time() - start
+    return elapsed, result.stdout.strip()
+
+if __name__ == &quot;__main__&quot;:
+    nice_values = [0, 5, 10, 15, 19]
+    results = []
+    for nv in nice_values:
+        elapsed, cnt = run_with_nice(nv, duration=3)
+        results.append((nv, elapsed, cnt))
+        print(f&quot;nice={nv:&gt;3} elapsed={elapsed:.3f}s prime_count={cnt}&quot;)
+
+    # 저장
+    os.makedirs(&quot;~/ws/out&quot;.replace(&quot;~&quot;, os.path.expanduser(&quot;~&quot;)), exist_ok=True)
+    with open(os.path.expanduser(&quot;~/ws/out/nice_results.txt&quot;), &quot;w&quot;) as f:
+        for nv, elapsed, cnt in results:
+            f.write(f&quot;{nv},{elapsed},{cnt}\n&quot;)
+    print(&quot;결과 저장 완료: ~/ws/out/nice_results.txt&quot;)
+</pre><pre>저장함: cpu_nice_test.py (1632자)</pre></details><details><summary>[5] shell cd ~/ws &amp;&amp; python3 cpu_nice_test.py</summary><pre></pre><pre>[종료코드 0]
+nice=  0 elapsed=3.015s prime_count=40247
+nice=  5 elapsed=3.015s prime_count=41456
+nice= 10 elapsed=3.015s prime_count=40212
+nice= 15 elapsed=3.015s prime_count=41792
+nice= 19 elapsed=3.015s prime_count=40419
+결과 저장 완료: ~/ws/out/nice_results.txt
+</pre></details><details><summary>[6] write ~/ws/nice_contention_test.py</summary><pre>import subprocess
+import time
+import os
+import sys
+
+def start_background_load(workers=4):
+    procs = []
+    code = (
+        &quot;import time; end=time.time()+60; n=2\n&quot;
+        &quot;while time.time()&lt;end:\n&quot;
+        &quot;    p=True; i=2\n&quot;
+        &quot;    while i*i&lt;=n:\n&quot;
+        &quot;        if n%i==0: p=False; break\n&quot;
+        &quot;        i+=1\n&quot;
+        &quot;    n+=1&quot;
+    )
+    for _ in range(workers):
+        p = subprocess.Popen([&quot;python3&quot;, &quot;-c&quot;, code],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        procs.append(p)
+    return procs
+
+def stop_procs(procs):
+    for p in procs:
+        p.terminate()
+    for p in procs:
+        try:
+            p.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+def run_foreground(nice_val, duration_work=5):
+    code = (
+        &quot;import time; end=time.time()+100; c=0; n=2\n&quot;
+        &quot;while time.time()&lt;end:\n&quot;
+        &quot;    p=True; i=2\n&quot;
+        &quot;    while i*i&lt;=n:\n&quot;
+        &quot;        if n%i==0: p=False; break\n&quot;
+        &quot;        i+=1\n&quot;
+        &quot;    if p: c+=1\n&quot;
+        &quot;    n+=1\n&quot;
+        &quot;print(c)&quot;
+    )
+    # Run for fixed wall time, count how many primes found (throughput proxy)
+    start = time.time()
+    proc = subprocess.run([&quot;nice&quot;, &quot;-n&quot;, str(nice_val), &quot;python3&quot;, &quot;-c&quot;, code],
+                          capture_output=True, text=True, timeout=30)
+    elapsed = time.time() - start
+    try:
+        count = int(proc.stdout.strip())
+    except Exception:
+        count = -1
+    return elapsed, count
+
+if __name__ == &quot;__main__&quot;:
+    os.makedirs(os.path.expanduser(&quot;~/ws/out&quot;), exist_ok=True)
+    print(&quot;백그라운드 CPU 부하 시작 (4개 워커)...&quot;)
+    bg = start_background_load(workers=4)
+    time.sleep(2)  # 부하 안정화
+
+    try:
+        results = []
+        for nv in [0, 10, 19]:
+            elapsed, count = run_foreground(nv)
+            results.append((nv, elapsed, count))
+            print(f&quot;nice={nv:&gt;3} elapsed={elapsed:.2f}s primes_found={count}&quot;)
+            time.sleep(1)
+
+        with open(os.path.expanduser(&quot;~/ws/out/nice_contention.txt&quot;), &quot;w&quot;) as f:
+            for nv, elapsed, count in results:
+                f.write(f&quot;{nv},{elapsed:.2f},{count}\n&quot;)
+        print(&quot;결과 저장: ~/ws/out/nice_contention.txt&quot;)
+    finally:
+        stop_procs(bg)
+        print(&quot;백그라운드 프로세스 종료&quot;)
+</pre><pre>저장함: nice_contention_test.py (2282자)</pre></details><details><summary>[7] shell cd ~/ws &amp;&amp; python3 nice_contention_test.py</summary><pre></pre><pre>[종료코드 1]
+백그라운드 CPU 부하 시작 (4개 워커)...
+백그라운드 프로세스 종료
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/nice_contention_test.py&quot;, line 64, in &lt;module&gt;
+    elapsed, count = run_foreground(nv)
+                     ^^^^^^^^^^^^^^^^^^
+  File &quot;/home/runner/ws/nice_contention_test.py&quot;, line 46, in run_foreground
+    proc = subprocess.run([&quot;nice&quot;, &quot;-n&quot;, str(nice_val), &quot;python3&quot;, &quot;-c&quot;, code],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py&quot;, line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py&quot;, line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py&quot;, line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py&quot;, line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command &#x27;[&#x27;nice&#x27;, &#x27;-n&#x27;, &#x27;0&#x27;, &#x27;python3&#x27;, &#x27;-c&#x27;, &#x27;import time; end=time.time()+100; c=0; n=2\nwhile time.time()&lt;end:\n    p=True; i=2\n    while i*i&lt;=n:\n        if n%i==0: p=False; break\n        i+=1\n    if p: c+=1\n    n+=1\nprint(c)&#x27;]&#x27; timed out after 30 seconds
+</pre></details><details><summary>[8] write ~/ws/nice_contention_test.py</summary><pre>import subprocess
+import time
+import os
+
+def start_background_load(workers=4):
+    procs = []
+    code = (
+        &quot;import time; end=time.time()+60; n=2\n&quot;
+        &quot;while time.time()&lt;end:\n&quot;
+        &quot;    p=True; i=2\n&quot;
+        &quot;    while i*i&lt;=n:\n&quot;
+        &quot;        if n%i==0: p=False; break\n&quot;
+        &quot;        i+=1\n&quot;
+        &quot;    n+=1&quot;
+    )
+    for _ in range(workers):
+        p = subprocess.Popen([&quot;python3&quot;, &quot;-c&quot;, code],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        procs.append(p)
+    return procs
+
+def stop_procs(procs):
+    for p in procs:
+        p.terminate()
+    for p in procs:
+        try:
+            p.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+def run_foreground(nice_val, wall_seconds=5):
+    code = (
+        &quot;import time,sys; end=time.time()+%d; c=0; n=2\n&quot;
+        &quot;while time.time()&lt;end:\n&quot;
+        &quot;    p=True; i=2\n&quot;
+        &quot;    while i*i&lt;=n:\n&quot;
+        &quot;        if n%i==0: p=False; break\n&quot;
+        &quot;        i+=1\n&quot;
+        &quot;    if p: c+=1\n&quot;
+        &quot;    n+=1\n&quot;
+        &quot;print(c)&quot; % wall_seconds
+    )
+    start = time.time()
+    proc = subprocess.run([&quot;nice&quot;, &quot;-n&quot;, str(nice_val), &quot;python3&quot;, &quot;-c&quot;, code],
+                          capture_output=True, text=True, timeout=wall_seconds+10)
+    elapsed = time.time() - start
+    try:
+        count = int(proc.stdout.strip())
+    except Exception:
+        count = -1
+    return elapsed, count
+
+if __name__ == &quot;__main__&quot;:
+    os.makedirs(os.path.expanduser(&quot;~/ws/out&quot;), exist_ok=True)
+    print(&quot;백그라운드 CPU 부하 시작 (4개 워커)...&quot;)
+    bg = start_background_load(workers=4)
+    time.sleep(2)
+
+    try:
+        results = []
+        for nv in [0, 10, 19]:
+            elapsed, count = run_foreground(nv, wall_seconds=5)
+            results.append((nv, elapsed, count))
+            print(f&quot;nice={nv:&gt;3} elapsed={elapsed:.2f}s primes_found={count}&quot;)
+            time.sleep(1)
+
+        with open(os.path.expanduser(&quot;~/ws/out/nice_contention.txt&quot;), &quot;w&quot;) as f:
+            for nv, elapsed, count in results:
+                f.write(f&quot;{nv},{elapsed:.2f},{count}\n&quot;)
+        print(&quot;결과 저장: ~/ws/out/nice_contention.txt&quot;)
+    finally:
+        stop_procs(bg)
+        print(&quot;백그라운드 프로세스 종료&quot;)
+</pre><pre>저장함: nice_contention_test.py (2229자)</pre></details><details><summary>[9] shell cd ~/ws &amp;&amp; python3 nice_contention_test.py</summary><pre></pre><pre>[종료코드 1]
+백그라운드 CPU 부하 시작 (4개 워커)...
+백그라운드 프로세스 종료
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/nice_contention_test.py&quot;, line 62, in &lt;module&gt;
+    elapsed, count = run_foreground(nv, wall_seconds=5)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/runner/ws/nice_contention_test.py&quot;, line 33, in run_foreground
+    &quot;import time,sys; end=time.time()+%d; c=0; n=2\n&quot;
+TypeError: not enough arguments for format string
+</pre></details><details><summary>[10] write ~/ws/nice_contention_test.py</summary><pre>import subprocess
+import time
+import os
+
+def start_background_load(workers=4):
+    procs = []
+    code = (
+        &quot;import time; end=time.time()+60; n=2\n&quot;
+        &quot;while time.time()&lt;end:\n&quot;
+        &quot;    p=True; i=2\n&quot;
+        &quot;    while i*i&lt;=n:\n&quot;
+        &quot;        if n%i==0: p=False; break\n&quot;
+        &quot;        i+=1\n&quot;
+        &quot;    n+=1&quot;
+    )
+    for _ in range(workers):
+        p = subprocess.Popen([&quot;python3&quot;, &quot;-c&quot;, code],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        procs.append(p)
+    return procs
+
+def stop_procs(procs):
+    for p in procs:
+        p.terminate()
+    for p in procs:
+        try:
+            p.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+def run_foreground(nice_val, wall_seconds=5):
+    code = (
+        &quot;import time; end=time.time()+&quot;
+        + str(wall_seconds)
+        + &quot;; c=0; n=2\n&quot;
+        &quot;while time.time()&lt;end:\n&quot;
+        &quot;    p=True; i=2\n&quot;
+        &quot;    while i*i&lt;=n:\n&quot;
+        &quot;        if n%i==0: p=False; break\n&quot;
+        &quot;        i+=1\n&quot;
+        &quot;    if p: c+=1\n&quot;
+        &quot;    n+=1\n&quot;
+        &quot;print(c)&quot;
+    )
+    start = time.time()
+    proc = subprocess.run([&quot;nice&quot;, &quot;-n&quot;, str(nice_val), &quot;python3&quot;, &quot;-c&quot;, code],
+                          capture_output=True, text=True, timeout=wall_seconds+10)
+    elapsed = time.time() - start
+    try:
+        count = int(proc.stdout.strip())
+    except Exception:
+        count = -1
+    return elapsed, count
+
+if __name__ == &quot;__main__&quot;:
+    os.makedirs(os.path.expanduser(&quot;~/ws/out&quot;), exist_ok=True)
+    print(&quot;백그라운드 CPU 부하 시작 (4개 워커)...&quot;)
+    bg = start_background_load(workers=4)
+    time.sleep(2)
+
+    try:
+        results = []
+        for nv in [0, 10, 19]:
+            elapsed, count = run_foreground(nv, wall_seconds=5)
+            results.append((nv, elapsed, count))
+            print(f&quot;nice={nv:&gt;3} elapsed={elapsed:.2f}s primes_found={count}&quot;)
+            time.sleep(1)
+
+        with open(os.path.expanduser(&quot;~/ws/out/nice_contention.txt&quot;), &quot;w&quot;) as f:
+            for nv, elapsed, count in results:
+                f.write(f&quot;{nv},{elapsed:.2f},{count}\n&quot;)
+        print(&quot;결과 저장: ~/ws/out/nice_contention.txt&quot;)
+    finally:
+        stop_procs(bg)
+        print(&quot;백그라운드 프로세스 종료&quot;)
+</pre><pre>저장함: nice_contention_test.py (2249자)</pre></details><details><summary>[11] shell cd ~/ws &amp;&amp; python3 nice_contention_test.py</summary><pre></pre><pre>[종료코드 0]
+백그라운드 CPU 부하 시작 (4개 워커)...
+nice=  0 elapsed=5.05s primes_found=28791
+nice= 10 elapsed=5.24s primes_found=9888
+nice= 19 elapsed=6.62s primes_found=5635
+결과 저장: ~/ws/out/nice_contention.txt
+백그라운드 프로세스 종료
+</pre></details><details><summary>[12] write ~/ws/plot_nice.py</summary><pre>import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import os
+
+nice_vals = [0, 10, 19]
+counts = [28791, 9888, 5635]
+
+plt.figure(figsize=(6,4))
+plt.bar([str(v) for v in nice_vals], counts, color=[&quot;steelblue&quot;, &quot;orange&quot;, &quot;crimson&quot;])
+plt.xlabel(&quot;nice value&quot;)
+plt.ylabel(&quot;primes found in 5 seconds&quot;)
+plt.title(&quot;Linux nice priority under CPU contention&quot;)
+plt.grid(axis=&quot;y&quot;, alpha=0.3)
+out = os.path.expanduser(&quot;~/ws/out/nice_chart.png&quot;)
+plt.tight_layout()
+plt.savefig(out, dpi=150)
+print(&quot;저장:&quot;, out)
+</pre><pre>저장함: plot_nice.py (514자)</pre></details><details><summary>[13] shell cd ~/ws &amp;&amp; python3 plot_nice.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot_nice.py&quot;, line 1, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[14] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 215.0 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 221.2 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 215.6 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 209.8 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 203.3 MB/s  0:00:00
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[15] shell cd ~/ws &amp;&amp; python3 plot_nice.py</summary><pre></pre><pre>[종료코드 0]
+저장: /home/runner/ws/out/nice_chart.png
+</pre></details></html>
