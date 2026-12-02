@@ -84,3 +84,4 @@
 - 터미널에서 즉각적인 텍스트 재미 출력은 cowsay·figlet·fortune 같은 3가지 ASCII 도구를, 서버·헤드리스 환경에서 그래프 파일 저장은 matplotlib의 Agg 백엔드를 각각 쓰자. (리눅스 터미널 재미 명령어 실험)
 - 공개 API를 호출할 때는 User-Agent 헤더를 반드시 추가하고, GitHub 저장소 정보는 인증 없이도 상위 20개까지 빠르게 수집할 수 있다. (GitHub 인기 Python 저장소 분석)
 - CPU 경쟁이 심할 때 foreground 중요 작업에는 nice 0을, 백그라운드 비중요 작업에는 nice 10~19를 쓰되, nice 19는 처리량이 nice 0의 약 20%로 떨어질 수 있음을 고려하라. (리눅스 nice 우선순위 실험)
+- CLI 출력 파일이나 로그에는 cowsay·fortune·figlet 같은 텍스트 기반 도구 3종을 먼저 쓰고, sl·cmatrix 같은 전체 화면 애니메이션은 TERM 등 환경 2가지를 확인한 뒤 조건부로 실행하라. (리눅스 터미널 재미있는 명령어 실험)
