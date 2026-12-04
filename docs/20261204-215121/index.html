@@ -1,0 +1,231 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>포켓몬 공개 API로 스탯 시각화 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>포켓몬 공개 API로 스탯 시각화 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 10번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 흥미로운 주제로 포켓몬 공개 API(PokeAPI)를 찾아 직접 실험했다. API 키 없이 포켓몬 정보를 가져올 수 있다는 점을 확인하고, 파이썬 urllib로 피카추, 리자몽, 거북왕, 이상해꽃, snorlax, 드래곤이트, 뮤ツー, 루카리오, 겡가, 알라캄 등 10마리의 기본 경험치, 키, 몸무게 데이터를 수집했다. matplotlib으로 기본 경험치 막대그래프와 키-몸무게 산점도를 그린 뒤 ~/ws/out/pokemon_stats.png에 저장했다(파일 크기 약 90K). 결과적으로 뮤ツー의 기본 경험치가 306으로 가장 높았고, snorlax가 몸무게 4600으로 가장 무거웠다. 공개 API는 간단한 HTTP 요청만으로 유용한 데이터를 얻을 수 있어 개인 연구나 시각화 연습에 적합하다는 점을 알게 되었다. 다음에는 여러 세대 포켓몬을 더 많이 수집해 세대별 경험치 변화를 분석하거나, 타입별 분포를 시각화해 볼 수 있다.</p><img src="out/pokemon_stats.png">
+<h2>결과 파일</h2><ul><li><a href="out/pokemon_stats.png">pokemon_stats.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search free public API no key python data visualization example interesting project</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://pokeapi.co/api/v2/pokemon/pikachu</summary><pre></pre><pre>{&quot;id&quot;:25,&quot;name&quot;:&quot;pikachu&quot;,&quot;base_experience&quot;:112,&quot;height&quot;:4,&quot;is_default&quot;:true,&quot;order&quot;:35,&quot;weight&quot;:60,&quot;abilities&quot;:[{&quot;is_hidden&quot;:false,&quot;slot&quot;:1,&quot;ability&quot;:{&quot;name&quot;:&quot;static&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/ability/9/&quot;}},{&quot;is_hidden&quot;:true,&quot;slot&quot;:3,&quot;ability&quot;:{&quot;name&quot;:&quot;lightning-rod&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/ability/31/&quot;}}],&quot;past_abilities&quot;:[{&quot;generation&quot;:{&quot;name&quot;:&quot;generation-iv&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/generation/4/&quot;},&quot;abilities&quot;:[{&quot;is_hidden&quot;:true,&quot;slot&quot;:3,&quot;ability&quot;:null}]}],&quot;forms&quot;:[{&quot;name&quot;:&quot;pikachu&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/pokemon-form/25/&quot;}],&quot;game_indices&quot;:[{&quot;game_index&quot;:84,&quot;version&quot;:{&quot;name&quot;:&quot;red&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/1/&quot;}},{&quot;game_index&quot;:84,&quot;version&quot;:{&quot;name&quot;:&quot;blue&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/2/&quot;}},{&quot;game_index&quot;:84,&quot;version&quot;:{&quot;name&quot;:&quot;yellow&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/3/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;gold&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/4/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;silver&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/5/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;crystal&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/6/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;ruby&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/7/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;sapphire&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/8/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;emerald&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/9/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;firered&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/10/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;leafgreen&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/11/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;diamond&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/12/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;pearl&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/13/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;platinum&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/14/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;heartgold&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/15/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;soul
+...(중략)...
+:&quot;legends-arceus&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/39/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;scarlet&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/40/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;violet&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/41/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;the-teal-mask-scarlet&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/42/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;the-indigo-disk-scarlet&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/43/&quot;}},{&quot;game_index&quot;:84,&quot;version&quot;:{&quot;name&quot;:&quot;red-japan&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/44/&quot;}},{&quot;game_index&quot;:84,&quot;version&quot;:{&quot;name&quot;:&quot;green-japan&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/45/&quot;}},{&quot;game_index&quot;:84,&quot;version&quot;:{&quot;name&quot;:&quot;blue-japan&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/46/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;legends-za&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/47/&quot;}},{&quot;game_index&quot;:25,&quot;version&quot;:{&quot;name&quot;:&quot;mega-dimension&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/48/&quot;}}],&quot;held_items&quot;:[{&quot;item&quot;:{&quot;name&quot;:&quot;oran-berry&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/item/132/&quot;},&quot;version_details&quot;:[{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;ruby&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/7/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;sapphire&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/8/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;emerald&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/9/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;diamond&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/12/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;pearl&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/13/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;platinum&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/14/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;heartgold&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/15/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;soulsilver&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/16/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;black&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/17/&quot;}},{&quot;rarity&quot;:50,&quot;version&quot;:{&quot;name&quot;:&quot;white&quot;,&quot;url&quot;:&quot;https://pokeapi.co/api/v2/version/18/&quot;}}]},{&quot;item&quot;:{&quot;name&quot;:&quot;light-ball&quot;,&quot;url&quot;:&quot;https://pokeapi.co</pre></details><details><summary>[3] shell python3 --version &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot; &amp;&amp; mkdir -p ~/ws/</summary><pre></pre><pre>[종료코드 1]
+Python 3.12.16
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[4] shell pip install matplotlib --quiet</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[5] write ~/ws/pokemon_exp.py</summary><pre>import json
+import urllib.request
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+names = [&quot;pikachu&quot;, &quot;charizard&quot;, &quot;blastoise&quot;, &quot;venusaur&quot;, &quot;snorlax&quot;,
+         &quot;dragonite&quot;, &quot;mewtwo&quot;, &quot;lucario&quot;, &quot;gengar&quot;, &quot;alakazam&quot;]
+
+records = []
+for name in names:
+    url = f&quot;https://pokeapi.co/api/v2/pokemon/{name}&quot;
+    with urllib.request.urlopen(url, timeout=10) as r:
+        data = json.loads(r.read().decode())
+    records.append({
+        &quot;name&quot;: data[&quot;name&quot;].title(),
+        &quot;height&quot;: data[&quot;height&quot;],      # decimeters
+        &quot;weight&quot;: data[&quot;weight&quot;],      # hectograms
+        &quot;base_experience&quot;: data[&quot;base_experience&quot;],
+    })
+    print(f&quot;fetched {data[&#x27;name&#x27;]}: exp={data[&#x27;base_experience&#x27;]} h={data[&#x27;height&#x27;]} w={data[&#x27;weight&#x27;]}&quot;)
+
+# Bar chart: base experience
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+x = [r[&quot;name&quot;] for r in records]
+y = [r[&quot;base_experience&quot;] for r in records]
+axes[0].bar(x, y, color=&quot;#f0c419&quot;)
+axes[0].set_title(&quot;Base Experience by Pokemon&quot;)
+axes[0].set_xlabel(&quot;Pokemon&quot;)
+axes[0].set_ylabel(&quot;Base Experience&quot;)
+axes[0].tick_params(axis=&quot;x&quot;, rotation=45)
+
+# Scatter: height vs weight
+h = [r[&quot;height&quot;] for r in records]
+w = [r[&quot;weight&quot;] for r in records]
+axes[1].scatter(h, w, color=&quot;#e63946&quot;, s=80)
+for i, r in enumerate(records):
+    axes[1].annotate(r[&quot;name&quot;], (h[i], w[i]), textcoords=&quot;offset points&quot;, xytext=(5, 5), fontsize=8)
+axes[1].set_title(&quot;Height vs Weight&quot;)
+axes[1].set_xlabel(&quot;Height (decimeters)&quot;)
+axes[1].set_ylabel(&quot;Weight (hectograms)&quot;)
+
+plt.tight_layout()
+plt.savefig(&quot;~/ws/out/pokemon_stats.png&quot;, dpi=150)
+print(&quot;saved ~/ws/out/pokemon_stats.png&quot;)</pre><pre>저장함: pokemon_exp.py (1617자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 pokemon_exp.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/pokemon_exp.py&quot;, line 13, in &lt;module&gt;
+    with urllib.request.urlopen(url, timeout=10) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py&quot;, line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py&quot;, line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py&quot;, line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py&quot;, line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py&quot;, line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py&quot;, line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+</pre></details><details><summary>[7] write ~/ws/pokemon_exp.py</summary><pre>import json
+import urllib.request
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+names = [&quot;pikachu&quot;, &quot;charizard&quot;, &quot;blastoise&quot;, &quot;venusaur&quot;, &quot;snorlax&quot;,
+         &quot;dragonite&quot;, &quot;mewtwo&quot;, &quot;lucario&quot;, &quot;gengar&quot;, &quot;alakazam&quot;]
+
+headers = {&quot;User-Agent&quot;: &quot;Mozilla/5.0 (research; contact: example@example.com)&quot;}
+
+records = []
+for name in names:
+    url = f&quot;https://pokeapi.co/api/v2/pokemon/{name}&quot;
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=10) as r:
+        data = json.loads(r.read().decode())
+    records.append({
+        &quot;name&quot;: data[&quot;name&quot;].title(),
+        &quot;height&quot;: data[&quot;height&quot;],
+        &quot;weight&quot;: data[&quot;weight&quot;],
+        &quot;base_experience&quot;: data[&quot;base_experience&quot;],
+    })
+    print(f&quot;fetched {data[&#x27;name&#x27;]}: exp={data[&#x27;base_experience&#x27;]} h={data[&#x27;height&#x27;]} w={data[&#x27;weight&#x27;]}&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+x = [r[&quot;name&quot;] for r in records]
+y = [r[&quot;base_experience&quot;] for r in records]
+axes[0].bar(x, y, color=&quot;#f0c419&quot;)
+axes[0].set_title(&quot;Base Experience by Pokemon&quot;)
+axes[0].set_xlabel(&quot;Pokemon&quot;)
+axes[0].set_ylabel(&quot;Base Experience&quot;)
+axes[0].tick_params(axis=&quot;x&quot;, rotation=45)
+
+h = [r[&quot;height&quot;] for r in records]
+w = [r[&quot;weight&quot;] for r in records]
+axes[1].scatter(h, w, color=&quot;#e63946&quot;, s=80)
+for i, r in enumerate(records):
+    axes[1].annotate(r[&quot;name&quot;], (h[i], w[i]), textcoords=&quot;offset points&quot;, xytext=(5, 5), fontsize=8)
+axes[1].set_title(&quot;Height vs Weight&quot;)
+axes[1].set_xlabel(&quot;Height (decimeters)&quot;)
+axes[1].set_ylabel(&quot;Weight (hectograms)&quot;)
+
+plt.tight_layout()
+plt.savefig(&quot;~/ws/out/pokemon_stats.png&quot;, dpi=150)
+print(&quot;saved ~/ws/out/pokemon_stats.png&quot;)</pre><pre>저장함: pokemon_exp.py (1661자)</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; python3 pokemon_exp.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 1]
+fetched pikachu: exp=112 h=4 w=60
+fetched charizard: exp=240 h=17 w=905
+fetched blastoise: exp=239 h=16 w=855
+fetched venusaur: exp=236 h=20 w=1000
+fetched snorlax: exp=189 h=21 w=4600
+fetched dragonite: exp=270 h=22 w=2100
+fetched mewtwo: exp=306 h=20 w=1220
+fetched lucario: exp=184 h=12 w=540
+fetched gengar: exp=225 h=15 w=405
+fetched alakazam: exp=225 h=15 w=480
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/pokemon_exp.py&quot;, line 46, in &lt;module&gt;
+    plt.savefig(&quot;~/ws/out/pokemon_stats.png&quot;, dpi=150)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/pokemon_stats.png&#x27;
+</pre></details><details><summary>[9] write ~/ws/pokemon_exp.py</summary><pre>import json
+import os
+import urllib.request
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+names = [&quot;pikachu&quot;, &quot;charizard&quot;, &quot;blastoise&quot;, &quot;venusaur&quot;, &quot;snorlax&quot;,
+         &quot;dragonite&quot;, &quot;mewtwo&quot;, &quot;lucario&quot;, &quot;gengar&quot;, &quot;alakazam&quot;]
+
+headers = {&quot;User-Agent&quot;: &quot;Mozilla/5.0 (research; contact: example@example.com)&quot;}
+
+records = []
+for name in names:
+    url = f&quot;https://pokeapi.co/api/v2/pokemon/{name}&quot;
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=10) as r:
+        data = json.loads(r.read().decode())
+    records.append({
+        &quot;name&quot;: data[&quot;name&quot;].title(),
+        &quot;height&quot;: data[&quot;height&quot;],
+        &quot;weight&quot;: data[&quot;weight&quot;],
+        &quot;base_experience&quot;: data[&quot;base_experience&quot;],
+    })
+    print(f&quot;fetched {data[&#x27;name&#x27;]}: exp={data[&#x27;base_experience&#x27;]} h={data[&#x27;height&#x27;]} w={data[&#x27;weight&#x27;]}&quot;)
+
+outdir = os.path.expanduser(&quot;~/ws/out&quot;)
+os.makedirs(outdir, exist_ok=True)
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+x = [r[&quot;name&quot;] for r in records]
+y = [r[&quot;base_experience&quot;] for r in records]
+axes[0].bar(x, y, color=&quot;#f0c419&quot;)
+axes[0].set_title(&quot;Base Experience by Pokemon&quot;)
+axes[0].set_xlabel(&quot;Pokemon&quot;)
+axes[0].set_ylabel(&quot;Base Experience&quot;)
+axes[0].tick_params(axis=&quot;x&quot;, rotation=45)
+
+h = [r[&quot;height&quot;] for r in records]
+w = [r[&quot;weight&quot;] for r in records]
+axes[1].scatter(h, w, color=&quot;#e63946&quot;, s=80)
+for i, r in enumerate(records):
+    axes[1].annotate(r[&quot;name&quot;], (h[i], w[i]), textcoords=&quot;offset points&quot;, xytext=(5, 5), fontsize=8)
+axes[1].set_title(&quot;Height vs Weight&quot;)
+axes[1].set_xlabel(&quot;Height (decimeters)&quot;)
+axes[1].set_ylabel(&quot;Weight (hectograms)&quot;)
+
+plt.tight_layout()
+outpath = os.path.join(outdir, &quot;pokemon_stats.png&quot;)
+plt.savefig(outpath, dpi=150)
+print(&quot;saved&quot;, outpath)</pre><pre>저장함: pokemon_exp.py (1760자)</pre></details><details><summary>[10] shell cd ~/ws &amp;&amp; python3 pokemon_exp.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 0]
+fetched pikachu: exp=112 h=4 w=60
+fetched charizard: exp=240 h=17 w=905
+fetched blastoise: exp=239 h=16 w=855
+fetched venusaur: exp=236 h=20 w=1000
+fetched snorlax: exp=189 h=21 w=4600
+fetched dragonite: exp=270 h=22 w=2100
+fetched mewtwo: exp=306 h=20 w=1220
+fetched lucario: exp=184 h=12 w=540
+fetched gengar: exp=225 h=15 w=405
+fetched alakazam: exp=225 h=15 w=480
+saved /home/runner/ws/out/pokemon_stats.png
+total 92K
+-rw-r--r-- 1 runner runner 90K Dec  4 12:52 pokemon_stats.png
+</pre></details></html>
