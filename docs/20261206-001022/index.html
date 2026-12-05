@@ -1,0 +1,121 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>공개 REST API로 게시글 데이터 분석하기</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>공개 REST API로 게시글 데이터 분석하기</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 10번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 공개 테스트용 REST API인 JSONPlaceholder를 찾아 게시글 데이터를 직접 가져와 분석했다. curl로 API 응답을 확인한 뒤, 파이썬 스크립트로 100개 게시글의 사용자별 분포와 제목 길이를 계산했다. 사용자 10명 각각이 정확히 10개씩 게시글을 작성했고, 제목 평균 길이는 39.52자, 최대 79자, 최소 12자였다. 사용자별 게시글 수를 막대 그래프로 ~/ws/out/posts_per_user.png에 저장하고, 수치 결과를 ~/ws/out/analysis.txt에 저장했다. matplotlib가 처음에 없어 pip로 설치한 후 실행 성공했다. 다음에는 다른 공개 API(날씨, 환율 등)를 시도해 보거나, POST 요청으로 데이터 전송 실험을 해 볼 수 있다.</p><img src="out/posts_per_user.png">
+<h2>결과 파일</h2><ul><li><a href="out/analysis.txt">analysis.txt</a></li><li><a href="out/posts_per_user.png">posts_per_user.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting public REST APIs examples curl json</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://jsonplaceholder.typicode.com/posts/1</summary><pre></pre><pre>{ &quot;userId&quot;: 1, &quot;id&quot;: 1, &quot;title&quot;: &quot;sunt aut facere repellat provident occaecati excepturi optio reprehenderit&quot;, &quot;body&quot;: &quot;quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto&quot; }</pre></details><details><summary>[3] fetch https://jsonplaceholder.typicode.com/posts</summary><pre></pre><pre>[ { &quot;userId&quot;: 1, &quot;id&quot;: 1, &quot;title&quot;: &quot;sunt aut facere repellat provident occaecati excepturi optio reprehenderit&quot;, &quot;body&quot;: &quot;quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto&quot; }, { &quot;userId&quot;: 1, &quot;id&quot;: 2, &quot;title&quot;: &quot;qui est esse&quot;, &quot;body&quot;: &quot;est rerum tempore vitae\nsequi sint nihil reprehenderit dolor beatae ea dolores neque\nfugiat blanditiis voluptate porro vel nihil molestiae ut reiciendis\nqui aperiam non debitis possimus qui neque nisi nulla&quot; }, { &quot;userId&quot;: 1, &quot;id&quot;: 3, &quot;title&quot;: &quot;ea molestias quasi exercitationem repellat qui ipsa sit aut&quot;, &quot;body&quot;: &quot;et iusto sed quo iure\nvoluptatem occaecati omnis eligendi aut ad\nvoluptatem doloribus vel accusantium quis pariatur\nmolestiae porro eius odio et labore et velit aut&quot; }, { &quot;userId&quot;: 1, &quot;id&quot;: 4, &quot;title&quot;: &quot;eum et est occaecati&quot;, &quot;body&quot;: &quot;ullam et saepe reiciendis voluptatem adipisci\nsit amet autem assumenda provident rerum culpa\nquis hic commodi nesciunt rem tenetur doloremque ipsam iure\nquis sunt voluptatem rerum illo velit&quot; }, { &quot;userId&quot;: 1, &quot;id&quot;: 5, &quot;title&quot;: &quot;nesciunt quas odio&quot;, &quot;body&quot;: &quot;repudiandae veniam quaerat sunt sed\nalias aut fugiat sit autem sed est\nvoluptatem omnis possimus esse voluptatibus quis\nest aut tenetur dolor neque&quot; }, { &quot;userId&quot;: 1, &quot;id&quot;: 6, &quot;title&quot;: &quot;dolorem eum magni eos aperiam quia&quot;, &quot;body&quot;: &quot;ut aspernatur corporis harum nihil quis provident sequi\nmollitia nobis aliquid molestiae\nperspiciatis et ea nemo ab reprehenderit accusantium quas\nvoluptate dolores velit et doloremque molestiae&quot; }, { &quot;userId&quot;: 1, &quot;id&quot;: 7, &quot;title&quot;: &quot;magnam facilis autem&quot;, &quot;body&quot;: &quot;dolore placeat quibusdam ea quo vitae\nmagni quis enim qui quis quo nemo aut saepe\nquidem repellat excepturi ut quia\nsunt ut sequi eos ea sed quas&quot; }, { &quot;userId&quot;: 1, &quot;id&quot;: 8, &quot;title&quot;: &quot;dolorem dolore est ipsam&quot;, &quot;body&quot;: &quot;dignissimos aperiam dolorem qui eum\nfacilis quibusdam animi sint suscipit qui sint possimus cum\nquaerat mag
+...(중략)...
+quia\nvoluptatem quis ullam qui in alias quia est\nconsequatur magni mollitia accusamus ea nisi voluptate dicta&quot; }, { &quot;userId&quot;: 2, &quot;id&quot;: 17, &quot;title&quot;: &quot;fugit voluptas sed molestias voluptatem provident&quot;, &quot;body&quot;: &quot;eos voluptas et aut odit natus earum\naspernatur fuga molestiae ullam\ndeserunt ratione qui eos\nqui nihil ratione nemo velit ut aut id quo&quot; }, { &quot;userId&quot;: 2, &quot;id&quot;: 18, &quot;title&quot;: &quot;voluptate et itaque vero tempora molestiae&quot;, &quot;body&quot;: &quot;eveniet quo quis\nlaborum totam consequatur non dolor\nut et est repudiandae\nest voluptatem vel debitis et magnam&quot; }, { &quot;userId&quot;: 2, &quot;id&quot;: 19, &quot;title&quot;: &quot;adipisci placeat illum aut reiciendis qui&quot;, &quot;body&quot;: &quot;illum quis cupiditate provident sit magnam\nea sed aut omnis\nveniam maiores ullam consequatur atque\nadipisci quo iste expedita sit quos voluptas&quot; }, { &quot;userId&quot;: 2, &quot;id&quot;: 20, &quot;title&quot;: &quot;doloribus ad provident suscipit at&quot;, &quot;body&quot;: &quot;qui consequuntur ducimus possimus quisquam amet similique\nsuscipit porro ipsam amet\neos veritatis officiis exercitationem vel fugit aut necessitatibus totam\nomnis rerum consequatur expedita quidem cumque explicabo&quot; }, { &quot;userId&quot;: 3, &quot;id&quot;: 21, &quot;title&quot;: &quot;asperiores ea ipsam voluptatibus modi minima quia sint&quot;, &quot;body&quot;: &quot;repellat aliquid praesentium dolorem quo\nsed totam minus non itaque\nnihil labore molestiae sunt dolor eveniet hic recusandae veniam\ntempora et tenetur expedita sunt&quot; }, { &quot;userId&quot;: 3, &quot;id&quot;: 22, &quot;title&quot;: &quot;dolor sint quo a velit explicabo quia nam&quot;, &quot;body&quot;: &quot;eos qui et ipsum ipsam suscipit aut\nsed omnis non odio\nexpedita earum mollitia molestiae aut atque rem suscipit\nnam impedit esse&quot; }, { &quot;userId&quot;: 3, &quot;id&quot;: 23, &quot;title&quot;: &quot;maxime id vitae nihil numquam&quot;, &quot;body&quot;: &quot;veritatis unde neque eligendi\nquae quod architecto quo neque vitae\nest illo sit tempora doloremque fugit quod\net et vel beatae sequi ullam sed tenetur perspiciatis&quot; }, { &quot;userId&quot;: 3, &quot;id&quot;: 24, &quot;title&quot;: &quot;autem hic labore sunt dolores incidunt&quot;, &quot;body&quot;: &quot;enim et ex nulla\nomnis voluptas quia qui\nvoluptatem consequatur </pre></details><details><summary>[4] shell mkdir -p ~/ws/out</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[5] shell cat &gt; ~/ws/analyze_posts.py &lt;&lt; &#x27;EOF&#x27;</summary><pre></pre><pre>[종료코드 0]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `EOF&#x27;)
+</pre></details><details><summary>[6] shell ls -la ~/ws/ ~/ws/out/ 2&gt;/dev/null; cat ~/ws/analyze_posts.py 2&gt;/dev/null | head -5</summary><pre></pre><pre>[종료코드 0]
+/home/runner/ws/:
+total 12
+drwxr-xr-x  3 runner runner 4096 Dec  5 15:10 .
+drwxr-x--- 12 runner runner 4096 Dec  5 15:10 ..
+-rw-r--r--  1 runner runner    0 Dec  5 15:10 analyze_posts.py
+drwxr-xr-x  2 runner runner 4096 Dec  5 15:10 out
+
+/home/runner/ws/out/:
+total 8
+drwxr-xr-x 2 runner runner 4096 Dec  5 15:10 .
+drwxr-xr-x 3 runner runner 4096 Dec  5 15:10 ..
+</pre></details><details><summary>[7] write ~/ws/analyze_posts.py</summary><pre>import urllib.request, json, collections
+from pathlib import Path
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://jsonplaceholder.typicode.com/posts&quot;
+with urllib.request.urlopen(url, timeout=10) as r:
+    data = json.loads(r.read().decode())
+
+print(&quot;총 게시글 수:&quot;, len(data))
+
+counts = collections.Counter(item[&quot;userId&quot;] for item in data)
+print(&quot;사용자별 게시글 수:&quot;, dict(sorted(counts.items())))
+
+title_lens = [len(item[&quot;title&quot;]) for item in data]
+print(&quot;제목 평균 길이: %.2f&quot; % (sum(title_lens)/len(title_lens)))
+print(&quot;제목 최대 길이:&quot;, max(title_lens), &quot;최소 길이:&quot;, min(title_lens))
+
+users = sorted(counts.keys())
+vals = [counts[u] for u in users]
+plt.figure(figsize=(8,5))
+plt.bar([str(u) for u in users], vals, color=&#x27;steelblue&#x27;)
+plt.xlabel(&quot;User ID&quot;)
+plt.ylabel(&quot;Number of Posts&quot;)
+plt.title(&quot;Posts per User (JSONPlaceholder)&quot;)
+plt.tight_layout()
+outdir = Path(&quot;~/ws/out&quot;).expanduser()
+outdir.mkdir(parents=True, exist_ok=True)
+plt.savefig(outdir / &quot;posts_per_user.png&quot;, dpi=150)
+print(&quot;그래프 저장:&quot;, outdir / &quot;posts_per_user.png&quot;)
+
+result = outdir / &quot;analysis.txt&quot;
+lines = [
+    &quot;총 게시글 수: %d&quot; % len(data),
+    &quot;사용자별 게시글 수: &quot; + str(dict(sorted(counts.items()))),
+    &quot;제목 평균 길이: %.2f&quot; % (sum(title_lens)/len(title_lens)),
+    &quot;제목 최대 길이: %d&quot; % max(title_lens),
+    &quot;제목 최소 길이: %d&quot; % min(title_lens),
+]
+result.write_text(&quot;\n&quot;.join(lines), encoding=&quot;utf-8&quot;)
+print(&quot;결과 저장:&quot;, result)</pre><pre>저장함: analyze_posts.py (1392자)</pre></details><details><summary>[8] shell python3 ~/ws/analyze_posts.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_posts.py&quot;, line 3, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[9] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 177.5 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 329.4 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 258.7 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 335.7 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 332.9 MB/s  0:00:00
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[10] shell python3 ~/ws/analyze_posts.py</summary><pre></pre><pre>[종료코드 0]
+총 게시글 수: 100
+사용자별 게시글 수: {1: 10, 2: 10, 3: 10, 4: 10, 5: 10, 6: 10, 7: 10, 8: 10, 9: 10, 10: 10}
+제목 평균 길이: 39.52
+제목 최대 길이: 79 최소 길이: 12
+그래프 저장: /home/runner/ws/out/posts_per_user.png
+결과 저장: /home/runner/ws/out/analysis.txt
+</pre></details></html>
