@@ -1,0 +1,125 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>서울 날씨 데이터 수집 및 시각화 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>서울 날씨 데이터 수집 및 시각화 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 10번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>지금까지 한 일:<br>- wttr.in에서 서울 날씨 JSON 데이터를 가져와 현재 기온(8°C), 날씨 상태, 예보 일수를 확인함.<br>- `~/ws/plot_weather.py`를 작성해 matplotlib으로 기온·체감온도·강수확률 그래프를 그림.<br>- `matplotlib`을 pip로 설치하고 스크립트를 정상 실행해 `/home/runner/ws/out/seoul_weather.png`를 저장함.<br><br>막혔던 점 (이미 해결됨):<br>- 홈 디렉토리 경로를 `/home/user`로 잘못 지정해 파일을 찾지 못함 → `/home/runner`로 수정.<br>- `matplotlib` 모듈이 없어 `ModuleNotFoundError` 발생 → `pip install matplotlib`로 해결.<br><br>현재 막힌 점: 없음. 실험 완료.</p><img src="out/seoul_weather.png">
+<h2>결과 파일</h2><ul><li><a href="out/seoul_weather.png">seoul_weather.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search 흥미로운 공개 데이터셋 파이썬 시각화 우분투 실험</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://wttr.in/Seoul?format=j1</summary><pre></pre><pre>{ &quot;current_condition&quot;: [ { &quot;FeelsLikeC&quot;: &quot;7&quot;, &quot;FeelsLikeF&quot;: &quot;44&quot;, &quot;cloudcover&quot;: &quot;100&quot;, &quot;humidity&quot;: &quot;87&quot;, &quot;observation_time&quot;: &quot;10:00 PM&quot;, &quot;precipInches&quot;: &quot;0.0&quot;, &quot;precipMM&quot;: &quot;0.1&quot;, &quot;pressure&quot;: &quot;1011&quot;, &quot;pressureInches&quot;: &quot;30&quot;, &quot;temp_C&quot;: &quot;8&quot;, &quot;temp_F&quot;: &quot;47&quot;, &quot;uvIndex&quot;: &quot;0&quot;, &quot;visibility&quot;: &quot;10&quot;, &quot;visibilityMiles&quot;: &quot;6&quot;, &quot;weatherCode&quot;: &quot;176&quot;, &quot;weatherDesc&quot;: [ { &quot;value&quot;: &quot;Patchy rain nearby&quot; } ], &quot;weatherIconUrl&quot;: [ { &quot;value&quot;: &quot;https://cdn.worldweatheronline.com/images/wsymbols01_png_64/wsymbol_0025_light_rain_showers_night.png&quot; } ], &quot;winddir16Point&quot;: &quot;ENE&quot;, &quot;winddirDegree&quot;: &quot;64&quot;, &quot;windspeedKmph&quot;: &quot;10&quot;, &quot;windspeedMiles&quot;: &quot;6&quot; } ], &quot;nearest_area&quot;: [ { &quot;areaName&quot;: [ { &quot;value&quot;: &quot;Chongdong&quot; } ], &quot;country&quot;: [ { &quot;value&quot;: &quot;South Korea&quot; } ], &quot;latitude&quot;: &quot;37.567&quot;, &quot;longitude&quot;: &quot;126.967&quot;, &quot;population&quot;: &quot;0&quot;, &quot;region&quot;: [ { &quot;value&quot;: &quot;&quot; } ], &quot;weatherUrl&quot;: [ { &quot;value&quot;: &quot;https://www.worldweatheronline.com/v2/weather.aspx?q=37.567,126.967&quot; } ] } ], &quot;request&quot;: [ { &quot;query&quot;: &quot;Lat 37.57 and Lon 126.98&quot;, &quot;type&quot;: &quot;LatLon&quot; } ], &quot;weather&quot;: [ { &quot;astronomy&quot;: [ { &quot;moon_illumination&quot;: &quot;9&quot;, &quot;moon_phase&quot;: &quot;Waning Crescent&quot;, &quot;moonrise&quot;: &quot;04:50 AM&quot;, &quot;moonset&quot;: &quot;03:01 PM&quot;, &quot;sunrise&quot;: &quot;07:33 AM&quot;, &quot;sunset&quot;: &quot;05:14 PM&quot; } ], &quot;avgtempC&quot;: &quot;10&quot;, &quot;avgtempF&quot;: &quot;50&quot;, &quot;date&quot;: &quot;2026-12-06&quot;, &quot;hourly&quot;: [ { &quot;DewPointC&quot;: &quot;7&quot;, &quot;DewPointF&quot;: &quot;44&quot;, &quot;FeelsLikeC&quot;: &quot;6&quot;, &quot;FeelsLikeF&quot;: &quot;43&quot;, &quot;HeatIndexC&quot;: &quot;8&quot;, &quot;HeatIndexF&quot;: &quot;47&quot;, &quot;WindChillC&quot;: &quot;6&quot;, &quot;WindChillF&quot;: &quot;43&quot;, &quot;WindGustKmph&quot;: &quot;21&quot;, &quot;WindGustMiles&quot;: &quot;13&quot;, &quot;chanceoffog&quot;: &quot;57&quot;, &quot;chanceoffrost&quot;: &quot;0&quot;, &quot;chanceofhightemp&quot;: &quot;1&quot;, &quot;chanceofovercast&quot;: &quot;98&quot;, &quot;chanceofrain&quot;: &quot;54&quot;, &quot;chanceofremdry&quot;: &quot;35&quot;, &quot;chanceofsnow&quot;: &quot;0&quot;, &quot;chanceofsunshine&quot;: &quot;0&quot;, &quot;chanceofthunder&quot;: &quot;0&quot;, &quot;chanceofwindy&quot;: &quot;1&quot;, &quot;cloudcover&quot;: &quot;100&quot;, &quot;diffRad&quot;: &quot;0.0&quot;, &quot;humidity&quot;: &quot;92&quot;, &quot;precipInches&quot;: &quot;0.0&quot;, &quot;precipMM&quot;: &quot;0.2&quot;, &quot;pressure&quot;: &quot;1009&quot;, &quot;pressureInches&quot;: &quot;30&quot;, &quot;shortRad&quot;: &quot;0.0&quot;, &quot;tempC&quot;: &quot;8&quot;, &quot;tempF&quot;: &quot;47&quot;, &quot;time&quot;: &quot;0&quot;, &quot;uvIndex&quot;: &quot;0&quot;, &quot;visibility&quot;: &quot;2&quot;, &quot;visibilityMiles&quot;: &quot;1&quot;, &quot;weatherCode&quot;: &quot;266&quot;, &quot;weatherDesc&quot;: [
+...(중략)...
+, &quot;weatherDesc&quot;: [ { &quot;value&quot;: &quot;Patchy rain nearby&quot; } ], &quot;weatherIconUrl&quot;: [ { &quot;value&quot;: &quot;https://cdn.worldweatheronline.com/images/wsymbols01_png_64/wsymbol_0025_light_rain_showers_night.png&quot; } ], &quot;winddir16Point&quot;: &quot;ENE&quot;, &quot;winddirDegree&quot;: &quot;64&quot;, &quot;windspeedKmph&quot;: &quot;10&quot;, &quot;windspeedMiles&quot;: &quot;6&quot; }, { &quot;DewPointC&quot;: &quot;7&quot;, &quot;DewPointF&quot;: &quot;44&quot;, &quot;FeelsLikeC&quot;: &quot;8&quot;, &quot;FeelsLikeF&quot;: &quot;47&quot;, &quot;HeatIndexC&quot;: &quot;9&quot;, &quot;HeatIndexF&quot;: &quot;49&quot;, &quot;WindChillC&quot;: &quot;8&quot;, &quot;WindChillF&quot;: &quot;47&quot;, &quot;WindGustKmph&quot;: &quot;21&quot;, &quot;WindGustMiles&quot;: &quot;13&quot;, &quot;chanceoffog&quot;: &quot;0&quot;, &quot;chanceoffrost&quot;: &quot;0&quot;, &quot;chanceofhightemp&quot;: &quot;1&quot;, &quot;chanceofovercast&quot;: &quot;98&quot;, &quot;chanceofrain&quot;: &quot;26&quot;, &quot;chanceofremdry&quot;: &quot;67&quot;, &quot;chanceofsnow&quot;: &quot;0&quot;, &quot;chanceofsunshine&quot;: &quot;0&quot;, &quot;chanceofthunder&quot;: &quot;0&quot;, &quot;chanceofwindy&quot;: &quot;1&quot;, &quot;cloudcover&quot;: &quot;100&quot;, &quot;diffRad&quot;: &quot;14.3&quot;, &quot;humidity&quot;: &quot;82&quot;, &quot;precipInches&quot;: &quot;0.0&quot;, &quot;precipMM&quot;: &quot;0.0&quot;, &quot;pressure&quot;: &quot;1013&quot;, &quot;pressureInches&quot;: &quot;30&quot;, &quot;shortRad&quot;: &quot;14.4&quot;, &quot;tempC&quot;: &quot;9&quot;, &quot;tempF&quot;: &quot;49&quot;, &quot;time&quot;: &quot;900&quot;, &quot;uvIndex&quot;: &quot;0&quot;, &quot;visibility&quot;: &quot;10&quot;, &quot;visibilityMiles&quot;: &quot;6&quot;, &quot;weatherCode&quot;: &quot;176&quot;, &quot;weatherDesc&quot;: [ { &quot;value&quot;: &quot;Patchy rain nearby&quot; } ], &quot;weatherIconUrl&quot;: [ { &quot;value&quot;: &quot;https://cdn.worldweatheronline.com/images/wsymbols01_png_64/wsymbol_0009_light_rain_showers.png&quot; } ], &quot;winddir16Point&quot;: &quot;ENE&quot;, &quot;winddirDegree&quot;: &quot;68&quot;, &quot;windspeedKmph&quot;: &quot;10&quot;, &quot;windspeedMiles&quot;: &quot;6&quot; }, { &quot;DewPointC&quot;: &quot;7&quot;, &quot;DewPointF&quot;: &quot;45&quot;, &quot;FeelsLikeC&quot;: &quot;10&quot;, &quot;FeelsLikeF&quot;: &quot;49&quot;, &quot;HeatIndexC&quot;: &quot;11&quot;, &quot;HeatIndexF&quot;: &quot;52&quot;, &quot;WindChillC&quot;: &quot;10&quot;, &quot;WindChillF&quot;: &quot;49&quot;, &quot;WindGustKmph&quot;: &quot;23&quot;, &quot;WindGustMiles&quot;: &quot;14&quot;, &quot;chanceoffog&quot;: &quot;0&quot;, &quot;chanceoffrost&quot;: &quot;0&quot;, &quot;chanceofhightemp&quot;: &quot;1&quot;, &quot;chanceofovercast&quot;: &quot;98&quot;, &quot;chanceofrain&quot;: &quot;29&quot;, &quot;chanceofremdry&quot;: &quot;64&quot;, &quot;chanceofsnow&quot;: &quot;0&quot;, &quot;chanceofsunshine&quot;: &quot;0&quot;, &quot;chanceofthunder&quot;: &quot;0&quot;, &quot;chanceofwindy&quot;: &quot;1&quot;, &quot;cloudcover&quot;: &quot;100&quot;, &quot;diffRad&quot;: &quot;52.3&quot;, &quot;humidity&quot;: &quot;78&quot;, &quot;precipInches&quot;: &quot;0.0&quot;, &quot;precipMM&quot;: &quot;0.1&quot;, &quot;pressure&quot;: &quot;1014&quot;, &quot;pressureInches&quot;: &quot;30&quot;, &quot;shortRad&quot;: &quot;52.6&quot;, &quot;tempC&quot;: &quot;11&quot;, &quot;tempF&quot;: &quot;52&quot;, &quot;time&quot;: &quot;1200&quot;, &quot;uvIndex&quot;: &quot;0&quot;, &quot;visibility&quot;: &quot;10&quot;, &quot;visibilityMiles&quot;: &quot;6</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; curl -s &quot;https://wttr.in/Seoul?format=j1&quot; -o ~/ws/seoul_weather.json &amp;&amp; python3</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;/home/user/ws/seoul_weather.json&#x27;
+</pre></details><details><summary>[4] shell pwd &amp;&amp; echo $HOME &amp;&amp; ls -la ~/ws 2&gt;/dev/null || echo &quot;ws dir not found&quot;</summary><pre></pre><pre>[종료코드 0]
+/home/runner/ws
+/home/runner
+total 52
+drwxr-xr-x  3 runner runner  4096 Dec  5 23:48 .
+drwxr-x--- 12 runner runner  4096 Dec  5 23:47 ..
+drwxr-xr-x  2 runner runner  4096 Dec  5 23:47 out
+-rw-r--r--  1 runner runner 39763 Dec  5 23:48 seoul_weather.json
+</pre></details><details><summary>[5] shell python3 -c &quot;import json; d=json.load(open(&#x27;/home/runner/ws/seoul_weather.json&#x27;)); print(&#x27;현재 온도:&#x27;, d[</summary><pre></pre><pre>[종료코드 0]
+현재 온도: 8 °C
+날씨: Patchy rain nearby
+예보 일수: 3
+</pre></details><details><summary>[6] shell python3 -c &quot;</summary><pre></pre><pre>[종료코드 2]
+bash: -c: line 1: unexpected EOF while looking for matching `&quot;&#x27;
+</pre></details><details><summary>[7] write ~/ws/plot_weather.py</summary><pre>import json
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+d = json.load(open(&#x27;/home/runner/ws/seoul_weather.json&#x27;))
+
+times = []
+temps = []
+feels = []
+rains = []
+
+for day in d[&#x27;weather&#x27;]:
+    for h in day[&#x27;hourly&#x27;]:
+        t = int(h[&#x27;time&#x27;])
+        times.append(t)
+        temps.append(float(h[&#x27;tempC&#x27;]))
+        feels.append(float(h[&#x27;FeelsLikeC&#x27;]))
+        rains.append(float(h[&#x27;chanceofrain&#x27;]))
+
+fig, ax1 = plt.subplots(figsize=(10, 5))
+ax1.plot(times, temps, &#x27;o-&#x27;, color=&#x27;tab:red&#x27;, label=&#x27;Temperature (°C)&#x27;)
+ax1.plot(times, feels, &#x27;s--&#x27;, color=&#x27;tab:orange&#x27;, label=&#x27;Feels Like (°C)&#x27;)
+ax1.set_xlabel(&#x27;Hour&#x27;)
+ax1.set_ylabel(&#x27;Temperature (°C)&#x27;)
+ax1.set_xticks([0, 300, 600, 900, 1200, 1500, 1800, 2100])
+ax1.set_xticklabels([&#x27;00&#x27;, &#x27;03&#x27;, &#x27;06&#x27;, &#x27;09&#x27;, &#x27;12&#x27;, &#x27;15&#x27;, &#x27;18&#x27;, &#x27;21&#x27;])
+ax1.legend(loc=&#x27;upper left&#x27;)
+ax1.grid(True, alpha=0.3)
+
+ax2 = ax1.twinx()
+ax2.bar(times, rains, alpha=0.3, color=&#x27;tab:blue&#x27;, label=&#x27;Rain Chance (%)&#x27;)
+ax2.set_ylabel(&#x27;Rain Chance (%)&#x27;)
+ax2.legend(loc=&#x27;upper right&#x27;)
+
+plt.title(&#x27;Seoul Weather Forecast (3 Days)&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;/home/runner/ws/out/seoul_weather.png&#x27;, dpi=150)
+print(&#x27;그래프 저장 완료: /home/runner/ws/out/seoul_weather.png&#x27;)
+print(&#x27;시간:&#x27;, times)
+print(&#x27;기온:&#x27;, temps)
+print(&#x27;체감온도:&#x27;, feels)
+print(&#x27;강수확률:&#x27;, rains)
+</pre><pre>저장함: plot_weather.py (1284자)</pre></details><details><summary>[8] shell python3 ~/ws/plot_weather.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot_weather.py&quot;, line 2, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[9] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 88.6 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 135.1 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 229.6 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 118.1 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 157.6 MB/s  0:00:00
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[10] shell python3 ~/ws/plot_weather.py</summary><pre></pre><pre>[종료코드 0]
+그래프 저장 완료: /home/runner/ws/out/seoul_weather.png
+시간: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 0, 300, 600, 900, 1200, 1500, 1800, 2100, 0, 300, 600, 900, 1200, 1500, 1800, 2100]
+기온: [8.0, 8.0, 8.0, 9.0, 11.0, 12.0, 11.0, 11.0, 11.0, 11.0, 10.0, 10.0, 11.0, 10.0, 9.0, 9.0, 8.0, 8.0, 7.0, 7.0, 8.0, 9.0, 8.0, 8.0]
+체감온도: [6.0, 7.0, 7.0, 8.0, 10.0, 11.0, 10.0, 9.0, 9.0, 9.0, 8.0, 8.0, 9.0, 8.0, 7.0, 7.0, 7.0, 6.0, 5.0, 6.0, 6.0, 7.0, 6.0, 6.0]
+강수확률: [54.0, 55.0, 36.0, 26.0, 29.0, 21.0, 22.0, 23.0, 21.0, 31.0, 38.0, 28.0, 49.0, 84.0, 76.0, 71.0, 63.0, 68.0, 70.0, 56.0, 49.0, 61.0, 52.0, 53.0]
+</pre></details></html>
