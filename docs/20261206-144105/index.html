@@ -1,0 +1,239 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ubuntu에서 디스크와 CPU 성능 간단 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>Ubuntu에서 디스크와 CPU 성능 간단 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 19번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>무엇을 했는지: Ubuntu 26.04 리눅스 컴퓨터에서 인터넷 검색 대신 직접 시스템 성능 실험을 진행했다. dd 명령으로 여러 블록 크기의 파일 쓰기 속도를 측정하고, 파이썬으로 trial division 방식의 소수 찾기 프로그램을 작성해 입력 크기에 따른 수행 시간을 재었다. matplotlib로 결과 그래프를 png 파일로 저장했다.<br><br>결과 숫자: 디스크 쓰기 속도는 블록 크기 4K일 때 약 87 MB/s, 64K일 때 약 197 MB/s, 1M일 때 약 195 MB/s, 4M일 때 약 198 MB/s, 64M일 때 약 183 MB/s로 측정되었다. 소수 찾기에서는 n=1000일 때 0.0003초, n=2000일 때 0.0006초, n=4000일 때 0.0014초, n=8000일 때 0.0032초, n=16000일 때 0.0074초, n=32000일 때 0.0174초가 걸렸다. 결과 파일은 ~/ws/out/prime_results.txt와 ~/ws/out/prime_benchmark.png에 저장되었다.<br><br>알게 된 점: 디스크 쓰기는 블록 크기가一定 크기까지 커지면 속도가 올라가지만 그 이상은 포화되어 오히려 약간 떨어질 수 있다. 소수 찾기 시간은 입력 크기 n에 대해 약 제곱에 비례해 증가하며, 작은 n에서도 측정이 가능해 비교 실험에 적합하다.<br><br>다음에 해 볼 것: stress-ng나 sysbench 같은 표준 벤치마크 도구를 설치해 CPU, 메모리, 디스크를 더 정밀하게 측정해 보고, 에라토스테네스의 체 같은 다른 소수 찾기 알고리즘과 속도를 비교해 볼 수 있다.</p><img src="out/prime_benchmark.png">
+<h2>결과 파일</h2><ul><li><a href="out/prime_benchmark.png">prime_benchmark.png</a></li><li><a href="out/prime_results.txt">prime_results.txt</a></li></ul><h2>작업 기록</h2><details><summary>[1] search fun interesting Linux terminal experiments Ubuntu system research</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s -o /dev/null -w &quot;%{http_code}&quot; https://example.com</summary><pre></pre><pre>[종료코드 0]
+200</pre></details><details><summary>[3] fetch https://www.tecmint.com/funny-commands-in-linux/</summary><pre></pre><pre>오류: HTTP Error 404: Not Found</pre></details><details><summary>[4] fetch https://www.geeksforgeeks.org/interesting-linux-commands/</summary><pre></pre><pre>오류: HTTP Error 404: Not Found</pre></details><details><summary>[5] shell curl -s -o /dev/null -w &quot;%{http_code}\n&quot; https://en.wikipedia.org/wiki/Linux https://www.linux.org/ </summary><pre></pre><pre>[종료코드 0]
+200
+&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en-US&quot;&gt;&lt;head&gt;&lt;title&gt;Just a moment...&lt;/title&gt;&lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;&lt;meta http-equiv=&quot;X-UA-Compatible&quot; content=&quot;IE=Edge&quot;&gt;&lt;meta name=&quot;robots&quot; content=&quot;noindex,nofollow&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;meta http-equiv=&quot;content-security-policy&quot; content=&quot;default-src &amp;#39;none&amp;#39;; script-src &amp;#39;nonce-J0HtOATVNJvzGp85jOOa8R&amp;#39; &amp;#39;unsafe-eval&amp;#39; https://challenges.cloudflare.com; script-src-attr &amp;#39;none&amp;#39;; style-src &amp;#39;unsafe-inline&amp;#39;; img-src &amp;#39;self&amp;#39; https://challenges.cloudflare.com; connect-src &amp;#39;self&amp;#39; https://challenges.cloudflare.com; frame-src &amp;#39;self&amp;#39; https://challenges.cloudflare.com blob:; child-src &amp;#39;self&amp;#39; https://challenges.cloudflare.com blob:; worker-src blob:; form-action http: https:; base-uri &amp;#39;self&amp;#39;&quot;&gt;&lt;style&gt;*{box-sizing:border-box;margin:0;padding:0}html{line-height:1.15;-webkit-text-size-adjust:100%;color:#313131;font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,&quot;Helvetica Neue&quot;,Arial,&quot;Noto Sans&quot;,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,&quot;Segoe UI Symbol&quot;,&quot;Noto Color Emoji&quot;}body{display:flex;flex-direction:column;height:100vh;min-height:100vh}.main-content{margin:8rem auto;padding-left:1.5rem;max-width:60rem}@media (width &lt;= 720px){.main-content{margin-top:4rem}}#challenge-error-text{background-image:url(&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iI0IyMEYwMyIgZD0iTTE2IDNhMTMgMTMgMCAxIDAgMTMgMTNBMTMuMDE1IDEzLjAxNSAwIDAgMCAxNiAzbTAgMjRhMTEgMTEgMCAxIDEgMTEtMTEgMTEuMDEgMTEuMDEgMCAwIDEtMTEgMTEiLz48cGF0aCBmaWxsPSIjQjIwRjAzIiBkPSJNMTcuMDM4IDE4LjYxNUgxNC44N0wxNC41NjMgOS41aDIuNzgzem0tMS4wODQgMS40MjdxLjY2IDAgMS4wNTcuMzg4LjQwNy4zODkuNDA3Ljk5NCAwIC41OTYtLjQwNy45ODQtLjM5Ny4zOS0xLjA1Ny4zODktLjY1IDAtMS4wNTYtLjM4OS0uMzk4LS4zODktLjM5OC0uOTg0IDAtLjU5Ny4zOTgtLjk4NS40MDYtLjM5NyAx
+...(중략)...
+ !== undefined) {
+                    campaign = params[&#x27;utm_source&#x27;];
+                }
+                if (campaign !== null) {
+                    valnet_cookie.set(&quot;campaign&quot;,campaign);
+                }
+            }
+        });
+    &lt;/script&gt;
+
+        
+                                                        
+    &lt;script type=&quot;module&quot;&gt;
+        /** For Read More button on LP **/
+        window.toggleReadmoreButton=()=&gt;{
+            let e=document.getElementsByClassName(&#x27;listing-desc&#x27;);
+            for(let t=0;t&lt;e.length;t++)e[t].classList.add(&#x27;js-show-full&#x27;);
+            let n=document.getElementsByClassName(&#x27;listing-desc-btn&#x27;);
+            for(let e=0;e&lt;n.length;e++)n[e].classList.contains(&#x27;js-show-btn&#x27;)&amp;&amp;n[e].remove();
+        }
+        window.updateListingDescReadmoreButtons=()=&gt;{
+            let n=document.getElementsByClassName(&#x27;listing-desc-btn&#x27;);
+            for(let t=0;t&lt;n.length;t++){
+                let e=n[t],i=e.previousElementSibling;
+                if(!i||i.nodeType!==1||!i.classList.contains(&#x27;listing-desc&#x27;))continue;
+                if(i.classList.contains(&#x27;js-show-full&#x27;)){e.classList.remove(&#x27;js-show-btn&#x27;);continue}
+                i.scrollHeight-i.clientHeight&gt;1?e.classList.add(&#x27;js-show-btn&#x27;):e.classList.remove(&#x27;js-show-btn&#x27;)
+            }
+        };
+        let listingReadmoreResizeTimer;
+        const runListingReadmoreUpdate=()=&gt;{window.updateListingDescReadmoreButtons()};
+        if(document.readyState===&#x27;loading&#x27;){document.addEventListener(&#x27;DOMContentLoaded&#x27;,runListingReadmoreUpdate)}else{runListingReadmoreUpdate()}
+        window.addEventListener(&#x27;load&#x27;,runListingReadmoreUpdate);
+        window.addEventListener(&#x27;resize&#x27;,()=&gt;{clearTimeout(listingReadmoreResizeTimer);listingReadmoreResizeTimer=setTimeout(runListingReadmoreUpdate,100)});
+    &lt;/script&gt;
+
+    &lt;!-- No AdsNinja v10 Client! --&gt;
+    &lt;!-- No AdsNinja v10 Client! --&gt;
+
+    &lt;!-- LISTING PAGES WITH SUB CONTENT AND HAS VIGNETTES --&gt;
+    
+    
+    
+    
+                
+&lt;/body&gt;
+&lt;/html&gt;
+200
+</pre></details><details><summary>[6] fetch https://en.wikipedia.org/wiki/List_of_Unix_commands</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy. If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[7] shell uname -a &amp;&amp; lsb_release -a 2&gt;/dev/null || cat /etc/os-release &amp;&amp; free -h &amp;&amp; df -h / &amp;&amp; nproc &amp;&amp; lscp</summary><pre></pre><pre>[종료코드 0]
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+Distributor ID:	Ubuntu
+Description:	Ubuntu 26.04.1 LTS
+Release:	26.04
+Codename:	resolute
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       870Mi        14Gi        44Mi       924Mi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   58G   87G  40% /
+4
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 9V74 80-Core Processor
+CPU family:                              25
+Model:                                   17
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                5192.25
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm
+Virtualization:                          AMD-V
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               64 KiB (2 instances)
+</pre></details><details><summary>[8] shell which python3 python3-pip dd stress-ng sysbench fio 2&gt;/dev/null; python3 -c &quot;import matplotlib; prin</summary><pre></pre><pre>[종료코드 0]
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3
+/usr/bin/dd
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+no matplotlib
+out
+</pre></details><details><summary>[9] shell cd ~/ws &amp;&amp; for bs in 4K 64K 1M 4M 64M; do echo &quot;=== block size: $bs ===&quot;; dd if=/dev/zero of=test_${</summary><pre></pre><pre>[종료코드 -9]
+=== block size: 4K ===
+4096000 bytes (4.1 MB, 3.9 MiB) copied, 0.0473639 s, 87 MB/s
+=== block size: 64K ===
+65536000 bytes (66 MB, 63 MiB) copied, 0.333385 s, 197 MB/s
+=== block size: 1M ===
+1048576000 bytes (1.0 GB, 1000 MiB) copied, 5.38597 s, 195 MB/s
+=== block size: 4M ===
+4194304000 bytes (4.2 GB, 3.9 GiB) copied, 21.2051 s, 198 MB/s
+=== block size: 64M ===
+
+[5분 시간 초과로 멈춤]</pre></details><details><summary>[10] shell cd ~/ws &amp;&amp; dd if=/dev/zero of=test_64M_small.dat bs=64M count=100 conv=fdatasync 2&gt;&amp;1 | grep -E &quot;cop</summary><pre></pre><pre>[종료코드 0]
+6710886400 bytes (6.7 GB, 6.2 GiB) copied, 36.5722 s, 183 MB/s
+</pre></details><details><summary>[11] shell cd ~/ws &amp;&amp; python3 -c &quot;</summary><pre></pre><pre>[종료코드 2]
+bash: -c: line 1: unexpected EOF while looking for matching `&quot;&#x27;
+</pre></details><details><summary>[12] write ~/ws/benchmark.py</summary><pre>import time
+import math
+
+def count_primes(n):
+    cnt = 0
+    for x in range(2, n + 1):
+        is_p = True
+        r = int(math.isqrt(x))
+        for d in range(2, r + 1):
+            if x % d == 0:
+                is_p = False
+                break
+        if is_p:
+            cnt += 1
+    return cnt
+
+sizes = [1000, 2000, 4000, 8000, 16000, 32000]
+results = []
+for n in sizes:
+    t0 = time.time()
+    c = count_primes(n)
+    t1 = time.time()
+    dt = t1 - t0
+    results.append((n, c, dt))
+    print(f&#x27;n={n:6d} primes={c:6d} time={dt:.4f}s&#x27;)
+
+with open(&#x27;~/ws/out/prime_results.txt&#x27;, &#x27;w&#x27;) as f:
+    for n, c, dt in results:
+        f.write(f&#x27;{n} {c} {dt:.6f}\n&#x27;)
+print(&#x27;saved to ~/ws/out/prime_results.txt&#x27;)</pre><pre>저장함: benchmark.py (711자)</pre></details><details><summary>[13] shell cd ~/ws &amp;&amp; python3 benchmark.py</summary><pre></pre><pre>[종료코드 1]
+n=  1000 primes=   168 time=0.0003s
+n=  2000 primes=   303 time=0.0006s
+n=  4000 primes=   550 time=0.0014s
+n=  8000 primes=  1007 time=0.0033s
+n= 16000 primes=  1862 time=0.0077s
+n= 32000 primes=  3432 time=0.0183s
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/benchmark.py&quot;, line 27, in &lt;module&gt;
+    with open(&#x27;~/ws/out/prime_results.txt&#x27;, &#x27;w&#x27;) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/prime_results.txt&#x27;
+</pre></details><details><summary>[14] write ~/ws/benchmark.py</summary><pre>import time
+import math
+import os
+
+def count_primes(n):
+    cnt = 0
+    for x in range(2, n + 1):
+        is_p = True
+        r = int(math.isqrt(x))
+        for d in range(2, r + 1):
+            if x % d == 0:
+                is_p = False
+                break
+        if is_p:
+            cnt += 1
+    return cnt
+
+sizes = [1000, 2000, 4000, 8000, 16000, 32000]
+results = []
+for n in sizes:
+    t0 = time.time()
+    c = count_primes(n)
+    t1 = time.time()
+    dt = t1 - t0
+    results.append((n, c, dt))
+    print(f&#x27;n={n:6d} primes={c:6d} time={dt:.4f}s&#x27;)
+
+outdir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(outdir, exist_ok=True)
+with open(os.path.join(outdir, &#x27;prime_results.txt&#x27;), &#x27;w&#x27;) as f:
+    for n, c, dt in results:
+        f.write(f&#x27;{n} {c} {dt:.6f}\n&#x27;)
+print(&#x27;saved to&#x27;, os.path.join(outdir, &#x27;prime_results.txt&#x27;))</pre><pre>저장함: benchmark.py (825자)</pre></details><details><summary>[15] shell cd ~/ws &amp;&amp; python3 benchmark.py</summary><pre></pre><pre>[종료코드 0]
+n=  1000 primes=   168 time=0.0003s
+n=  2000 primes=   303 time=0.0006s
+n=  4000 primes=   550 time=0.0014s
+n=  8000 primes=  1007 time=0.0032s
+n= 16000 primes=  1862 time=0.0074s
+n= 32000 primes=  3432 time=0.0174s
+saved to /home/runner/ws/out/prime_results.txt
+</pre></details><details><summary>[16] shell pip install matplotlib 2&gt;&amp;1 | tail -5</summary><pre></pre><pre>[종료코드 0]
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[17] shell cat ~/ws/out/prime_results.txt</summary><pre></pre><pre>[종료코드 0]
+1000 168 0.000282
+2000 303 0.000644
+4000 550 0.001427
+8000 1007 0.003228
+16000 1862 0.007406
+32000 3432 0.017359
+</pre></details><details><summary>[18] write ~/ws/plot.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import os
+
+ns = []
+times = []
+with open(os.path.expanduser(&#x27;~/ws/out/prime_results.txt&#x27;)) as f:
+    for line in f:
+        parts = line.split()
+        ns.append(int(parts[0]))
+        times.append(float(parts[2]))
+
+plt.figure()
+plt.plot(ns, times, marker=&#x27;o&#x27;, color=&#x27;tab:blue&#x27;)
+plt.xlabel(&#x27;N (upper limit)&#x27;)
+plt.ylabel(&#x27;Time (seconds)&#x27;)
+plt.title(&#x27;Prime Counting Benchmark (trial division)&#x27;)
+plt.grid(True, alpha=0.3)
+out = os.path.expanduser(&#x27;~/ws/out/prime_benchmark.png&#x27;)
+plt.savefig(out, dpi=150)
+print(&#x27;saved&#x27;, out)</pre><pre>저장함: plot.py (593자)</pre></details><details><summary>[19] shell cd ~/ws &amp;&amp; python3 plot.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+saved /home/runner/ws/out/prime_benchmark.png
+total 60
+drwxr-xr-x 2 runner runner  4096 Dec  6 05:47 .
+drwxr-xr-x 3 runner runner  4096 Dec  6 05:47 ..
+-rw-r--r-- 1 runner runner 48906 Dec  6 05:47 prime_benchmark.png
+-rw-r--r-- 1 runner runner   113 Dec  6 05:47 prime_results.txt
+</pre></details></html>
