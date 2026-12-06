@@ -1,0 +1,436 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>수학 시뮬레이션 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>수학 시뮬레이션 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 20번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 흥미로운 주제를 찾다가 위키피디아 접근이 자동화 차단으로 어려워져, 대신 수학 시뮬레이션을 직접 실험했습니다. 파이썬과 매트플롯립을 설치하고, 몬테카를로 방법으로 원주율을 추정하고, 2차원 랜덤워크를 시각화하며, 콜라츠 추측의 정지 시간을 계산하는 코드를 ~/ws/experiment.py에 작성해 실행했습니다. 50000번의 무작위 샘플링으로 원주율은 3.13472로 추정되어 실제값 3.14159와 근접했습니다. 5000 스텝의 2차원 랜덤워크 경로를 그래프로 그렸고, 1부터 1000까지의 시작 숫자에 대한 콜라츠 정지 시간 중 최대값은 178 스텝으로 시작 숫자 871에서 나왔습니다. 세 개의 그래프는 ~/ws/out/monte_carlo_pi.png, ~/ws/out/random_walk.png, ~/ws/out/collatz.png에 저장되었습니다. 다음에는 더 많은 샘플로 원주율 추정 정확도를 높여보고, 다른 수학 현상이나 물리 시뮬레이션을 추가로 시도해 볼 수 있습니다.</p><img src="out/collatz.png"><img src="out/monte_carlo_pi.png"><img src="out/random_walk.png">
+<h2>결과 파일</h2><ul><li><a href="out/collatz.png">collatz.png</a></li><li><a href="out/monte_carlo_pi.png">monte_carlo_pi.png</a></li><li><a href="out/random_walk.png">random_walk.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting python programming experiments ubuntu linux visualization data analysis</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s -L &quot;https://en.wikipedia.org/wiki/Special:Random&quot; -o ~/ws/random_wiki.html &amp;&amp; wc -c ~/ws/ran</summary><pre></pre><pre>[종료코드 0]
+93711 /home/runner/ws/random_wiki.html
+</pre></details><details><summary>[3] shell grep -o &#x27;&lt;title&gt;[^&lt;]*&lt;/title&gt;&#x27; ~/ws/random_wiki.html | head -1</summary><pre></pre><pre>[종료코드 0]
+&lt;title&gt;Portrait of Ferdinand IV - Wikipedia&lt;/title&gt;
+</pre></details><details><summary>[4] shell python3 -c &quot;</summary><pre></pre><pre>[종료코드 2]
+bash: -c: line 1: unexpected EOF while looking for matching `&quot;&#x27;
+</pre></details><details><summary>[5] write ~/ws/extract_text.py</summary><pre>import re, html
+with open(&#x27;/home/runner/ws/random_wiki.html&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;, errors=&#x27;ignore&#x27;) as f:
+    content = f.read()
+text = re.sub(r&#x27;&lt;[^&gt;]+&gt;&#x27;, &#x27; &#x27;, content)
+text = html.unescape(text)
+text = re.sub(r&#x27;\s+&#x27;, &#x27; &#x27;, text)
+print(text[:3000])</pre><pre>저장함: extract_text.py (249자)</pre></details><details><summary>[6] shell python3 ~/ws/extract_text.py</summary><pre></pre><pre>[종료코드 0]
+ Portrait of Ferdinand IV - Wikipedia (function(){var className=&quot;client-js vector-feature-language-in-header-enabled vector-feature-language-in-main-menu-disabled vector-feature-language-in-main-page-header-disabled vector-feature-page-tools-pinned-disabled vector-feature-toc-pinned-clientpref-1 vector-feature-main-menu-pinned-disabled vector-feature-limited-width-clientpref-1 vector-feature-limited-width-content-enabled vector-feature-custom-font-size-clientpref-1 vector-feature-appearance-pinned-clientpref-1 skin-theme-clientpref-day vector-sticky-header-enabled vector-toc-available skin-thumbsize-clientpref-standard skin-underline-clientpref-browser&quot;;var cookie=document.cookie.match(/(?:^|; )enwikimwclientpreferences=([^;]+)/);if(cookie){cookie[1].split(&#x27;%2C&#x27;).forEach(function(pref){className=className.replace(new RegExp(&#x27;(^| )&#x27;+pref.replace(/-clientpref-\w+$|[^\w-]+/g,&#x27;&#x27;)+&#x27;-clientpref-\\w+( |$)&#x27;),&#x27;$1&#x27;+pref+&#x27;$2&#x27;);});}document.documentElement.className=className;}());RLCONF={&quot;wgBreakFrames&quot;:false,&quot;wgSeparatorTransformTable&quot;:[&quot;&quot;,&quot;&quot;],&quot;wgDigitTransformTable&quot;:[&quot;&quot;,&quot;&quot;],&quot;wgDefaultDateFormat&quot;:&quot;dmy&quot;,&quot;wgMonthNames&quot;:[&quot;&quot;,&quot;January&quot;,&quot;February&quot;,&quot;March&quot;,&quot;April&quot;,&quot;May&quot;,&quot;June&quot;,&quot;July&quot;,&quot;August&quot;,&quot;September&quot;,&quot;October&quot;,&quot;November&quot;,&quot;December&quot;],&quot;wgRequestId&quot;:&quot;46c3b7a3-6cc7-427e-a1d2-8d82924158af&quot;,&quot;wgCanonicalNamespace&quot;:&quot;&quot;,&quot;wgCanonicalSpecialPageName&quot;:false,&quot;wgNamespaceNumber&quot;:0,&quot;wgPageName&quot;:&quot;Portrait_of_Ferdinand_IV&quot;,&quot;wgTitle&quot;:&quot;Portrait of Ferdinand IV&quot;,&quot;wgCurRevisionId&quot;:1332486966,&quot;wgRevisionId&quot;:1332486966,&quot;wgArticleId&quot;:58852341,&quot;wgIsArticle&quot;:true,&quot;wgIsRedirect&quot;:false,&quot;wgAction&quot;:&quot;view&quot;,&quot;wgUserName&quot;:null,&quot;wgUserGroups&quot;:[&quot;*&quot;],&quot;wgCategories&quot;:[&quot;Articles with short description&quot;,&quot;Short description is different from Wikidata&quot;,&quot;Pages using infobox mapframe with missing coordinates&quot;,&quot;All articles with dead external links&quot;,&quot;Articles with dead external links from October 2018&quot;,&quot;All stub articles&quot;,&quot;1759 paintings&quot;,&quot;Portraits by Anton Raphael Mengs&quot;,&quot;Portraits of men&quot;,&quot;Paintings in the Museo di Capodimonte&quot;,&quot;Ferdinand I of the Two Sicilies&quot;,&quot;Oil paintings on canvas&quot;,&quot;18th-century painting stubs&quot;],&quot;wgPageViewLanguage&quot;:&quot;en&quot;,&quot;wgPageContentLanguage&quot;:&quot;en&quot;,&quot;wgPageContentModel&quot;:&quot;wikitext&quot;,&quot;wgRelevantPageName&quot;:&quot;Portrait_of_Ferdinand_IV&quot;,&quot;wgRelevantArticleId&quot;:58852341,&quot;wgTempUserName&quot;:null,&quot;wgIsProbablyEditable&quot;:true,&quot;wgRelevantPageIsProbablyEditable&quot;:true,&quot;wgRestrictionEdit&quot;:[],&quot;wgRestrictionMove&quot;:[],&quot;wgNoticeProject&quot;:&quot;wikipedia&quot;,&quot;wgFlaggedRevsParams&quot;:{&quot;tags&quot;:{&quot;status&quot;:{&quot;levels&quot;:1}},&quot;namespaces&quot;:[0,4]},&quot;wgConfirmEditCaptchaNeededForGenericEdit&quot;:&quot;hcaptcha&quot;,&quot;wgConfirmEditForceShowCaptcha&quot;:false,&quot;wgConfirmEditHCaptchaSiteKey&quot;:&quot;5d0c670e-a5f4-4258-ad16-1f42792c9c62&quot;,&quot;wgMediaViewerOnClick&quot;:true,&quot;wgMediaViewerEnabledByDefault&quot;:true,&quot;wgMediaViewerDesktopVue&quot;:false,&quot;wgPopupsFlags&quot;:0,&quot;wgVisualEditor&quot;:{&quot;pageLanguageCode&quot;:&quot;en&quot;,&quot;pageLanguageDir&quot;:&quot;ltr&quot;,&quot;pageVariantFallbacks&quot;:&quot;en&quot;,&quot;editCheckSuggestionsAvailable&quot;:false},&quot;wgWMESchemaEditAttemptStepOversample&quot;:false,&quot;wgWMEPageLength&quot;:3000,&quot;wgParsoidHtmlVersi
+</pre></details><details><summary>[7] shell python3 ~/ws/extract_text.py | grep -i -A 3 -B 1 &quot;ferdinand\|mengs\|1759\|capodimonte\|oil\|canvas&quot; </summary><pre></pre><pre>[종료코드 0]
+ Portrait of Ferdinand IV - Wikipedia (function(){var className=&quot;client-js vector-feature-language-in-header-enabled vector-feature-language-in-main-menu-disabled vector-feature-language-in-main-page-header-disabled vector-feature-page-tools-pinned-disabled vector-feature-toc-pinned-clientpref-1 vector-feature-main-menu-pinned-disabled vector-feature-limited-width-clientpref-1 vector-feature-limited-width-content-enabled vector-feature-custom-font-size-clientpref-1 vector-feature-appearance-pinned-clientpref-1 skin-theme-clientpref-day vector-sticky-header-enabled vector-toc-available skin-thumbsize-clientpref-standard skin-underline-clientpref-browser&quot;;var cookie=document.cookie.match(/(?:^|; )enwikimwclientpreferences=([^;]+)/);if(cookie){cookie[1].split(&#x27;%2C&#x27;).forEach(function(pref){className=className.replace(new RegExp(&#x27;(^| )&#x27;+pref.replace(/-clientpref-\w+$|[^\w-]+/g,&#x27;&#x27;)+&#x27;-clientpref-\\w+( |$)&#x27;),&#x27;$1&#x27;+pref+&#x27;$2&#x27;);});}document.documentElement.className=className;}());RLCONF={&quot;wgBreakFrames&quot;:false,&quot;wgSeparatorTransformTable&quot;:[&quot;&quot;,&quot;&quot;],&quot;wgDigitTransformTable&quot;:[&quot;&quot;,&quot;&quot;],&quot;wgDefaultDateFormat&quot;:&quot;dmy&quot;,&quot;wgMonthNames&quot;:[&quot;&quot;,&quot;January&quot;,&quot;February&quot;,&quot;March&quot;,&quot;April&quot;,&quot;May&quot;,&quot;June&quot;,&quot;July&quot;,&quot;August&quot;,&quot;September&quot;,&quot;October&quot;,&quot;November&quot;,&quot;December&quot;],&quot;wgRequestId&quot;:&quot;46c3b7a3-6cc7-427e-a1d2-8d82924158af&quot;,&quot;wgCanonicalNamespace&quot;:&quot;&quot;,&quot;wgCanonicalSpecialPageName&quot;:false,&quot;wgNamespaceNumber&quot;:0,&quot;wgPageName&quot;:&quot;Portrait_of_Ferdinand_IV&quot;,&quot;wgTitle&quot;:&quot;Portrait of Ferdinand IV&quot;,&quot;wgCurRevisionId&quot;:1332486966,&quot;wgRevisionId&quot;:1332486966,&quot;wgArticleId&quot;:58852341,&quot;wgIsArticle&quot;:true,&quot;wgIsRedirect&quot;:false,&quot;wgAction&quot;:&quot;view&quot;,&quot;wgUserName&quot;:null,&quot;wgUserGroups&quot;:[&quot;*&quot;],&quot;wgCategories&quot;:[&quot;Articles with short description&quot;,&quot;Short description is different from Wikidata&quot;,&quot;Pages using infobox mapframe with missing coordinates&quot;,&quot;All articles with dead external links&quot;,&quot;Articles with dead external links from October 2018&quot;,&quot;All stub articles&quot;,&quot;1759 paintings&quot;,&quot;Portraits by Anton Raphael Mengs&quot;,&quot;Portraits of men&quot;,&quot;Paintings in the Museo di Capodimonte&quot;,&quot;Ferdinand I of the Two Sicilies&quot;,&quot;Oil paintings on canvas&quot;,&quot;18th-century painting stubs&quot;],&quot;wgPageViewLanguage&quot;:&quot;en&quot;,&quot;wgPageContentLanguage&quot;:&quot;en&quot;,&quot;wgPageContentModel&quot;:&quot;wikitext&quot;,&quot;wgRelevantPageName&quot;:&quot;Portrait_of_Ferdinand_IV&quot;,&quot;wgRelevantArticleId&quot;:58852341,&quot;wgTempUserName&quot;:null,&quot;wgIsProbablyEditable&quot;:true,&quot;wgRelevantPageIsProbablyEditable&quot;:true,&quot;wgRestrictionEdit&quot;:[],&quot;wgRestrictionMove&quot;:[],&quot;wgNoticeProject&quot;:&quot;wikipedia&quot;,&quot;wgFlaggedRevsParams&quot;:{&quot;tags&quot;:{&quot;status&quot;:{&quot;levels&quot;:1}},&quot;namespaces&quot;:[0,4]},&quot;wgConfirmEditCaptchaNeededForGenericEdit&quot;:&quot;hcaptcha&quot;,&quot;wgConfirmEditForceShowCaptcha&quot;:false,&quot;wgConfirmEditHCaptchaSiteKey&quot;:&quot;5d0c670e-a5f4-4258-ad16-1f42792c9c62&quot;,&quot;wgMediaViewerOnClick&quot;:true,&quot;wgMediaViewerEnabledByDefault&quot;:true,&quot;wgMediaViewerDesktopVue&quot;:false,&quot;wgPopupsFlags&quot;:0,&quot;wgVisualEditor&quot;:{&quot;pageLanguageCode&quot;:&quot;en&quot;,&quot;pageLanguageDir&quot;:&quot;ltr&quot;,&quot;pageVariantFallbacks&quot;:&quot;en&quot;,&quot;editCheckSuggestionsAvailable&quot;:false},&quot;wgWMESchemaEditAttemptStepOversample&quot;:false,&quot;wgWMEPageLength&quot;:3000,&quot;wgParsoidHtmlVersi
+</pre></details><details><summary>[8] shell curl -s &quot;https://en.wikipedia.org/w/api.php?action=query&amp;list=random&amp;rnnamespace=0&amp;rnlimit=1&amp;format=</summary><pre></pre><pre>[종료코드 0]
+{
+    &quot;batchcomplete&quot;: &quot;&quot;,
+    &quot;continue&quot;: {
+        &quot;rncontinue&quot;: &quot;0.499990683790|0.49999134956|7062301|0&quot;,
+        &quot;continue&quot;: &quot;-||&quot;
+    },
+    &quot;query&quot;: {
+        &quot;random&quot;: [
+            {
+                &quot;id&quot;: 39628091,
+                &quot;ns&quot;: 0,
+                &quot;title&quot;: &quot;Seguenzia richeri&quot;
+            }
+        ]
+    }
+}
+</pre></details><details><summary>[9] fetch https://en.wikipedia.org/w/api.php?action=query&amp;prop=extracts&amp;exintro&amp;explaintext&amp;titles=Seguenzia%2</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy. If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[10] shell mkdir -p ~/ws/out &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot;</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[11] shell pip install matplotlib --quiet &amp;&amp; python3 -c &quot;import matplotlib; print(&#x27;matplotlib&#x27;, matplotlib.__ve</summary><pre></pre><pre>[종료코드 0]
+matplotlib 3.11.2
+</pre></details><details><summary>[12] write ~/ws/experiment.py</summary><pre>import random
+import math
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+# 1. Monte Carlo estimation of pi
+random.seed(42)
+N = 50000
+inside = 0
+pi_estimates = []
+for i in range(1, N + 1):
+    x = random.uniform(-1, 1)
+    y = random.uniform(-1, 1)
+    if x * x + y * y &lt;= 1:
+        inside += 1
+    if i % 100 == 0 or i == N:
+        pi_estimates.append(4 * inside / i)
+
+plt.figure(figsize=(8, 4))
+xs = [100 * k for k in range(1, len(pi_estimates))]
+xs.append(N)
+plt.plot(xs, pi_estimates, label=&#x27;estimate&#x27;)
+plt.axhline(math.pi, color=&#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;true pi&#x27;)
+plt.xlabel(&#x27;samples&#x27;)
+plt.ylabel(&#x27;estimated pi&#x27;)
+plt.title(&#x27;Monte Carlo estimation of pi&#x27;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(&#x27;~/ws/out/monte_carlo_pi.png&#x27;)
+plt.close()
+print(&#x27;pi estimate after&#x27;, N, &#x27;samples:&#x27;, pi_estimates[-1])
+print(&#x27;true pi:&#x27;, math.pi)
+
+# 2. 2D random walk
+steps = 5000
+x = [0]
+y = [0]
+for _ in range(steps):
+    angle = random.uniform(0, 2 * math.pi)
+    x.append(x[-1] + math.cos(angle))
+    y.append(y[-1] + math.sin(angle))
+
+plt.figure(figsize=(6, 6))
+plt.plot(x, y, linewidth=0.8)
+plt.scatter([x[0]], [y[0]], color=&#x27;green&#x27;, label=&#x27;start&#x27;, s=20)
+plt.scatter([x[-1]], [y[-1]], color=&#x27;red&#x27;, label=&#x27;end&#x27;, s=20)
+plt.title(&#x27;2D Random Walk (&#x27; + str(steps) + &#x27; steps)&#x27;)
+plt.legend()
+plt.axis(&#x27;equal&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;~/ws/out/random_walk.png&#x27;)
+plt.close()
+
+# 3. Collatz conjecture stopping times
+def collatz_steps(n):
+    count = 0
+    while n != 1:
+        if n % 2 == 0:
+            n = n // 2
+        else:
+            n = 3 * n + 1
+        count += 1
+    return count
+
+nums = list(range(1, 1001))
+stop_times = [collatz_steps(n) for n in nums]
+
+plt.figure(figsize=(8, 4))
+plt.scatter(nums, stop_times, s=5, alpha=0.7)
+plt.xlabel(&#x27;starting number&#x27;)
+plt.ylabel(&#x27;steps to reach 1&#x27;)
+plt.title(&#x27;Collatz Conjecture Stopping Times (1 to 1000)&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;~/ws/out/collatz.png&#x27;)
+plt.close()
+print(&#x27;max stopping time:&#x27;, max(stop_times), &#x27;at number&#x27;, nums[stop_times.index(max(stop_times))])
+print(&#x27;done. plots saved to ~/ws/out/&#x27;)</pre><pre>저장함: experiment.py (2089자)</pre></details><details><summary>[13] shell python3 ~/ws/experiment.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/experiment.py&quot;, line 30, in &lt;module&gt;
+    plt.savefig(&#x27;~/ws/out/monte_carlo_pi.png&#x27;)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/monte_carlo_pi.png&#x27;
+</pre></details><details><summary>[14] write ~/ws/experiment.py</summary><pre>import os
+import random
+import math
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+out_dir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(out_dir, exist_ok=True)
+
+# 1. Monte Carlo estimation of pi
+random.seed(42)
+N = 50000
+inside = 0
+pi_estimates = []
+for i in range(1, N + 1):
+    x = random.uniform(-1, 1)
+    y = random.uniform(-1, 1)
+    if x * x + y * y &lt;= 1:
+        inside += 1
+    if i % 100 == 0 or i == N:
+        pi_estimates.append(4 * inside / i)
+
+plt.figure(figsize=(8, 4))
+xs = [100 * k for k in range(1, len(pi_estimates) - 1)]
+xs.append(N)
+plt.plot(xs, pi_estimates, label=&#x27;estimate&#x27;)
+plt.axhline(math.pi, color=&#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;true pi&#x27;)
+plt.xlabel(&#x27;samples&#x27;)
+plt.ylabel(&#x27;estimated pi&#x27;)
+plt.title(&#x27;Monte Carlo estimation of pi&#x27;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;monte_carlo_pi.png&#x27;))
+plt.close()
+print(&#x27;pi estimate after&#x27;, N, &#x27;samples:&#x27;, pi_estimates[-1])
+print(&#x27;true pi:&#x27;, math.pi)
+
+# 2. 2D random walk
+steps = 5000
+x = [0]
+y = [0]
+for _ in range(steps):
+    angle = random.uniform(0, 2 * math.pi)
+    x.append(x[-1] + math.cos(angle))
+    y.append(y[-1] + math.sin(angle))
+
+plt.figure(figsize=(6, 6))
+plt.plot(x, y, linewidth=0.8)
+plt.scatter([x[0]], [y[0]], color=&#x27;green&#x27;, label=&#x27;start&#x27;, s=20)
+plt.scatter([x[-1]], [y[-1]], color=&#x27;red&#x27;, label=&#x27;end&#x27;, s=20)
+plt.title(&#x27;2D Random Walk (&#x27; + str(steps) + &#x27; steps)&#x27;)
+plt.legend()
+plt.axis(&#x27;equal&#x27;)
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;random_walk.png&#x27;))
+plt.close()
+
+# 3. Collatz conjecture stopping times
+def collatz_steps(n):
+    count = 0
+    while n != 1:
+        if n % 2 == 0:
+            n = n // 2
+        else:
+            n = 3 * n + 1
+        count += 1
+    return count
+
+nums = list(range(1, 1001))
+stop_times = [collatz_steps(n) for n in nums]
+
+plt.figure(figsize=(8, 4))
+plt.scatter(nums, stop_times, s=5, alpha=0.7)
+plt.xlabel(&#x27;starting number&#x27;)
+plt.ylabel(&#x27;steps to reach 1&#x27;)
+plt.title(&#x27;Collatz Conjecture Stopping Times (1 to 1000)&#x27;)
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;collatz.png&#x27;))
+plt.close()
+print(&#x27;max stopping time:&#x27;, max(stop_times), &#x27;at number&#x27;, nums[stop_times.index(max(stop_times))])
+print(&#x27;done. plots saved to&#x27;, out_dir)</pre><pre>저장함: experiment.py (2222자)</pre></details><details><summary>[15] shell python3 ~/ws/experiment.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/experiment.py&quot;, line 27, in &lt;module&gt;
+    plt.plot(xs, pi_estimates, label=&#x27;estimate&#x27;)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 4043, in plot
+    return gca().plot(
+           ^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/axes/_axes.py&quot;, line 1792, in plot
+    lines = [*self._get_lines(self, *args, data=data, **kwargs)]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/axes/_base.py&quot;, line 331, in __call__
+    yield from self._plot_args(
+               ^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/axes/_base.py&quot;, line 509, in _plot_args
+    raise ValueError(f&quot;x and y must have same first dimension, but &quot;
+ValueError: x and y must have same first dimension, but have shapes (499,) and (500,)
+</pre></details><details><summary>[16] write ~/ws/experiment.py</summary><pre>import os
+import random
+import math
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+out_dir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(out_dir, exist_ok=True)
+
+# 1. Monte Carlo estimation of pi
+random.seed(42)
+N = 50000
+inside = 0
+pi_estimates = []
+for i in range(1, N + 1):
+    x = random.uniform(-1, 1)
+    y = random.uniform(-1, 1)
+    if x * x + y * y &lt;= 1:
+        inside += 1
+    if i % 100 == 0 or i == N:
+        pi_estimates.append(4 * inside / i)
+
+plt.figure(figsize=(8, 4))
+xs = [100 * k for k in range(1, len(pi_estimates))]
+plt.plot(xs, pi_estimates, label=&#x27;estimate&#x27;)
+plt.axhline(math.pi, color=&#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;true pi&#x27;)
+plt.xlabel(&#x27;samples&#x27;)
+plt.ylabel(&#x27;estimated pi&#x27;)
+plt.title(&#x27;Monte Carlo estimation of pi&#x27;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;monte_carlo_pi.png&#x27;))
+plt.close()
+print(&#x27;pi estimate after&#x27;, N, &#x27;samples:&#x27;, pi_estimates[-1])
+print(&#x27;true pi:&#x27;, math.pi)
+
+# 2. 2D random walk
+steps = 5000
+x = [0]
+y = [0]
+for _ in range(steps):
+    angle = random.uniform(0, 2 * math.pi)
+    x.append(x[-1] + math.cos(angle))
+    y.append(y[-1] + math.sin(angle))
+
+plt.figure(figsize=(6, 6))
+plt.plot(x, y, linewidth=0.8)
+plt.scatter([x[0]], [y[0]], color=&#x27;green&#x27;, label=&#x27;start&#x27;, s=20)
+plt.scatter([x[-1]], [y[-1]], color=&#x27;red&#x27;, label=&#x27;end&#x27;, s=20)
+plt.title(&#x27;2D Random Walk (&#x27; + str(steps) + &#x27; steps)&#x27;)
+plt.legend()
+plt.axis(&#x27;equal&#x27;)
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;random_walk.png&#x27;))
+plt.close()
+
+# 3. Collatz conjecture stopping times
+def collatz_steps(n):
+    count = 0
+    while n != 1:
+        if n % 2 == 0:
+            n = n // 2
+        else:
+            n = 3 * n + 1
+        count += 1
+    return count
+
+nums = list(range(1, 1001))
+stop_times = [collatz_steps(n) for n in nums]
+
+plt.figure(figsize=(8, 4))
+plt.scatter(nums, stop_times, s=5, alpha=0.7)
+plt.xlabel(&#x27;starting number&#x27;)
+plt.ylabel(&#x27;steps to reach 1&#x27;)
+plt.title(&#x27;Collatz Conjecture Stopping Times (1 to 1000)&#x27;)
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;collatz.png&#x27;))
+plt.close()
+print(&#x27;max stopping time:&#x27;, max(stop_times), &#x27;at number&#x27;, nums[stop_times.index(max(stop_times))])
+print(&#x27;done. plots saved to&#x27;, out_dir)</pre><pre>저장함: experiment.py (2205자)</pre></details><details><summary>[17] shell python3 ~/ws/experiment.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/experiment.py&quot;, line 26, in &lt;module&gt;
+    plt.plot(xs, pi_estimates, label=&#x27;estimate&#x27;)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 4043, in plot
+    return gca().plot(
+           ^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/axes/_axes.py&quot;, line 1792, in plot
+    lines = [*self._get_lines(self, *args, data=data, **kwargs)]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/axes/_base.py&quot;, line 331, in __call__
+    yield from self._plot_args(
+               ^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/axes/_base.py&quot;, line 509, in _plot_args
+    raise ValueError(f&quot;x and y must have same first dimension, but &quot;
+ValueError: x and y must have same first dimension, but have shapes (499,) and (500,)
+</pre></details><details><summary>[18] write ~/ws/experiment.py</summary><pre>import os
+import random
+import math
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+out_dir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(out_dir, exist_ok=True)
+
+# 1. Monte Carlo estimation of pi
+random.seed(42)
+N = 50000
+inside = 0
+pi_estimates = []
+sample_points = []
+for i in range(1, N + 1):
+    x = random.uniform(-1, 1)
+    y = random.uniform(-1, 1)
+    if x * x + y * y &lt;= 1:
+        inside += 1
+    if i % 100 == 0 or i == N:
+        pi_estimates.append(4 * inside / i)
+        sample_points.append(i)
+
+plt.figure(figsize=(8, 4))
+plt.plot(sample_points, pi_estimates, label=&#x27;estimate&#x27;)
+plt.axhline(math.pi, color=&#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;true pi&#x27;)
+plt.xlabel(&#x27;samples&#x27;)
+plt.ylabel(&#x27;estimated pi&#x27;)
+plt.title(&#x27;Monte Carlo estimation of pi&#x27;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;monte_carlo_pi.png&#x27;))
+plt.close()
+print(&#x27;pi estimate after&#x27;, N, &#x27;samples:&#x27;, pi_estimates[-1])
+print(&#x27;true pi:&#x27;, math.pi)
+
+# 2. 2D random walk
+steps = 5000
+x = [0]
+y = [0]
+for _ in range(steps):
+    angle = random.uniform(0, 2 * math.pi)
+    x.append(x[-1] + math.cos(angle))
+    y.append(y[-1] + math.sin(angle))
+
+plt.figure(figsize=(6, 6))
+plt.plot(x, y, linewidth=0.8)
+plt.scatter([x[0]], [y[0]], color=&#x27;green&#x27;, label=&#x27;start&#x27;, s=20)
+plt.scatter([x[-1]], [y[-1]], color=&#x27;red&#x27;, label=&#x27;end&#x27;, s=20)
+plt.title(&#x27;2D Random Walk (&#x27; + str(steps) + &#x27; steps)&#x27;)
+plt.legend()
+plt.axis(&#x27;equal&#x27;)
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;random_walk.png&#x27;))
+plt.close()
+
+# 3. Collatz conjecture stopping times
+def collatz_steps(n):
+    count = 0
+    while n != 1:
+        if n % 2 == 0:
+            n = n // 2
+        else:
+            n = 3 * n + 1
+        count += 1
+    return count
+
+nums = list(range(1, 1001))
+stop_times = [collatz_steps(n) for n in nums]
+
+plt.figure(figsize=(8, 4))
+plt.scatter(nums, stop_times, s=5, alpha=0.7)
+plt.xlabel(&#x27;starting number&#x27;)
+plt.ylabel(&#x27;steps to reach 1&#x27;)
+plt.title(&#x27;Collatz Conjecture Stopping Times (1 to 1000)&#x27;)
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;collatz.png&#x27;))
+plt.close()
+print(&#x27;max stopping time:&#x27;, max(stop_times), &#x27;at number&#x27;, nums[stop_times.index(max(stop_times))])
+print(&#x27;done. plots saved to&#x27;, out_dir)</pre><pre>저장함: experiment.py (2215자)</pre></details><details><summary>[19] shell python3 ~/ws/experiment.py</summary><pre></pre><pre>[종료코드 0]
+pi estimate after 50000 samples: 3.13472
+true pi: 3.141592653589793
+max stopping time: 178 at number 871
+done. plots saved to /home/runner/ws/out
+</pre></details><details><summary>[20] shell ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+total 228
+drwxr-xr-x 2 runner runner   4096 Dec  6 15:12 .
+drwxr-xr-x 3 runner runner   4096 Dec  6 15:12 ..
+-rw-r--r-- 1 runner runner  36612 Dec  6 15:12 collatz.png
+-rw-r--r-- 1 runner runner  37667 Dec  6 15:12 monte_carlo_pi.png
+-rw-r--r-- 1 runner runner 146165 Dec  6 15:12 random_walk.png
+</pre></details></html>
