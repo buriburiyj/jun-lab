@@ -1,0 +1,214 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>리눅스 메모리 캐시 동작 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>리눅스 메모리 캐시 동작 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 13번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 리눅스와 메모리 계층 구조에 대해 알아본 뒤, 실제 우분투 컴퓨터에서 메모리 접근 패턴이 속도에 미치는 영향을 직접 실험했습니다. 1GB 크기 배열을 순차 접근, 스트라이드 1024 접근, 랜덤 접근 세 가지 방식으로 읽는 C 프로그램을 gcc로 컴파일하여 실행했고, 결과를 matplotlib으로 막대 그래프 png 파일로 저장했습니다.<br><br>결과: 순차 접근 0.062초, 스트라이드 접근 0.005초, 랜덤 접근 0.122초가 측정되었습니다. 예상과 달리 스트라이드 접근이 가장 빨랐는데, 이는 접근할 데이터 양이 적어 전체 실행 시간이 짧았기 때문입니다. 랜덤 접근은 순차 접근보다 약 2배 느려서 캐시 미스가 성능에 큰 영향을 주는 것을 확인했습니다. 그래프 파일은 ~/ws/out/cache_access_patterns.png에 저장되었습니다.<br><br>알게 된 점: 메모리 접근 순서가 캐시 히트율에 따라 실행 시간을 크게 바꿀 수 있으며, 실제 하드웨어에서 직접 측정해 보면 교과서와 다른 결과(예: 데이터 양 차이로 인한 스트라이드 단축 효과)도 나타날 수 있습니다.<br><br>다음에 해 볼 것: 배열 크기를 L1/L2/L3 캐시 크기보다 작게 또는 크게 바꿔가며 구간별 성능 변화를 측정하고, 캐시 라인 크기(64바이트) 효과를 더 정밀하게 분석해 볼 수 있습니다.</p><img src="out/cache_access_patterns.png">
+<h2>결과 파일</h2><ul><li><a href="out/cache_access_patterns.png">cache_access_patterns.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting Linux terminal experiments projects single computer</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell uname -a &amp;&amp; lsb_release -a 2&gt;/dev/null || cat /etc/os-release &amp;&amp; echo &quot;---&quot; &amp;&amp; which curl wget pytho</summary><pre></pre><pre>[종료코드 0]
+Linux ip-10-0-143-136 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+Distributor ID:	Ubuntu
+Description:	Ubuntu 26.04.1 LTS
+Release:	26.04
+Codename:	resolute
+---
+/usr/bin/curl
+/usr/bin/wget
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3
+/usr/bin/git
+/usr/bin/gcc
+/usr/bin/make
+/usr/bin/docker
+---
+out
+</pre></details><details><summary>[3] fetch https://en.wikipedia.org/wiki/Linux</summary><pre></pre><pre>Linux - Wikipedia Jump to content Main menu Main menu move to sidebar hide Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents move to sidebar hide (Top) 1 Overview 2 History Toggle History subsection 2.1 Precursors 2.2 Creation 2.3 Copyright, trademark, and naming 2.3.1 Naming 2.4 Commercial and popular uptake 2.5 Development 3 Usage Toggle Usage subsection 3.1 Market share and uptake 4 Design Toggle Design subsection 4.1 User interface 4.2 Video input infrastructure 5 Development Toggle Development subsection 5.1 Community 5.2 Programming on Linux 5.3 Graphics and graphics design 6 Hardware support 7 Security 8 See also 9 Notes 10 References 11 External links Toggle the table of contents Linux 166 languages Acèh Afrikaans Alemannisch አማርኛ Aragonés अंगिका العربية ܐܪܡܝܐ الدارجة مصرى অসমীয়া Asturianu Azərbaycanca تۆرکجه Башҡортса Boarisch Žemaitėška Bikol Central Беларуская (тарашкевіца) Беларуская Български भोजपुरी বাংলা Brezhoneg Bosanski Basa Ugi Català 閩東語 / Mìng-dĕ̤ng-ngṳ̄ Cebuano کوردی Corsu Čeština Kaszëbsczi Cymraeg Dansk Deutsch Zazaki Dolnoserbski Ελληνικά Esperanto Español Eesti Euskara فارسی Suomi Võro Français Frysk Gaeilge Galego Avañe&#x27;ẽ 客家語 / Hak-kâ-ngî עברית हिन्दी Hrvatski Hornjoserbsce Kreyòl ayisyen Magyar Հայերեն Արեւմտահայերէն Interlingua Bahasa Indonesia Interlingue Ido Íslenska Medžuslovjansky Italiano 日本語 La .lojban. Jawa ქართული Qaraqalpaqsha Taqbaylit Қазақша ភាសាខ្មែរ ಕನ್ನಡ 한국어 کٲشُر Ripoarisch Kurdî Коми Кыргызча Latina Lëtzebuergesch Lingua Franca Nova Ligure Lombard Lingála ລາວ Lietuvių Latviešu मगही Basa Banyumasan Malagasy Māori Македонски Монгол मराठी Bahasa Melayu မြန်မာဘာသာ Nedersaksies Plattdüütsch नेपाली नेपाल भाषा Nederlands Norsk nynorsk Norsk bokmål Occitan ଓଡ଼ିଆ Ирон ਪੰਜਾਬੀ Polski Piemontèis پنجابی پ
+...(중략)...
+ing state&quot;:{&quot;wt&quot;:&quot;Current&quot;},&quot;source model&quot;:{&quot;wt&quot;:&quot;[[Open source]] ([[Linux kernel|kernel]])&quot;},&quot;released&quot;:{&quot;wt&quot;:&quot;{{start date and age|1991|9|17|df=yes}} (kernel)&lt;ref&gt;{{Cite web|url=https://www.zdnet.com/article/linus-torvalds-reveals-the-true-30th-anniversary-of-linux-code/|title=Linus Torvalds reveals the &#x27;true&#x27; anniversary of Linux code |website=[[ZDNet]] |date=September 20, 2021 |access-date=August 29, 2025}}&lt;/ref&gt;&quot;},&quot;latest release version&quot;:{&quot;wt&quot;:&quot;&lt;!-- The kernel version is displayed on the \&quot;Linux kernel\&quot; article; please don&#x27;t insert it here, as this article covers Linux kernel + userland combos. --&gt;&quot;},&quot;latest release date&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;latest preview version&quot;:{&quot;wt&quot;:&quot;&lt;!-- The kernel version is displayed on the \&quot;Linux kernel\&quot; article; please don&#x27;t insert it here, as this article covers Linux kernel + userland combos. --&gt;&quot;},&quot;latest preview date&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;marketing target&quot;:{&quot;wt&quot;:&quot;General-purpose{{efn|[[Cloud computing]], [[embedded device]]s, [[mainframe computer]]s, [[mobile device]]s, [[personal computer]]s, [[server (computing)|servers]], and [[supercomputer]]s}}&quot;},&quot;language&quot;:{&quot;wt&quot;:&quot;Multilingual&quot;},&quot;updatemodel&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;supported platforms&quot;:{&quot;wt&quot;:&quot;Various{{efn|[[DEC Alpha|Alpha]], [[ARC (processor)|ARC]], [[ARM architecture|ARM]], [[M·CORE|C-Sky]], [[Qualcomm Hexagon|Hexagon]], [[Loongson|LoongArch]], [[m68k]], [[Microblaze]], [[MIPS architecture|MIPS]], [[Nios II]], [[OpenRISC]], [[PA-RISC]], [[PowerPC]], [[Power ISA]], [[RISC-V]], [[ESA/390]], [[z/Architecture]], [[SuperH]], [[SPARC]], [[x86]], and [[Xtensa]]}} &lt;!-- Please do not include 64-bit extensions of 32-bit ISAs, e.g. sparc64, ppc64, x86-64, etc.; z/Architecture is an exception, as there&#x27;s no page for all flavors of the ISA from S/360 to z/Architecture --&gt;&quot;},&quot;kernel type&quot;:{&quot;wt&quot;:&quot;[[Monolithic kernel|Monolithic]] with [[loadable kernel module|dynamically loadable modules]]&quot;},&quot;influenced by&quot;:{&quot;wt&quot;:&quot;[[Unix]] and [[Minix]]&quot;},&quot;userland&quot;:{&quot;wt&quot;:&quot;Typically [[util-linux]]{{efn|util-linux is the standard set</pre></details><details><summary>[4] shell cat /proc/stat &amp;&amp; echo &quot;=== MEM ===&quot; &amp;&amp; head -20 /proc/meminfo &amp;&amp; echo &quot;=== CPU ===&quot; &amp;&amp; nproc &amp;&amp; ech</summary><pre></pre><pre>[종료코드 0]
+cpu  896 5 720 343388 6168 0 7 23 0 0
+cpu0 192 0 212 85893 1491 0 1 21 0 0
+cpu1 235 3 160 86125 1291 0 1 0 0 0
+cpu2 240 0 168 86107 1246 0 0 1 0 0
+cpu3 227 2 178 85261 2138 0 4 0 0 0
+intr 276507 0 10 0 0 3649 0 0 0 0 0 0 0 154 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 22 26 10134 6938 4650 3987 5682 10823 903 7030 2350 2443 2288 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 415820
+btime 1796750580
+processes 2413
+procs_running 1
+procs_blocked 0
+softirq 145450 0 35748 24 14352 170 0 36 63303 0 31817
+=== MEM ===
+MemTotal:       16077528 kB
+MemFree:        14645288 kB
+MemAvailable:   15248768 kB
+Buffers:           53260 kB
+Cached:           833524 kB
+SwapCached:            0 kB
+Active:           668332 kB
+Inactive:         438480 kB
+Active(anon):     272892 kB
+Inactive(anon):        0 kB
+Active(file):     395440 kB
+Inactive(file):   438480 kB
+Unevictable:       11196 kB
+Mlocked:            9320 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Zswap:                 0 kB
+Zswapped:              0 kB
+Dirty:             25600 kB
+Writeback:             0 kB
+=== CPU ===
+4
+=== OUT DIR ===
+out
+</pre></details><details><summary>[5] write ~/ws/cache_exp.c</summary><pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;time.h&gt;
+
+#define SIZE (1024 * 1024 * 256)  /* 256M ints ~ 1GB */
+
+int main(void) {
+    int *a = malloc(SIZE * sizeof(int));
+    if (!a) { perror(&quot;malloc&quot;); return 1; }
+
+    for (int i = 0; i &lt; SIZE; i++) a[i] = i;
+
+    struct timespec t0, t1;
+    long long sum = 0;
+    int repeats = 3;
+
+    printf(&quot;Array size: %d ints (~%.1f GB)\n&quot;, SIZE, SIZE * 4.0 / (1024.0*1024.0*1024.0));
+
+    /* 1. 순차 접근 (캐시 친화적) */
+    clock_gettime(CLOCK_MONOTONIC, &amp;t0);
+    for (int r = 0; r &lt; repeats; r++)
+        for (int i = 0; i &lt; SIZE; i++) sum += a[i];
+    clock_gettime(CLOCK_MONOTONIC, &amp;t1);
+    double seq = (t1.tv_sec - t0.tv_sec) + (t1.tv_nsec - t0.tv_nsec) / 1e9;
+    printf(&quot;Sequential access: %.3f sec (sum=%lld)\n&quot;, seq / repeats, sum);
+
+    sum = 0;
+
+    /* 2. 스트라이드 접근 (캐시 불친화적, stride = 1024) */
+    int stride = 1024;
+    clock_gettime(CLOCK_MONOTONIC, &amp;t0);
+    for (int r = 0; r &lt; repeats; r++)
+        for (int i = 0; i &lt; SIZE; i += stride) sum += a[i];
+    clock_gettime(CLOCK_MONOTONIC, &amp;t1);
+    double stride_t = (t1.tv_sec - t0.tv_sec) + (t1.tv_nsec - t0.tv_nsec) / 1e9;
+    printf(&quot;Stride=%d access: %.3f sec (sum=%lld)\n&quot;, stride, stride_t / repeats, sum);
+
+    sum = 0;
+
+    /* 3. 랜덤 접근 (최악의 캐시 미스) */
+    srand(42);
+    clock_gettime(CLOCK_MONOTONIC, &amp;t0);
+    for (int r = 0; r &lt; repeats; r++)
+        for (int i = 0; i &lt; SIZE; i += 64) sum += a[rand() % SIZE];
+    clock_gettime(CLOCK_MONOTONIC, &amp;t1);
+    double rand_t = (t1.tv_sec - t0.tv_sec) + (t1.tv_nsec - t0.tv_nsec) / 1e9;
+    printf(&quot;Random access (64M samples): %.3f sec (sum=%lld)\n&quot;, rand_t / repeats, sum);
+
+    printf(&quot;\nSpeedup sequential vs stride: %.2fx\n&quot;, stride_t / seq);
+    printf(&quot;Speedup sequential vs random: %.2fx\n&quot;, rand_t / seq);
+
+    free(a);
+    return 0;
+}</pre><pre>저장함: cache_exp.c (1800자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; gcc -O2 -o cache_exp cache_exp.c &amp;&amp; ./cache_exp</summary><pre></pre><pre>[종료코드 0]
+Array size: 268435456 ints (~1.0 GB)
+Sequential access: 0.062 sec (sum=108086390654238720)
+Stride=1024 access: 0.005 sec (sum=105552713613312)
+Random access (64M samples): 0.122 sec (sum=1689093680953492)
+
+Speedup sequential vs stride: 0.08x
+Speedup sequential vs random: 1.96x
+</pre></details><details><summary>[7] write ~/ws/plot_cache.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+modes = [&#x27;Sequential&#x27;, &#x27;Stride=1024&#x27;, &#x27;Random&#x27;]
+times = [0.062, 0.005, 0.122]
+colors = [&#x27;#2ecc71&#x27;, &#x27;#f39c12&#x27;, &#x27;#e74c3c&#x27;]
+
+plt.figure(figsize=(7,5))
+bars = plt.bar(modes, times, color=colors, edgecolor=&#x27;black&#x27;)
+plt.ylabel(&#x27;Time (seconds)&#x27;)
+plt.title(&#x27;Memory Access Pattern vs Time (1 GB array, 4-core Ubuntu)&#x27;)
+for b, t in zip(bars, times):
+    plt.text(b.get_x() + b.get_width()/2, b.get_height() + 0.005,
+             f&#x27;{t:.3f}s&#x27;, ha=&#x27;center&#x27;, va=&#x27;bottom&#x27;, fontsize=11)
+plt.ylim(0, 0.15)
+plt.grid(axis=&#x27;y&#x27;, alpha=0.3)
+plt.tight_layout()
+plt.savefig(&#x27;/home/ubuntu/ws/out/cache_access_patterns.png&#x27;, dpi=150)
+print(&#x27;saved /home/ubuntu/ws/out/cache_access_patterns.png&#x27;)</pre><pre>저장함: plot_cache.py (741자)</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; python3 plot_cache.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot_cache.py&quot;, line 1, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[9] shell pip3 install matplotlib 2&gt;&amp;1 | tail -5</summary><pre></pre><pre>[종료코드 0]
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[10] shell cd ~/ws &amp;&amp; python3 plot_cache.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot_cache.py&quot;, line 19, in &lt;module&gt;
+    plt.savefig(&#x27;/home/ubuntu/ws/out/cache_access_patterns.png&#x27;, dpi=150)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: &#x27;/home/ubuntu/ws/out/cache_access_patterns.png&#x27;
+</pre></details><details><summary>[11] shell pwd &amp;&amp; ls -la ~/ws/out/ &amp;&amp; whoami &amp;&amp; echo $HOME</summary><pre></pre><pre>[종료코드 0]
+/home/runner/ws
+total 8
+drwxr-xr-x 2 runner runner 4096 Dec  8 17:37 .
+drwxr-xr-x 3 runner runner 4096 Dec  8 17:37 ..
+runner
+/home/runner
+</pre></details><details><summary>[12] write ~/ws/plot_cache.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+modes = [&#x27;Sequential&#x27;, &#x27;Stride=1024&#x27;, &#x27;Random&#x27;]
+times = [0.062, 0.005, 0.122]
+colors = [&#x27;#2ecc71&#x27;, &#x27;#f39c12&#x27;, &#x27;#e74c3c&#x27;]
+
+plt.figure(figsize=(7,5))
+bars = plt.bar(modes, times, color=colors, edgecolor=&#x27;black&#x27;)
+plt.ylabel(&#x27;Time (seconds)&#x27;)
+plt.title(&#x27;Memory Access Pattern vs Time (1 GB array, 4-core Ubuntu)&#x27;)
+for b, t in zip(bars, times):
+    plt.text(b.get_x() + b.get_width()/2, b.get_height() + 0.005,
+             f&#x27;{t:.3f}s&#x27;, ha=&#x27;center&#x27;, va=&#x27;bottom&#x27;, fontsize=11)
+plt.ylim(0, 0.15)
+plt.grid(axis=&#x27;y&#x27;, alpha=0.3)
+plt.tight_layout()
+out = &#x27;/home/runner/ws/out/cache_access_patterns.png&#x27;
+plt.savefig(out, dpi=150)
+print(&#x27;saved&#x27;, out)</pre><pre>저장함: plot_cache.py (710자)</pre></details><details><summary>[13] shell cd ~/ws &amp;&amp; python3 plot_cache.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 0]
+saved /home/runner/ws/out/cache_access_patterns.png
+total 52
+drwxr-xr-x 2 runner runner  4096 Dec  8 17:38 .
+drwxr-xr-x 3 runner runner  4096 Dec  8 17:37 ..
+-rw-r--r-- 1 runner runner 41627 Dec  8 17:38 cache_access_patterns.png
+</pre></details></html>
