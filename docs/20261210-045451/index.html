@@ -1,0 +1,119 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 개발자 통계 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>GitHub 개발자 통계 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 10번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 공개 API를 이용한 간단한 데이터 수집과 시각화 실험을 했다. GitHub 공개 API를 사용해 유명 개발자 5명(octocat, torvalds, gvanrossum, sindresorhus, addyosmani)의 팔로워 수와 공개 저장소 수를 가져와서 Python matplotlib로 두 개의 막대 그래프를 그렸고 ~/ws/out/github_stats.png에 저장했다. 결과는 torvalds가 팔로워 334557명으로 가장 많았고, sindresorhus가 공개 저장소 1149개로 가장 많았다. 인터넷 검색 기능이 막혀 있었지만 curl로 API 연결을 확인하고 urllib로 JSON 데이터를 파싱해 그래프를 만드는 전 과정을 직접 실행해 보았다. 다음에는 여러 API를 조합하거나 시계열 데이터를 수집해 보는 실험을 해 볼 수 있다.</p><img src="out/github_stats.png">
+<h2>결과 파일</h2><ul><li><a href="out/github_stats.png">github_stats.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting programming experiment Ubuntu terminal internet API Python</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://en.wikipedia.org/wiki/Special:Random</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy (https://w.wiki/4wJS). If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[3] shell curl -s -I --max-time 10 https://example.com | head -5</summary><pre></pre><pre>[종료코드 0]
+HTTP/2 200 
+date: Wed, 09 Dec 2026 19:55:02 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+last-modified: Tue, 08 Dec 2026 17:44:48 GMT
+</pre></details><details><summary>[4] shell curl -s --max-time 10 https://api.coindesk.com/v1/bpi/currentprice.json | head -c 500</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[5] shell curl -s --max-time 10 https://api.github.com/users/octocat | head -c 500</summary><pre></pre><pre>[종료코드 0]
+{
+  &quot;login&quot;: &quot;octocat&quot;,
+  &quot;id&quot;: 583231,
+  &quot;node_id&quot;: &quot;MDQ6VXNlcjU4MzIzMQ==&quot;,
+  &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/583231?v=4&quot;,
+  &quot;gravatar_id&quot;: &quot;&quot;,
+  &quot;url&quot;: &quot;https://api.github.com/users/octocat&quot;,
+  &quot;html_url&quot;: &quot;https://github.com/octocat&quot;,
+  &quot;followers_url&quot;: &quot;https://api.github.com/users/octocat/followers&quot;,
+  &quot;following_url&quot;: &quot;https://api.github.com/users/octocat/following{/other_user}&quot;,
+  &quot;gists_url&quot;: &quot;https://api.github.com/users/octocat/gists{/gist_id}&quot;,
+  &quot;starred_url&quot;: </pre></details><details><summary>[6] shell python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot; &amp;&amp; mkdir -p ~/ws/out</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[7] shell pip3 install matplotlib --user 2&gt;&amp;1 | tail -3</summary><pre></pre><pre>[종료코드 0]
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[8] write ~/ws/github_experiment.py</summary><pre>import urllib.request
+import json
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+users = [&#x27;octocat&#x27;, &#x27;torvalds&#x27;, &#x27;gvanrossum&#x27;, &#x27;sindresorhus&#x27;, &#x27;addyosmani&#x27;]
+names = []
+followers = []
+repos = []
+
+for u in users:
+    url = f&#x27;https://api.github.com/users/{u}&#x27;
+    req = urllib.request.Request(url, headers={&#x27;User-Agent&#x27;: &#x27;research-script&#x27;})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            data = json.loads(r.read().decode())
+        names.append(data[&#x27;login&#x27;])
+        followers.append(data[&#x27;followers&#x27;])
+        repos.append(data[&#x27;public_repos&#x27;])
+        print(f&quot;{u}: followers={data[&#x27;followers&#x27;]}, repos={data[&#x27;public_repos&#x27;]}&quot;)
+    except Exception as e:
+        print(f&quot;{u}: error {e}&quot;)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+axes[0].bar(names, followers, color=&#x27;steelblue&#x27;)
+axes[0].set_title(&#x27;GitHub Followers&#x27;)
+axes[0].set_ylabel(&#x27;followers&#x27;)
+axes[0].tick_params(axis=&#x27;x&#x27;, rotation=15)
+axes[1].bar(names, repos, color=&#x27;orange&#x27;)
+axes[1].set_title(&#x27;Public Repositories&#x27;)
+axes[1].set_ylabel(&#x27;repos&#x27;)
+axes[1].tick_params(axis=&#x27;x&#x27;, rotation=15)
+plt.tight_layout()
+plt.savefig(&#x27;/home/username/ws/out/github_stats.png&#x27;.replace(&#x27;/home/username&#x27;, &#x27;/home/$(whoami)&#x27;), dpi=100)
+print(&#x27;saved&#x27;)</pre><pre>저장함: github_experiment.py (1253자)</pre></details><details><summary>[9] write ~/ws/github_experiment.py</summary><pre>import urllib.request
+import json
+import os
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+users = [&#x27;octocat&#x27;, &#x27;torvalds&#x27;, &#x27;gvanrossum&#x27;, &#x27;sindresorhus&#x27;, &#x27;addyosmani&#x27;]
+names = []
+followers = []
+repos = []
+
+for u in users:
+    url = f&#x27;https://api.github.com/users/{u}&#x27;
+    req = urllib.request.Request(url, headers={&#x27;User-Agent&#x27;: &#x27;research-script&#x27;})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            data = json.loads(r.read().decode())
+        names.append(data[&#x27;login&#x27;])
+        followers.append(data[&#x27;followers&#x27;])
+        repos.append(data[&#x27;public_repos&#x27;])
+        print(f&quot;{u}: followers={data[&#x27;followers&#x27;]}, repos={data[&#x27;public_repos&#x27;]}&quot;)
+    except Exception as e:
+        print(f&quot;{u}: error {e}&quot;)
+
+outdir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(outdir, exist_ok=True)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+axes[0].bar(names, followers, color=&#x27;steelblue&#x27;)
+axes[0].set_title(&#x27;GitHub Followers&#x27;)
+axes[0].set_ylabel(&#x27;followers&#x27;)
+axes[0].tick_params(axis=&#x27;x&#x27;, rotation=15)
+axes[1].bar(names, repos, color=&#x27;orange&#x27;)
+axes[1].set_title(&#x27;Public Repositories&#x27;)
+axes[1].set_ylabel(&#x27;repos&#x27;)
+axes[1].tick_params(axis=&#x27;x&#x27;, rotation=15)
+plt.tight_layout()
+outpath = os.path.join(outdir, &#x27;github_stats.png&#x27;)
+plt.savefig(outpath, dpi=100)
+print(&#x27;saved to&#x27;, outpath)</pre><pre>저장함: github_experiment.py (1324자)</pre></details><details><summary>[10] shell cd ~/ws &amp;&amp; python3 github_experiment.py &amp;&amp; ls -lh out/github_stats.png</summary><pre></pre><pre>[종료코드 0]
+octocat: followers=25593, repos=8
+torvalds: followers=334557, repos=13
+gvanrossum: followers=27598, repos=29
+sindresorhus: followers=85848, repos=1149
+addyosmani: followers=56490, repos=363
+saved to /home/runner/ws/out/github_stats.png
+-rw-r--r-- 1 runner runner 36K Dec  9 19:55 out/github_stats.png
+</pre></details></html>
