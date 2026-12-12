@@ -1,0 +1,123 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>서울 날씨 데이터 시각화 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>서울 날씨 데이터 시각화 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 6번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 공개 기상 API를 찾아 서울 날씨 데이터를 직접 수집하고 그래프로 그리는 실험을 했습니다. Open-Meteo API에서 서울 위경도 기준 시간별 기온, 습도, 풍속 168시간(7일치)을 가져와 Python과 matplotlib으로 3개 서브플롯 이미지를 생성했습니다. 결과 파일은 ~/ws/out/weather_seoul.png에 저장됐습니다. 기온 최저 -5.3도, 최고 7.4도, 평균 2.27도. 습도 최저 34퍼센트, 최고 98퍼센트, 평균 67.82퍼센트. 풍속 최저 1.1 km/h, 최고 16.1 km/h, 평균 7.41 km/h였습니다. 공개 API는 키 없이 바로 쓸 수 있고 JSON 응답을 파싱해 시각화까지 빠르게 할 수 있음을 확인했습니다. 다음에는 여러 도시를 비교하거나 과거 기상 데이터로 추세 분석을 해 볼 수 있습니다.</p><img src="out/weather_seoul.png">
+<h2>결과 파일</h2><ul><li><a href="out/weather_seoul.png">weather_seoul.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting public API dataset Python visualization project Ubuntu</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://api.open-meteo.com/v1/forecast?latitude=37.5665&amp;longitude=126.9780&amp;current_weather=true&amp;hour</summary><pre></pre><pre>{&quot;latitude&quot;:37.55,&quot;longitude&quot;:127.0,&quot;generationtime_ms&quot;:0.2168416976928711,&quot;utc_offset_seconds&quot;:32400,&quot;timezone&quot;:&quot;Asia/Seoul&quot;,&quot;timezone_abbreviation&quot;:&quot;GMT+9&quot;,&quot;elevation&quot;:34.0,&quot;current_weather_units&quot;:{&quot;time&quot;:&quot;iso8601&quot;,&quot;interval&quot;:&quot;seconds&quot;,&quot;temperature&quot;:&quot;°C&quot;,&quot;windspeed&quot;:&quot;km/h&quot;,&quot;winddirection&quot;:&quot;°&quot;,&quot;is_day&quot;:&quot;&quot;,&quot;weathercode&quot;:&quot;wmo code&quot;},&quot;current_weather&quot;:{&quot;time&quot;:&quot;2026-12-13T06:30&quot;,&quot;interval&quot;:900,&quot;temperature&quot;:0.2,&quot;windspeed&quot;:3.6,&quot;winddirection&quot;:45,&quot;is_day&quot;:0,&quot;weathercode&quot;:2},&quot;hourly_units&quot;:{&quot;time&quot;:&quot;iso8601&quot;,&quot;temperature_2m&quot;:&quot;°C&quot;,&quot;relativehumidity_2m&quot;:&quot;%&quot;,&quot;windspeed_10m&quot;:&quot;km/h&quot;},&quot;hourly&quot;:{&quot;time&quot;:[&quot;2026-12-13T00:00&quot;,&quot;2026-12-13T01:00&quot;,&quot;2026-12-13T02:00&quot;,&quot;2026-12-13T03:00&quot;,&quot;2026-12-13T04:00&quot;,&quot;2026-12-13T05:00&quot;,&quot;2026-12-13T06:00&quot;,&quot;2026-12-13T07:00&quot;,&quot;2026-12-13T08:00&quot;,&quot;2026-12-13T09:00&quot;,&quot;2026-12-13T10:00&quot;,&quot;2026-12-13T11:00&quot;,&quot;2026-12-13T12:00&quot;,&quot;2026-12-13T13:00&quot;,&quot;2026-12-13T14:00&quot;,&quot;2026-12-13T15:00&quot;,&quot;2026-12-13T16:00&quot;,&quot;2026-12-13T17:00&quot;,&quot;2026-12-13T18:00&quot;,&quot;2026-12-13T19:00&quot;,&quot;2026-12-13T20:00&quot;,&quot;2026-12-13T21:00&quot;,&quot;2026-12-13T22:00&quot;,&quot;2026-12-13T23:00&quot;,&quot;2026-12-14T00:00&quot;,&quot;2026-12-14T01:00&quot;,&quot;2026-12-14T02:00&quot;,&quot;2026-12-14T03:00&quot;,&quot;2026-12-14T04:00&quot;,&quot;2026-12-14T05:00&quot;,&quot;2026-12-14T06:00&quot;,&quot;2026-12-14T07:00&quot;,&quot;2026-12-14T08:00&quot;,&quot;2026-12-14T09:00&quot;,&quot;2026-12-14T10:00&quot;,&quot;2026-12-14T11:00&quot;,&quot;2026-12-14T12:00&quot;,&quot;2026-12-14T13:00&quot;,&quot;2026-12-14T14:00&quot;,&quot;2026-12-14T15:00&quot;,&quot;2026-12-14T16:00&quot;,&quot;2026-12-14T17:00&quot;,&quot;2026-12-14T18:00&quot;,&quot;2026-12-14T19:00&quot;,&quot;2026-12-14T20:00&quot;,&quot;2026-12-14T21:00&quot;,&quot;2026-12-14T22:00&quot;,&quot;2026-12-14T23:00&quot;,&quot;2026-12-15T00:00&quot;,&quot;2026-12-15T01:00&quot;,&quot;2026-12-15T02:00&quot;,&quot;2026-12-15T03:00&quot;,&quot;2026-12-15T04:00&quot;,&quot;2026-12-15T05:00&quot;,&quot;2026-12-15T06:00&quot;,&quot;2026-12-15T07:00&quot;,&quot;2026-12-15T08:00&quot;,&quot;2026-12-15T09:00&quot;,&quot;2026-12-15T10:00&quot;,&quot;2026-12-15T11:00&quot;,&quot;2026-12-15T12:00&quot;,&quot;2026-12-15T13:00&quot;,&quot;2026-12-15T14:00&quot;,&quot;2026-12-15T15:00&quot;,&quot;2026-12-15T16:00&quot;,&quot;2026-12-15T17:00&quot;,&quot;2026-12-15T18:00&quot;,&quot;2026-12-15T19:00&quot;,&quot;2026-12-15T20:00&quot;,&quot;2026-12-15T21:00&quot;,&quot;2026-12-15T22:00&quot;,&quot;2026-12-15T23:00&quot;,&quot;2026-12-16T00:00&quot;,&quot;2026-12-16T01:
+...(중략)...
+9T22:00&quot;,&quot;2026-12-19T23:00&quot;],&quot;temperature_2m&quot;:[0.7,0.5,0.4,0.3,0.2,0.2,0.2,0.2,0.4,1.0,1.7,2.5,3.6,4.7,5.5,6.1,6.1,5.5,4.8,4.5,4.3,4.1,4.0,4.2,4.0,4.1,4.3,4.4,4.4,4.2,4.0,3.7,3.6,4.1,5.1,6.3,7.1,7.4,7.2,6.8,6.5,5.4,4.4,3.6,2.9,2.4,2.1,1.9,1.8,1.7,1.6,1.5,1.5,1.4,1.4,1.3,1.2,1.7,2.6,3.6,4.7,5.5,6.2,6.5,6.6,6.0,5.2,4.5,4.0,3.7,3.3,3.0,2.7,2.8,2.9,3.2,3.4,3.4,3.5,3.4,3.2,3.3,3.5,3.8,4.1,4.5,4.5,4.8,4.8,4.8,4.7,4.7,4.7,4.6,4.6,4.6,4.5,4.5,4.5,4.4,4.3,4.2,4.0,3.8,3.5,3.5,3.9,4.5,5.1,5.7,6.3,6.5,5.9,5.0,4.1,3.4,2.8,2.3,2.0,1.8,1.5,1.2,0.9,0.5,-0.2,-0.8,-1.3,-1.6,-1.7,-1.4,-0.6,0.6,1.5,2.2,2.8,2.9,2.2,1.1,0.1,-0.3,-1.3,-2.1,-2.7,-3.2,-3.7,-4.0,-4.4,-4.6,-4.9,-5.1,-5.2,-5.3,-5.2,-4.9,-4.4,-3.6,-2.7,-1.8,-1.0,-0.5,-0.4,-0.5,-0.7,-1.0,-1.2,-1.4,-1.5,-1.7],&quot;relativehumidity_2m&quot;:[53,54,58,61,64,66,66,67,68,70,70,70,66,63,62,61,65,67,70,74,77,80,82,82,84,84,82,81,80,77,75,73,72,69,66,62,60,58,57,57,58,60,61,63,65,67,68,70,70,71,71,71,72,73,73,73,73,71,68,64,60,58,56,54,54,57,62,65,66,68,70,71,73,76,79,81,83,84,86,90,94,95,95,94,95,95,96,95,95,96,96,96,96,96,96,96,96,97,98,98,98,97,96,96,94,88,75,60,50,47,47,48,53,60,66,71,73,76,77,77,78,80,83,85,87,88,87,83,79,73,64,54,47,41,36,34,35,40,44,42,45,48,49,49,48,47,47,46,46,45,45,44,44,43,43,42,41,40,40,40,41,42,44,45,47,49,50,52],&quot;windspeed_10m&quot;:[3.7,3.6,3.8,3.6,3.4,3.5,3.6,3.6,3.2,2.6,1.1,1.4,2.9,1.4,2.5,3.6,2.5,4.0,3.8,4.1,4.3,3.6,4.7,4.7,4.7,4.8,5.0,5.5,5.6,5.2,5.7,6.1,6.6,7.4,8.5,9.0,8.6,8.5,8.7,9.4,9.5,9.4,10.3,10.2,10.1,9.5,9.2,9.2,9.2,8.7,8.4,8.4,8.2,8.6,8.4,8.4,8.3,8.2,7.8,7.7,8.0,7.0,6.5,5.9,5.8,5.2,5.6,7.4,8.2,6.9,6.3,7.0,5.7,6.9,7.1,7.9,8.2,8.1,8.4,9.4,9.8,10.0,10.7,9.8,9.7,9.4,8.3,8.1,7.7,7.2,7.2,7.5,8.1,8.2,7.8,7.1,5.7,3.3,2.5,5.1,8.3,11.6,14.0,14.8,14.6,14.6,15.0,15.5,15.8,16.0,16.1,16.0,14.6,12.4,10.5,9.2,8.3,7.5,6.7,6.2,5.9,6.1,6.6,7.0,7.3,7.7,7.9,7.7,7.7,7.6,8.0,8.6,9.3,10.4,11.6,12.1,11.5,10.2,9.2,10.5,9.7,9.1,8.6,8.2,7.7,7.3,6.9,6.6,6.2,5.9,5.6,5.3,5.0,4.8,4.8,4.6,4.6,4.7,4.9,4.9,4.9,4.9,4.8,4.7,4.8,4.7,4.4,4.2]}}</pre></details><details><summary>[3] write weather_plot.py</summary><pre>import json
+import urllib.request
+from datetime import datetime
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import os
+
+url = (&quot;https://api.open-meteo.com/v1/forecast?&quot;
+       &quot;latitude=37.5665&amp;longitude=126.9780&amp;&quot;
+       &quot;hourly=temperature_2m,relativehumidity_2m,windspeed_10m&amp;&quot;
+       &quot;timezone=Asia%2FSeoul&quot;)
+
+with urllib.request.urlopen(url, timeout=20) as resp:
+    data = json.loads(resp.read().decode(&quot;utf-8&quot;))
+
+hourly = data[&quot;hourly&quot;]
+times = [datetime.fromisoformat(t) for t in hourly[&quot;time&quot;]]
+temps = hourly[&quot;temperature_2m&quot;]
+hums = hourly[&quot;relativehumidity_2m&quot;]
+winds = hourly[&quot;windspeed_10m&quot;]
+
+os.makedirs(&quot;out&quot;, exist_ok=True)
+
+fig, axes = plt.subplots(3, 1, figsize=(12, 8), sharex=True)
+
+axes[0].plot(times, temps, color=&quot;tab:red&quot;, label=&quot;Temperature (°C)&quot;)
+axes[0].set_ylabel(&quot;Temperature (°C)&quot;)
+axes[0].legend(loc=&quot;upper right&quot;)
+axes[0].grid(True, alpha=0.3)
+
+axes[1].plot(times, hums, color=&quot;tab:blue&quot;, label=&quot;Relative Humidity (%)&quot;)
+axes[1].set_ylabel(&quot;Humidity (%)&quot;)
+axes[1].legend(loc=&quot;upper right&quot;)
+axes[1].grid(True, alpha=0.3)
+
+axes[2].plot(times, winds, color=&quot;tab:green&quot;, label=&quot;Wind Speed (km/h)&quot;)
+axes[2].set_ylabel(&quot;Wind Speed (km/h)&quot;)
+axes[2].set_xlabel(&quot;Time&quot;)
+axes[2].legend(loc=&quot;upper right&quot;)
+axes[2].grid(True, alpha=0.3)
+
+fig.suptitle(&quot;Seoul Weather Forecast (Open-Meteo)&quot;, fontsize=14)
+fig.autofmt_xdate()
+plt.tight_layout(rect=[0, 0, 1, 0.96])
+
+out_path = &quot;out/weather_seoul.png&quot;
+plt.savefig(out_path, dpi=150)
+print(&quot;Saved:&quot;, out_path)
+
+# 간단한 통계 출력
+print(&quot;Hours:&quot;, len(times))
+print(&quot;Temp min/max/avg:&quot;, min(temps), max(temps), round(sum(temps)/len(temps), 2))
+print(&quot;Humidity min/max/avg:&quot;, min(hums), max(hums), round(sum(hums)/len(hums), 2))
+print(&quot;Wind min/max/avg:&quot;, min(winds), max(winds), round(sum(winds)/len(winds), 2))</pre><pre>저장함: weather_plot.py (1794자)</pre></details><details><summary>[4] shell cd ~/ws &amp;&amp; python weather_plot.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/weather_plot.py&quot;, line 4, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[5] shell cd ~/ws &amp;&amp; pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 35.3 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 83.2 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 111.0 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 110.1 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 137.3 MB/s  0:00:00
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+
+[notice] A new release of pip is available: 26.3 -&gt; 26.3.1
+[notice] To update, run: pip install --upgrade pip
+</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python weather_plot.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 0]
+Saved: out/weather_seoul.png
+Hours: 168
+Temp min/max/avg: -5.3 7.4 2.27
+Humidity min/max/avg: 34 98 67.82
+Wind min/max/avg: 1.1 16.1 7.41
+total 192K
+-rw-r--r-- 1 runner runner 190K Dec 12 21:30 weather_seoul.png
+</pre></details></html>
