@@ -1,0 +1,250 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>아이리스 꽃 데이터셋 통계 분석과 시각화</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>아이리스 꽃 데이터셋 통계 분석과 시각화</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 8번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 아이리스(붓꽃) 데이터셋을 찾아서 직접 다운로드하고 파이썬으로 분석했습니다. 총 150행의 데이터를 세 품종(setosa, versicolor, virginica)으로 나누어 꽃받침과 꽃잎의 길이 너비를 평균, 최소, 최대, 표준편차로 요약했습니다. 전체적으로 꽃받침 길이와 꽃잎 길이의 상관계수는 0.8718로 강한 양의 상관관계를 보였으며, 품종별로 petal_length가 뚜렷이 구분되는 것을 산점도 그래프로 확인했습니다. 그래프는 ~/ws/out/iris_scatter.png에 저장했습니다. 다음에는 다른 공개 데이터셋으로 회귀분석이나 간단한 머신러닝 분류를 시도해 볼 수 있습니다.</p><img src="out/iris_scatter.png">
+<h2>결과 파일</h2><ul><li><a href="out/iris_scatter.png">iris_scatter.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting public dataset CSV analysis python ubuntu beginner project</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -sL https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv -o ~/ws/iris.csv &amp;&amp; </summary><pre></pre><pre>[종료코드 0]
+sepal_length,sepal_width,petal_length,petal_width,species
+5.1,3.5,1.4,0.2,setosa
+4.9,3.0,1.4,0.2,setosa
+4.7,3.2,1.3,0.2,setosa
+4.6,3.1,1.5,0.2,setosa
+5.0,3.6,1.4,0.2,setosa
+5.4,3.9,1.7,0.4,setosa
+4.6,3.4,1.4,0.3,setosa
+5.0,3.4,1.5,0.2,setosa
+4.4,2.9,1.4,0.2,setosa
+4.9,3.1,1.5,0.1,setosa
+5.4,3.7,1.5,0.2,setosa
+4.8,3.4,1.6,0.2,setosa
+4.8,3.0,1.4,0.1,setosa
+4.3,3.0,1.1,0.1,setosa
+5.8,4.0,1.2,0.2,setosa
+5.7,4.4,1.5,0.4,setosa
+5.4,3.9,1.3,0.4,setosa
+5.1,3.5,1.4,0.3,setosa
+5.7,3.8,1.7,0.3,setosa
+151 /home/runner/ws/iris.csv
+</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; cat &gt; ~/ws/analyze_iris.py &lt;&lt;&#x27;EOF&#x27;</summary><pre></pre><pre>[종료코드 0]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `EOF&#x27;)
+</pre></details><details><summary>[4] write ~/ws/analyze_iris.py</summary><pre>import csv, math, os
+from collections import defaultdict
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+path = os.path.expanduser(&#x27;~/ws/iris.csv&#x27;)
+outdir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(outdir, exist_ok=True)
+
+cols = [&#x27;sepal_length&#x27;,&#x27;sepal_width&#x27;,&#x27;petal_length&#x27;,&#x27;petal_width&#x27;]
+data = defaultdict(list)
+allrows = []
+
+with open(path, newline=&#x27;&#x27;) as f:
+    r = csv.DictReader(f)
+    for row in r:
+        allrows.append(row)
+        for c in cols:
+            data[(row[&#x27;species&#x27;], c)].append(float(row[c]))
+        data[(&#x27;ALL&#x27;, c)].append(float(row[c]))
+
+def stats(vals):
+    n = len(vals)
+    m = sum(vals)/n
+    var = sum((x-m)**2 for x in vals)/n
+    return n, m, min(vals), max(vals), math.sqrt(var)
+
+print(&#x27;=== Iris dataset basic stats ===&#x27;)
+print(f&#x27;Total rows: {len(allrows)}&#x27;)
+for c in cols:
+    n,m,mn,mx,sd = stats(data[(&#x27;ALL&#x27;, c)])
+    print(f&#x27;{c}: n={n} mean={m:.3f} min={mn:.3f} max={mx:.3f} sd={sd:.3f}&#x27;)
+
+print()
+print(&#x27;=== By species ===&#x27;)
+species = sorted(set(r[&#x27;species&#x27;] for r in allrows))
+for sp in species:
+    print(f&#x27;-- {sp} --&#x27;)
+    for c in cols:
+        n,m,mn,mx,sd = stats(data[(sp, c)])
+        print(f&#x27;  {c}: n={n} mean={m:.3f} min={mn:.3f} max={mx:.3f} sd={sd:.3f}&#x27;)
+
+x = data[(&#x27;ALL&#x27;,&#x27;sepal_length&#x27;)]
+y = data[(&#x27;ALL&#x27;,&#x27;petal_length&#x27;)]
+mx = sum(x)/len(x); my = sum(y)/len(y)
+num = sum((a-mx)*(b-my) for a,b in zip(x,y))
+den = math.sqrt(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))
+corr = num/den
+print(f&#x27;\nCorrelation(sepal_length, petal_length) = {corr:.4f}&#x27;)
+
+colors = {&#x27;setosa&#x27;:&#x27;#1f77b4&#x27;,&#x27;versicolor&#x27;:&#x27;#ff7f0e&#x27;,&#x27;virginica&#x27;:&#x27;#2ca02c&#x27;}
+plt.figure(figsize=(6,5))
+for sp in species:
+    xs = [float(r[&#x27;sepal_length&#x27;]) for r in allrows if r[&#x27;species&#x27;]==sp]
+    ys = [float(r[&#x27;petal_length&#x27;]) for r in allrows if r[&#x27;species&#x27;]==sp]
+    plt.scatter(xs, ys, label=sp, color=colors[sp], alpha=0.7, edgecolor=&#x27;k&#x27;, linewidth=0.4)
+plt.xlabel(&#x27;sepal_length&#x27;)
+plt.ylabel(&#x27;petal_length&#x27;)
+plt.title(&#x27;Iris: sepal length vs petal length by species&#x27;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(os.path.join(outdir, &#x27;iris_scatter.png&#x27;), dpi=150)
+plt.close()
+print(f&#x27;Saved plot to {outdir}/iris_scatter.png&#x27;)</pre><pre>저장함: analyze_iris.py (2163자)</pre></details><details><summary>[5] shell python3 ~/ws/analyze_iris.py &amp;&amp; ls -lh ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_iris.py&quot;, line 3, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[6] shell pip install matplotlib &amp;&amp; python3 ~/ws/analyze_iris.py &amp;&amp; ls -lh ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 101.8 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 168.5 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 90.4 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 130.5 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 156.0 MB/s  0:00:00
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+
+[notice] A new release of pip is available: 26.3 -&gt; 26.3.1
+[notice] To update, run: pip install --upgrade pip
+=== Iris dataset basic stats ===
+Total rows: 150
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_iris.py&quot;, line 32, in &lt;module&gt;
+    n,m,mn,mx,sd = stats(data[(&#x27;ALL&#x27;, c)])
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/runner/ws/analyze_iris.py&quot;, line 25, in stats
+    m = sum(vals)/n
+        ~~~~~~~~~^~
+ZeroDivisionError: division by zero
+</pre></details><details><summary>[7] write ~/ws/analyze_iris.py</summary><pre>import csv, math, os
+from collections import defaultdict
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+path = os.path.expanduser(&#x27;~/ws/iris.csv&#x27;)
+outdir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(outdir, exist_ok=True)
+
+cols = [&#x27;sepal_length&#x27;,&#x27;sepal_width&#x27;,&#x27;petal_length&#x27;,&#x27;petal_width&#x27;]
+data = defaultdict(list)
+allrows = []
+
+with open(path, newline=&#x27;&#x27;) as f:
+    r = csv.DictReader(f)
+    for row in r:
+        allrows.append(row)
+        for c in cols:
+            data[(row[&#x27;species&#x27;], c)].append(float(row[c]))
+            data[(&#x27;ALL&#x27;, c)].append(float(row[c]))
+
+def stats(vals):
+    n = len(vals)
+    m = sum(vals)/n
+    var = sum((x-m)**2 for x in vals)/n
+    return n, m, min(vals), max(vals), math.sqrt(var)
+
+print(&#x27;=== Iris dataset basic stats ===&#x27;)
+print(f&#x27;Total rows: {len(allrows)}&#x27;)
+for c in cols:
+    n,m,mn,mx,sd = stats(data[(&#x27;ALL&#x27;, c)])
+    print(f&#x27;{c}: n={n} mean={m:.3f} min={mn:.3f} max={mx:.3f} sd={sd:.3f}&#x27;)
+
+print()
+print(&#x27;=== By species ===&#x27;)
+species = sorted(set(r[&#x27;species&#x27;] for r in allrows))
+for sp in species:
+    print(f&#x27;-- {sp} --&#x27;)
+    for c in cols:
+        n,m,mn,mx,sd = stats(data[(sp, c)])
+        print(f&#x27;  {c}: n={n} mean={m:.3f} min={mn:.3f} max={mx:.3f} sd={sd:.3f}&#x27;)
+
+x = data[(&#x27;ALL&#x27;,&#x27;sepal_length&#x27;)]
+y = data[(&#x27;ALL&#x27;,&#x27;petal_length&#x27;)]
+mx = sum(x)/len(x); my = sum(y)/len(y)
+num = sum((a-mx)*(b-my) for a,b in zip(x,y))
+den = math.sqrt(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))
+corr = num/den
+print(f&#x27;\nCorrelation(sepal_length, petal_length) = {corr:.4f}&#x27;)
+
+colors = {&#x27;setosa&#x27;:&#x27;#1f77b4&#x27;,&#x27;versicolor&#x27;:&#x27;#ff7f0e&#x27;,&#x27;virginica&#x27;:&#x27;#2ca02c&#x27;}
+plt.figure(figsize=(6,5))
+for sp in species:
+    xs = [float(r[&#x27;sepal_length&#x27;]) for r in allrows if r[&#x27;species&#x27;]==sp]
+    ys = [float(r[&#x27;petal_length&#x27;]) for r in allrows if r[&#x27;species&#x27;]==sp]
+    plt.scatter(xs, ys, label=sp, color=colors[sp], alpha=0.7, edgecolor=&#x27;k&#x27;, linewidth=0.4)
+plt.xlabel(&#x27;sepal_length&#x27;)
+plt.ylabel(&#x27;petal_length&#x27;)
+plt.title(&#x27;Iris: sepal length vs petal length by species&#x27;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(os.path.join(outdir, &#x27;iris_scatter.png&#x27;), dpi=150)
+plt.close()
+print(f&#x27;Saved plot to {outdir}/iris_scatter.png&#x27;)</pre><pre>저장함: analyze_iris.py (2167자)</pre></details><details><summary>[8] shell python3 ~/ws/analyze_iris.py &amp;&amp; ls -lh ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+=== Iris dataset basic stats ===
+Total rows: 150
+sepal_length: n=150 mean=5.843 min=4.300 max=7.900 sd=0.825
+sepal_width: n=150 mean=3.057 min=2.000 max=4.400 sd=0.434
+petal_length: n=150 mean=3.758 min=1.000 max=6.900 sd=1.759
+petal_width: n=150 mean=1.199 min=0.100 max=2.500 sd=0.760
+
+=== By species ===
+-- setosa --
+  sepal_length: n=50 mean=5.006 min=4.300 max=5.800 sd=0.349
+  sepal_width: n=50 mean=3.428 min=2.300 max=4.400 sd=0.375
+  petal_length: n=50 mean=1.462 min=1.000 max=1.900 sd=0.172
+  petal_width: n=50 mean=0.246 min=0.100 max=0.600 sd=0.104
+-- versicolor --
+  sepal_length: n=50 mean=5.936 min=4.900 max=7.000 sd=0.511
+  sepal_width: n=50 mean=2.770 min=2.000 max=3.400 sd=0.311
+  petal_length: n=50 mean=4.260 min=3.000 max=5.100 sd=0.465
+  petal_width: n=50 mean=1.326 min=1.000 max=1.800 sd=0.196
+-- virginica --
+  sepal_length: n=50 mean=6.588 min=4.900 max=7.900 sd=0.629
+  sepal_width: n=50 mean=2.974 min=2.200 max=3.800 sd=0.319
+  petal_length: n=50 mean=5.552 min=4.500 max=6.900 sd=0.546
+  petal_width: n=50 mean=2.026 min=1.400 max=2.500 sd=0.272
+
+Correlation(sepal_length, petal_length) = 0.8718
+Saved plot to /home/runner/ws/out/iris_scatter.png
+total 60K
+-rw-r--r-- 1 runner runner 57K Dec 12 05:02 iris_scatter.png
+</pre></details></html>
