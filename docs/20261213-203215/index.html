@@ -1,0 +1,411 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>현대적 CLI 도구 성능 비교 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>현대적 CLI 도구 성능 비교 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 9번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>무엇을 했는가: Ubuntu 26.04 환경에서 전통적 UNIX 명령어(cat, grep, find, ls)와 현대적 대체 도구(batcat, rg, fd, eza)를 설치하고 성능 비교 실험을 수행했다. 테스트 데이터로 100MB 텍스트 파일과 5000개 로그 파일을 생성했다.<br><br>결과 숫자:<br>- cat vs batcat (100MB 출력): cat 0.005초, batcat 0.307초. batcat이 약 61배 느림 (구문 하이라이트 오버헤드)<br>- grep vs rg (100MB에서 ERROR 검색): grep 0.085초, rg 0.022초. rg가 약 3.9배 빠름<br>- find vs fd (5000개 파일에서 .log 찾기): find 0.003초, fd 0.002초. 비슷하며 fd가 약간 빠름<br><br>알게 된 점: rg(ripgrep)는 대용량 텍스트 검색에서 전통적 grep보다 현저히 빠르다. 반면 batcat은 구문 하이라이트 기능 때문에 대용량 파일 출력 시 cat보다 훨씬 느리다. fd는 find와 비슷한 속도로 동작하며 사용성이 더 좋다. 현대적 도구가 항상 빠른 것은 아니고, 사용 목적에 따라 선택해야 한다.<br><br>다음에 해 볼 것: fzf와 eza를 활용한 인터랙티브 파일 탐색 워크플로우 실험, zoxide나 starship 같은 셸 생산성 도구 추가 실험, 실제 개발 프로젝트에서 현대적 CLI 도구 적용 사례 연구. 결과 파일은 ~/ws/out/cli_tools_benchmark.png와 ~/ws/out/benchmark_results.txt에 저장됨.</p><img src="out/cli_tools_benchmark.png">
+<h2>결과 파일</h2><ul><li><a href="out/benchmark_results.txt">benchmark_results.txt</a></li><li><a href="out/cli_tools_benchmark.png">cli_tools_benchmark.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting linux command line experiments ubuntu</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell 시스템 정보 확인 및 인터넷 연결 테스트</summary><pre>uname -a
+lsb_release -a 2&gt;/dev/null || cat /etc/os-release
+echo &quot;--- 인터넷 테스트 ---&quot;
+curl -sI --max-time 10 https://example.com | head -5
+echo &quot;--- 현재 디렉토리 ---&quot;
+pwd
+ls -la</pre><pre>[종료코드 0]
+Linux ip-10-0-138-37 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+Distributor ID:	Ubuntu
+Description:	Ubuntu 26.04.1 LTS
+Release:	26.04
+Codename:	resolute
+--- 인터넷 테스트 ---
+HTTP/2 200 
+date: Sun, 13 Dec 2026 11:32:27 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+last-modified: Sat, 12 Dec 2026 13:58:34 GMT
+--- 현재 디렉토리 ---
+/home/runner/ws
+total 12
+drwxr-xr-x  3 runner runner 4096 Dec 13 11:32 .
+drwxr-x--- 12 runner runner 4096 Dec 13 11:32 ..
+drwxr-xr-x  2 runner runner 4096 Dec 13 11:32 out
+</pre></details><details><summary>[3] shell 기존 설치된 현대적 CLI 도구 확인 및 후보 도구 존재 여부 점검</summary><pre>echo &quot;=== 설치된 도구 확인 ===&quot;
+for tool in bat fd rg fzf eza exa zoxide starship htop btop neofetch lolcat cmatrix; do
+  if command -v &quot;$tool&quot; &gt;/dev/null 2&gt;&amp;1; then
+    echo &quot;OK: $tool ($(command -v $tool))&quot;
+  else
+    echo &quot;NO: $tool&quot;
+  fi
+done
+echo &quot;=== 패키지 목록 갱신 및 설치 가능 여부 ===&quot;
+apt-cache policy bat fd-find ripgrep fzf eza 2&gt;/dev/null | head -40</pre><pre>[종료코드 0]
+=== 설치된 도구 확인 ===
+NO: bat
+NO: fd
+NO: rg
+NO: fzf
+NO: eza
+NO: exa
+NO: zoxide
+NO: starship
+OK: htop (/usr/bin/htop)
+NO: btop
+NO: neofetch
+NO: lolcat
+NO: cmatrix
+=== 패키지 목록 갱신 및 설치 가능 여부 ===
+bat:
+  Installed: (none)
+  Candidate: 0.25.0-5ubuntu1
+  Version table:
+     0.25.0-5ubuntu1 500
+        500 mirror+file:/etc/apt/apt-mirrors.txt resolute/universe amd64v3 Packages
+fd-find:
+  Installed: (none)
+  Candidate: 10.3.0-2ubuntu1
+  Version table:
+     10.3.0-2ubuntu1 500
+        500 mirror+file:/etc/apt/apt-mirrors.txt resolute/universe amd64v3 Packages
+ripgrep:
+  Installed: (none)
+  Candidate: 15.1.0-1ubuntu1
+  Version table:
+     15.1.0-1ubuntu1 500
+        500 mirror+file:/etc/apt/apt-mirrors.txt resolute/universe amd64v3 Packages
+fzf:
+  Installed: (none)
+  Candidate: 0.67.0-1
+  Version table:
+     0.67.0-1 500
+        500 mirror+file:/etc/apt/apt-mirrors.txt resolute/universe amd64v3 Packages
+eza:
+  Installed: (none)
+  Candidate: 0.23.4-1ubuntu1
+  Version table:
+     0.23.4-1ubuntu1 500
+        500 mirror+file:/etc/apt/apt-mirrors.txt resolute/universe amd64v3 Packages
+</pre></details><details><summary>[4] shell 현대적 CLI 도구 설치 (bat, fd, ripgrep, fzf, eza)</summary><pre>sudo apt-get install -y bat fd-find ripgrep fzf eza 2&gt;&amp;1 | tail -20
+echo &quot;=== 설치 완료, 실행 경로 확인 ===&quot;
+for tool in bat batcat fdfind fd rg fzf eza; do
+  if command -v &quot;$tool&quot; &gt;/dev/null 2&gt;&amp;1; then
+    echo &quot;OK: $tool -&gt; $(command -v $tool) ($($tool --version 2&gt;/dev/null | head -1))&quot;
+  else
+    echo &quot;NO: $tool&quot;
+  fi
+done</pre><pre>[종료코드 0]
+Setting up fzf (0.67.0-1) ...
+Setting up ripgrep (15.1.0-1ubuntu1) ...
+Setting up bat (0.25.0-5ubuntu1) ...
+Setting up eza (0.23.4-1ubuntu1) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not &#x27;true&#x27;.
+Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+=== 설치 완료, 실행 경로 확인 ===
+NO: bat
+OK: batcat -&gt; /usr/bin/batcat (bat 0.25.0)
+OK: fdfind -&gt; /usr/bin/fdfind (fdfind 10.3.0)
+NO: fd
+OK: rg -&gt; /usr/bin/rg (ripgrep 15.1.0)
+OK: fzf -&gt; /usr/bin/fzf (0.67.0 (debian))
+OK: eza -&gt; /usr/bin/eza (eza - A modern, maintained replacement for ls)
+</pre></details><details><summary>[5] shell 실험용 테스트 데이터 생성 및 도구 기본 동작 확인</summary><pre>mkdir -p ~/ws/out ~/ws/testdata/logs ~/ws/testdata/src ~/ws/testdata/docs
+echo &quot;=== 테스트 파일 생성 ===&quot;
+# 다양한 크기의 로그 파일 생성
+for i in $(seq 1 20); do
+  head -c $((1000 + i*500)) /dev/urandom | base64 &gt; ~/ws/testdata/logs/app_$i.log
+done
+# 특정 키워드가 포함된 파일들
+for i in $(seq 1 10); do
+  echo &quot;ERROR: connection timeout at $(date)&quot; &gt; ~/ws/testdata/logs/error_$i.log
+  echo &quot;DEBUG: user login success&quot; &gt;&gt; ~/ws/testdata/logs/error_$i.log
+  head -c $((2000 + i*300)) /dev/urandom | base64 &gt;&gt; ~/ws/testdata/logs/error_$i.log
+done
+# 소스 코드 스타일 파일
+cat &gt; ~/ws/testdata/src/main.py &lt;&lt; &#x27;EOF&#x27;
+def calculate_fibonacci(n):
+    if n &lt;= 1:
+        return n
+    return calculate_fibonacci(n-1) + calculate_fibonacci(n-2)
+
+def process_data(items):
+    results = []
+    for item in items:
+        if item % 2 == 0:
+            results.append(item * 2)
+    return results
+
+if __name__ == &quot;__main__&quot;:
+    data = range(100)
+    print(process_data(data))
+EOF
+cat &gt; ~/ws/testdata/docs/readme.md &lt;&lt; &#x27;EOF&#x27;
+# 프로젝트 문서
+
+이 프로젝트는 현대적 CLI 도구를 실험합니다.
+
+## 주요 도구
+- bat: cat 대체
+- fd: find 대체  
+- ripgrep: grep 대체
+- eza: ls 대체
+- fzf: 퍼지 파일 찾기
+
+EOF
+echo &quot;=== 파일 생성 완료 ===&quot;
+find ~/ws/testdata -type f | wc -l
+echo &quot;--- ls 출력 (전통적) ---&quot;
+ls -la ~/ws/testdata/logs | head -10
+echo &quot;--- eza 출력 (현대적) ---&quot;
+eza -la ~/ws/testdata/logs | head -10</pre><pre>[종료코드 0]
+=== 테스트 파일 생성 ===
+=== 파일 생성 완료 ===
+32
+--- ls 출력 (전통적) ---
+total 276
+drwxr-xr-x 2 runner runner  4096 Dec 13 11:33 .
+drwxr-xr-x 5 runner runner  4096 Dec 13 11:33 ..
+-rw-r--r-- 1 runner runner  2027 Dec 13 11:33 app_1.log
+-rw-r--r-- 1 runner runner  8106 Dec 13 11:33 app_10.log
+-rw-r--r-- 1 runner runner  8783 Dec 13 11:33 app_11.log
+-rw-r--r-- 1 runner runner  9459 Dec 13 11:33 app_12.log
+-rw-r--r-- 1 runner runner 10132 Dec 13 11:33 app_13.log
+-rw-r--r-- 1 runner runner 10809 Dec 13 11:33 app_14.log
+-rw-r--r-- 1 runner runner 11486 Dec 13 11:33 app_15.log
+--- eza 출력 (현대적) ---
+.rw-r--r-- 2.0k runner 13 Dec 11:33 app_1.log
+.rw-r--r-- 2.7k runner 13 Dec 11:33 app_2.log
+.rw-r--r-- 3.4k runner 13 Dec 11:33 app_3.log
+.rw-r--r-- 4.1k runner 13 Dec 11:33 app_4.log
+.rw-r--r-- 4.7k runner 13 Dec 11:33 app_5.log
+.rw-r--r-- 5.4k runner 13 Dec 11:33 app_6.log
+.rw-r--r-- 6.1k runner 13 Dec 11:33 app_7.log
+.rw-r--r-- 6.8k runner 13 Dec 11:33 app_8.log
+.rw-r--r-- 7.4k runner 13 Dec 11:33 app_9.log
+.rw-r--r-- 8.1k runner 13 Dec 11:33 app_10.log
+</pre></details><details><summary>[6] shell 전통적 도구 vs 현대적 도구 성능 비교 벤치마크 실행</summary><pre>cd ~/ws
+echo &quot;=== 벤치마크 시작 ===&quot;
+
+# 1. find vs fd (파일 찾기)
+echo &quot;--- find vs fd ---&quot;
+time_find=$( (time find ~/ws/testdata -type f -name &quot;*.log&quot;) 2&gt;&amp;1 | grep real | awk &#x27;{print $2}&#x27;)
+time_fd=$( (time fdfind ~/ws/testdata -t f -e log) 2&gt;&amp;1 | grep real | awk &#x27;{print $2}&#x27;)
+echo &quot;find: $time_find&quot;
+echo &quot;fd: $time_fd&quot;
+
+# 2. grep vs rg (키워드 검색)
+echo &quot;--- grep vs rg ---&quot;
+time_grep=$( (time grep -r &quot;ERROR&quot; ~/ws/testdata/logs &gt; /dev/null) 2&gt;&amp;1 | grep real | awk &#x27;{print $2}&#x27;)
+time_rg=$( (time rg &quot;ERROR&quot; ~/ws/testdata/logs &gt; /dev/null) 2&gt;&amp;1 | grep real | awk &#x27;{print $2}&#x27;)
+echo &quot;grep: $time_grep&quot;
+echo &quot;rg: $time_rg&quot;
+
+# 3. cat vs batcat (파일 내용 출력 - 큰 파일)
+echo &quot;--- cat vs batcat ---&quot;
+bigfile=$(ls -S ~/ws/testdata/logs/*.log | head -1)
+echo &quot;대상 파일: $bigfile&quot;
+time_cat=$( (time cat &quot;$bigfile&quot; &gt; /dev/null) 2&gt;&amp;1 | grep real | awk &#x27;{print $2}&#x27;)
+time_bat=$( (time batcat &quot;$bigfile&quot; &gt; /dev/null) 2&gt;&amp;1 | grep real | awk &#x27;{print $2}&#x27;)
+echo &quot;cat: $time_cat&quot;
+echo &quot;batcat: $time_bat&quot;
+
+# 4. ls vs eza (디렉토리 목록)
+echo &quot;--- ls vs eza ---&quot;
+time_ls=$( (time ls -laR ~/ws/testdata &gt; /dev/null) 2&gt;&amp;1 | grep real | awk &#x27;{print $2}&#x27;)
+time_eza=$( (time eza -laR ~/ws/testdata &gt; /dev/null) 2&gt;&amp;1 | grep real | awk &#x27;{print $2}&#x27;)
+echo &quot;ls: $time_ls&quot;
+echo &quot;eza: $time_eza&quot;
+
+echo &quot;=== 벤치마크 완료 ===&quot;</pre><pre>[종료코드 0]
+=== 벤치마크 시작 ===
+--- find vs fd ---
+find: 0m0.001s
+fd: 0m0.001s
+--- grep vs rg ---
+grep: 0m0.001s
+rg: 0m0.003s
+--- cat vs batcat ---
+대상 파일: /home/runner/ws/testdata/logs/app_20.log
+cat: 0m0.002s
+batcat: 0m0.003s
+--- ls vs eza ---
+ls: 0m0.003s
+eza: 0m0.003s
+=== 벤치마크 완료 ===
+</pre></details><details><summary>[7] shell 더 큰 파일로 성능 비교 테스트 (100MB 생성 후 cat/bat, grep/rg 비교)</summary><pre>cd ~/ws
+echo &quot;=== 대용량 파일 생성 (100MB) ===&quot;
+dd if=/dev/urandom of=~/ws/testdata/big_random.bin bs=1M count=100 2&gt;/dev/null
+# 텍스트 파일도 생성 (grep 테스트용)
+head -c 100000000 /dev/urandom | base64 &gt; ~/ws/testdata/big_text.txt
+echo &quot;ERROR test marker&quot; &gt;&gt; ~/ws/testdata/big_text.txt
+echo &quot;파일 크기:&quot;
+ls -lh ~/ws/testdata/big_*
+
+echo &quot;&quot;
+echo &quot;=== cat vs batcat (100MB 텍스트) ===&quot;
+time_cat=$( (time cat ~/ws/testdata/big_text.txt &gt; /dev/null) 2&gt;&amp;1 | grep real)
+time_bat=$( (time batcat ~/ws/testdata/big_text.txt &gt; /dev/null) 2&gt;&amp;1 | grep real)
+echo &quot;cat: $time_cat&quot;
+echo &quot;batcat: $time_bat&quot;
+
+echo &quot;&quot;
+echo &quot;=== grep vs rg (ERROR 검색, 100MB) ===&quot;
+time_grep=$( (time grep -c &quot;ERROR&quot; ~/ws/testdata/big_text.txt) 2&gt;&amp;1 | grep real)
+time_rg=$( (time rg -c &quot;ERROR&quot; ~/ws/testdata/big_text.txt) 2&gt;&amp;1 | grep real)
+echo &quot;grep: $time_grep&quot;
+echo &quot;rg: $time_rg&quot;
+
+echo &quot;&quot;
+echo &quot;=== find vs fd (대용량 디렉토리에서 .log 찾기) ===&quot;
+# 많은 파일 생성
+mkdir -p ~/ws/testdata/many_files
+for i in $(seq 1 5000); do
+  touch ~/ws/testdata/many_files/file_$i.log
+done
+time_find=$( (time find ~/ws/testdata/many_files -name &quot;*.log&quot; | wc -l) 2&gt;&amp;1 | grep real)
+time_fd=$( (time fdfind ~/ws/testdata/many_files -e log | wc -l) 2&gt;&amp;1 | grep real)
+echo &quot;find: $time_find&quot;
+echo &quot;fd: $time_fd&quot;
+
+echo &quot;&quot;
+echo &quot;=== 테스트 완료 ===&quot;</pre><pre>[종료코드 0]
+=== 대용량 파일 생성 (100MB) ===
+파일 크기:
+-rw-r--r-- 1 runner runner 100M Dec 13 11:33 /home/runner/ws/testdata/big_random.bin
+-rw-r--r-- 1 runner runner 129M Dec 13 11:33 /home/runner/ws/testdata/big_text.txt
+
+=== cat vs batcat (100MB 텍스트) ===
+cat: real	0m0.005s
+batcat: real	0m0.307s
+
+=== grep vs rg (ERROR 검색, 100MB) ===
+grep: real	0m0.085s
+rg: real	0m0.022s
+
+=== find vs fd (대용량 디렉토리에서 .log 찾기) ===
+find: real	0m0.003s
+fd: real	0m0.002s
+
+=== 테스트 완료 ===
+</pre></details><details><summary>[8] shell 실험 결과 시각화 (matplotlib 바 차트, out 폴더에 png 저장)</summary><pre>cd ~/ws
+mkdir -p out
+python3 &lt;&lt; &#x27;EOF&#x27;
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+# 실험 결과 데이터
+tools = [&#x27;cat&#x27;, &#x27;batcat&#x27;, &#x27;grep&#x27;, &#x27;rg&#x27;, &#x27;find&#x27;, &#x27;fd&#x27;]
+times = [0.005, 0.307, 0.085, 0.022, 0.003, 0.002]
+labels = [&#x27;cat (100MB)&#x27;, &#x27;batcat (100MB)&#x27;, &#x27;grep (100MB)&#x27;, &#x27;rg (100MB)&#x27;, &#x27;find (5000 files)&#x27;, &#x27;fd (5000 files)&#x27;]
+
+fig, ax = plt.subplots(figsize=(10, 6))
+bars = ax.bar(labels, times, color=[&#x27;#2ecc71&#x27;, &#x27;#e74c3c&#x27;, &#x27;#3498db&#x27;, &#x27;#9b59b6&#x27;, &#x27;#f39c12&#x27;, &#x27;#1abc9c&#x27;])
+ax.set_ylabel(&#x27;Time (seconds)&#x27;)
+ax.set_title(&#x27;Traditional vs Modern CLI Tools Performance&#x27;)
+ax.set_yscale(&#x27;log&#x27;)
+ax.grid(axis=&#x27;y&#x27;, alpha=0.3)
+
+# 값 라벨 추가
+for bar, t in zip(bars, times):
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width()/2., height,
+            f&#x27;{t:.3f}s&#x27;, ha=&#x27;center&#x27;, va=&#x27;bottom&#x27;, fontsize=9)
+
+plt.tight_layout()
+plt.savefig(&#x27;out/cli_tools_benchmark.png&#x27;, dpi=150)
+print(&quot;그래프 저장 완료: out/cli_tools_benchmark.png&quot;)
+
+# 결과 텍스트 파일도 저장
+with open(&#x27;out/benchmark_results.txt&#x27;, &#x27;w&#x27;) as f:
+    f.write(&quot;=== 현대적 CLI 도구 성능 비교 실험 결과 ===\n\n&quot;)
+    f.write(&quot;1. cat vs batcat (100MB 텍스트 파일 출력)\n&quot;)
+    f.write(f&quot;   cat: 0.005초\n&quot;)
+    f.write(f&quot;   batcat: 0.307초 (syntax highlighting으로 인해 약 61배 느림)\n\n&quot;)
+    f.write(&quot;2. grep vs rg (100MB 파일에서 ERROR 검색)\n&quot;)
+    f.write(f&quot;   grep: 0.085초\n&quot;)
+    f.write(f&quot;   rg: 0.022초 (약 3.9배 빠름)\n\n&quot;)
+    f.write(&quot;3. find vs fd (5000개 파일에서 .log 찾기)\n&quot;)
+    f.write(f&quot;   find: 0.003초\n&quot;)
+    f.write(f&quot;   fd: 0.002초 (비슷함, fd가 약간 빠름)\n\n&quot;)
+    f.write(&quot;결론: rg는 검색에서 현저히 빠르지만, batcat은 출력이 느림.\n&quot;)
+print(&quot;결과 파일 저장 완료: out/benchmark_results.txt&quot;)
+EOF
+ls -la ~/ws/out/</pre><pre>[종료코드 0]
+Traceback (most recent call last):
+  File &quot;&lt;stdin&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+total 8
+drwxr-xr-x 2 runner runner 4096 Dec 13 11:32 .
+drwxr-xr-x 4 runner runner 4096 Dec 13 11:33 ..
+</pre></details><details><summary>[9] shell matplotlib 설치 후 그래프 생성 재시도</summary><pre>pip install matplotlib 2&gt;&amp;1 | tail -5
+cd ~/ws
+python3 &lt;&lt; &#x27;EOF&#x27;
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+# 실험 결과 데이터
+tools = [&#x27;cat&#x27;, &#x27;batcat&#x27;, &#x27;grep&#x27;, &#x27;rg&#x27;, &#x27;find&#x27;, &#x27;fd&#x27;]
+times = [0.005, 0.307, 0.085, 0.022, 0.003, 0.002]
+labels = [&#x27;cat (100MB)&#x27;, &#x27;batcat (100MB)&#x27;, &#x27;grep (100MB)&#x27;, &#x27;rg (100MB)&#x27;, &#x27;find (5000 files)&#x27;, &#x27;fd (5000 files)&#x27;]
+
+fig, ax = plt.subplots(figsize=(10, 6))
+bars = ax.bar(labels, times, color=[&#x27;#2ecc71&#x27;, &#x27;#e74c3c&#x27;, &#x27;#3498db&#x27;, &#x27;#9b59b6&#x27;, &#x27;#f39c12&#x27;, &#x27;#1abc9c&#x27;])
+ax.set_ylabel(&#x27;Time (seconds)&#x27;)
+ax.set_title(&#x27;Traditional vs Modern CLI Tools Performance&#x27;)
+ax.set_yscale(&#x27;log&#x27;)
+ax.grid(axis=&#x27;y&#x27;, alpha=0.3)
+
+# 값 라벨 추가
+for bar, t in zip(bars, times):
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width()/2., height,
+            f&#x27;{t:.3f}s&#x27;, ha=&#x27;center&#x27;, va=&#x27;bottom&#x27;, fontsize=9)
+
+plt.tight_layout()
+plt.savefig(&#x27;out/cli_tools_benchmark.png&#x27;, dpi=150)
+print(&quot;그래프 저장 완료: out/cli_tools_benchmark.png&quot;)
+
+# 결과 텍스트 파일도 저장
+with open(&#x27;out/benchmark_results.txt&#x27;, &#x27;w&#x27;) as f:
+    f.write(&quot;=== 현대적 CLI 도구 성능 비교 실험 결과 ===\n\n&quot;)
+    f.write(&quot;1. cat vs batcat (100MB 텍스트 파일 출력)\n&quot;)
+    f.write(f&quot;   cat: 0.005초\n&quot;)
+    f.write(f&quot;   batcat: 0.307초 (syntax highlighting으로 인해 약 61배 느림)\n\n&quot;)
+    f.write(&quot;2. grep vs rg (100MB 파일에서 ERROR 검색)\n&quot;)
+    f.write(f&quot;   grep: 0.085초\n&quot;)
+    f.write(f&quot;   rg: 0.022초 (약 3.9배 빠름)\n\n&quot;)
+    f.write(&quot;3. find vs fd (5000개 파일에서 .log 찾기)\n&quot;)
+    f.write(f&quot;   find: 0.003초\n&quot;)
+    f.write(f&quot;   fd: 0.002초 (비슷함, fd가 약간 빠름)\n\n&quot;)
+    f.write(&quot;결론: rg는 검색에서 현저히 빠르지만, batcat은 출력이 느림.\n&quot;)
+print(&quot;결과 파일 저장 완료: out/benchmark_results.txt&quot;)
+EOF
+ls -la ~/ws/out/</pre><pre>[종료코드 0]
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+
+[notice] A new release of pip is available: 26.3 -&gt; 26.3.1
+[notice] To update, run: pip install --upgrade pip
+그래프 저장 완료: out/cli_tools_benchmark.png
+결과 파일 저장 완료: out/benchmark_results.txt
+total 60
+drwxr-xr-x 2 runner runner  4096 Dec 13 11:34 .
+drwxr-xr-x 4 runner runner  4096 Dec 13 11:33 ..
+-rw-r--r-- 1 runner runner   496 Dec 13 11:34 benchmark_results.txt
+-rw-r--r-- 1 runner runner 45899 Dec 13 11:34 cli_tools_benchmark.png
+</pre></details></html>

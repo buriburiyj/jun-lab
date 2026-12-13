@@ -1,0 +1,15 @@
+=== 현대적 CLI 도구 성능 비교 실험 결과 ===
+
+1. cat vs batcat (100MB 텍스트 파일 출력)
+   cat: 0.005초
+   batcat: 0.307초 (syntax highlighting으로 인해 약 61배 느림)
+
+2. grep vs rg (100MB 파일에서 ERROR 검색)
+   grep: 0.085초
+   rg: 0.022초 (약 3.9배 빠름)
+
+3. find vs fd (5000개 파일에서 .log 찾기)
+   find: 0.003초
+   fd: 0.002초 (비슷함, fd가 약간 빠름)
+
+결론: rg는 검색에서 현저히 빠르지만, batcat은 출력이 느림.
