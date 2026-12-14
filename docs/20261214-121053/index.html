@@ -1,0 +1,148 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>리눅스 /proc 파일로 CPU 메모리 사용량 모니터링 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>리눅스 /proc 파일로 CPU 메모리 사용량 모니터링 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 13번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>무엇을 했는지: 우분투 리눅스에서 /proc/stat과 /proc/meminfo를 직접 읽어 CPU와 메모리 사용량을 1초 간격으로 5회 측정하고, 결과를 텍스트 로그와 PNG 그래프로 저장했다.<br>결과 숫자: CPU 평균 사용률 0.2퍼센트, 메모리 평균 사용률 5.4퍼센트(사용 중 862MB, 전체 약 15982MB). 샘플별 CPU는 0.0에서 0.5퍼센트 사이였고 메모리는 일정하게 5.4퍼센트를 유지했다.<br>알게 된 점: 리눅스 커널은 /proc 가상 파일 시스템을 통해 시스템 상태를 일반 텍스트로 노출하므로, 특별한 도구 없이 파이썬 표준 라이브러리만으로도 실시간 시스템 모니터링 프로그램을 만들 수 있다. 유휴 상태인 연구용 컴퓨터에서는 CPU와 메모리 점유율이 매우 낮게 나타났다.<br>다음에 해 볼 것: 특정 프로그램을 실행하면서 CPU와 메모리 변화량을 측정해 비교하거나, 디스크 입출력(/proc/diskstats)이나 네트워크 트래픽(/proc/net/dev)도 함께 모니터링하는 확장 버전을 만들어 볼 수 있다.</p><img src="out/cpu_mem_plot.png">
+<h2>결과 파일</h2><ul><li><a href="out/cpu_mem_log.txt">cpu_mem_log.txt</a></li><li><a href="out/cpu_mem_plot.png">cpu_mem_plot.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search 리눅스 우분투에서 직접 해볼 수 있는 흥미로운 컴퓨터 실험 주제</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://example.com</summary><pre></pre><pre>Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</pre></details><details><summary>[3] shell curl -s &quot;https://duckduckgo.com/html/?q=interesting+linux+ubuntu+terminal+experiments+fun+projects&quot; </summary><pre></pre><pre>[종료코드 0]
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;302 Found&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;center&gt;&lt;h1&gt;302 Found&lt;/h1&gt;&lt;/center&gt;
+&lt;hr&gt;&lt;center&gt;nginx&lt;/center&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></details><details><summary>[4] fetch https://en.wikipedia.org/wiki/List_of_Unix_commands</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy (https://w.wiki/4wJS). If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[5] fetch https://tldp.org</summary><pre></pre><pre>The Linux Documentation Project LDP Worldwide - Non-English info - Translation effort - Translated Guides - Translated HOWTOs - Printed books - Main site --&gt; site updated --&gt; 2024-08-18 Español Français Italian LDP Information - FAQ - Manifesto / license --&gt; - History - Volunteers/Staff --&gt; - Job Descriptions - Mailing lists - IRC --&gt; - Feedback Author / Contribute - LDP Author Guide - Contribute / Help - Resources - How To Submit - GIT repository - Downloads - Contacts LDP Site Sponsor Documents HOWTOs : subject-specific help main index | browse by category Guides : longer, in-depth books latest updates / main index FAQs : Frequently Asked Questions latest updates / main index man pages : help on individual commands (20060810) Linux Gazette : online magazine Search / Resources - Links - OMF search Announcements / Miscellaneous Purchase a Shirt and Donate to the LDP... Document Updates A link to HOWTOs that have been recently updated . --&gt;</pre></details><details><summary>[6] shell echo &quot;=== /proc/stat ===&quot;; head -n 5 /proc/stat; echo; echo &quot;=== /proc/meminfo ===&quot;; head -n 10 /pro</summary><pre></pre><pre>[종료코드 0]
+=== /proc/stat ===
+cpu  1177 6 866 14364 902 0 86 0 0 0
+cpu0 266 0 212 3604 250 0 25 0 0 0
+cpu1 334 5 181 3474 337 0 18 0 0 0
+cpu2 220 0 220 3735 140 0 24 0 0 0
+cpu3 356 0 252 3549 174 0 18 0 0 0
+
+=== /proc/meminfo ===
+MemTotal:       16365612 kB
+MemFree:        14890232 kB
+MemAvailable:   15482560 kB
+Buffers:           39000 kB
+Cached:           845448 kB
+SwapCached:            0 kB
+Active:           715976 kB
+Inactive:         431944 kB
+Active(anon):     315052 kB
+Inactive(anon):        0 kB
+</pre></details><details><summary>[7] shell mkdir -p ~/ws/out &amp;&amp; cat &gt; ~/ws/cpu_mem_monitor.py &lt;&lt; &#x27;EOF&#x27;</summary><pre></pre><pre>[종료코드 0]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `EOF&#x27;)
+</pre></details><details><summary>[8] write ~/ws/cpu_mem_monitor.py</summary><pre>import time
+
+def read_cpu():
+    with open(&#x27;/proc/stat&#x27;) as f:
+        line = f.readline()
+    parts = line.split()
+    vals = list(map(int, parts[1:9]))
+    idle = vals[3] + vals[4]
+    total = sum(vals)
+    return idle, total
+
+def read_mem():
+    info = {}
+    with open(&#x27;/proc/meminfo&#x27;) as f:
+        for line in f:
+            key = line.split(&#x27;:&#x27;)[0]
+            val = int(line.split()[1])
+            info[key] = val
+    return info
+
+print(&quot;CPU &amp; Memory monitoring from /proc (5 samples, 1 sec interval)&quot;)
+print(&quot;=&quot; * 60)
+
+prev_idle, prev_total = read_cpu()
+samples = []
+
+for i in range(5):
+    time.sleep(1)
+    idle, total = read_cpu()
+    mem = read_mem()
+
+    cpu_usage = 100.0 * (1 - (idle - prev_idle) / (total - prev_total))
+    mem_used = mem[&#x27;MemTotal&#x27;] - mem[&#x27;MemAvailable&#x27;]
+    mem_usage = 100.0 * mem_used / mem[&#x27;MemTotal&#x27;]
+
+    samples.append((cpu_usage, mem_usage))
+    print(f&quot;Sample {i+1}: CPU={cpu_usage:5.1f}%  Mem={mem_usage:5.1f}%  &quot;
+          f&quot;MemUsed={mem_used//1024} MB / {mem[&#x27;MemTotal&#x27;]//1024} MB&quot;)
+    prev_idle, prev_total = idle, total
+
+avg_cpu = sum(s[0] for s in samples) / len(samples)
+avg_mem = sum(s[1] for s in samples) / len(samples)
+print(&quot;=&quot; * 60)
+print(f&quot;Average: CPU={avg_cpu:.1f}%  Mem={avg_mem:.1f}%&quot;)</pre><pre>저장함: cpu_mem_monitor.py (1249자)</pre></details><details><summary>[9] shell python3 ~/ws/cpu_mem_monitor.py | tee ~/ws/out/cpu_mem_log.txt</summary><pre></pre><pre>[종료코드 0]
+CPU &amp; Memory monitoring from /proc (5 samples, 1 sec interval)
+============================================================
+Sample 1: CPU=  0.0%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+Sample 2: CPU=  0.0%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+Sample 3: CPU=  0.5%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+Sample 4: CPU=  0.3%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+Sample 5: CPU=  0.2%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+============================================================
+Average: CPU=0.2%  Mem=5.4%
+</pre></details><details><summary>[10] write ~/ws/plot_cpu_mem.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+cpu = [0.0, 0.0, 0.5, 0.3, 0.2]
+mem = [5.4, 5.4, 5.4, 5.4, 5.4]
+samples = list(range(1, 6))
+
+plt.figure(figsize=(8, 5))
+plt.plot(samples, cpu, marker=&#x27;o&#x27;, label=&#x27;CPU usage (%)&#x27;)
+plt.plot(samples, mem, marker=&#x27;s&#x27;, label=&#x27;Memory usage (%)&#x27;)
+plt.xlabel(&#x27;Sample number&#x27;)
+plt.ylabel(&#x27;Usage percent&#x27;)
+plt.title(&#x27;CPU and Memory Usage from /proc&#x27;)
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.ylim(0, 20)
+plt.tight_layout()
+plt.savefig(&#x27;/home/user/ws/out/cpu_mem_plot.png&#x27;, dpi=100)
+print(&quot;Saved /home/user/ws/out/cpu_mem_plot.png&quot;)</pre><pre>저장함: plot_cpu_mem.py (595자)</pre></details><details><summary>[11] shell python3 ~/ws/plot_cpu_mem.py &amp;&amp; ls -lh ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot_cpu_mem.py&quot;, line 1, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[12] shell pip install matplotlib --quiet &amp;&amp; python3 ~/ws/plot_cpu_mem.py &amp;&amp; ls -lh ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+
+[notice] A new release of pip is available: 26.3 -&gt; 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot_cpu_mem.py&quot;, line 19, in &lt;module&gt;
+    plt.savefig(&#x27;/home/user/ws/out/cpu_mem_plot.png&#x27;, dpi=100)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;/home/user/ws/out/cpu_mem_plot.png&#x27;
+</pre></details><details><summary>[13] shell sed -i &#x27;s|/home/user/ws|/home/runner/ws|g&#x27; ~/ws/plot_cpu_mem.py &amp;&amp; python3 ~/ws/plot_cpu_mem.py &amp;&amp; l</summary><pre></pre><pre>[종료코드 0]
+Saved /home/runner/ws/out/cpu_mem_plot.png
+total 36K
+-rw-r--r-- 1 runner runner 513 Dec 14 03:11 cpu_mem_log.txt
+-rw-r--r-- 1 runner runner 32K Dec 14 03:12 cpu_mem_plot.png
+</pre></details></html>

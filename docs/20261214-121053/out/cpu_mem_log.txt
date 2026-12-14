@@ -1,0 +1,9 @@
+CPU & Memory monitoring from /proc (5 samples, 1 sec interval)
+============================================================
+Sample 1: CPU=  0.0%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+Sample 2: CPU=  0.0%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+Sample 3: CPU=  0.5%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+Sample 4: CPU=  0.3%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+Sample 5: CPU=  0.2%  Mem=  5.4%  MemUsed=862 MB / 15982 MB
+============================================================
+Average: CPU=0.2%  Mem=5.4%
