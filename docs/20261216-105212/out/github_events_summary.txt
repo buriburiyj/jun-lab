@@ -1,0 +1,5 @@
+Total events fetched: 30
+Top event types:
+PushEvent: 24
+CreateEvent: 4
+DeleteEvent: 2

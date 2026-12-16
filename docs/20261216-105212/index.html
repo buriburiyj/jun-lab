@@ -1,0 +1,132 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>깃허브 공개 이벤트 유형 분석 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>깃허브 공개 이벤트 유형 분석 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 7번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 깃허브 공개 이벤트 API를 찾아서 직접 실험했다. curl로 API 데이터를 가져오고 파이썬 스크립트로 이벤트 유형을 집계해 그래프를 그렸다. 총 30개 이벤트를 가져왔으며 PushEvent가 24개로 가장 많았고 CreateEvent 4개, DeleteEvent 2개였다. 결과는 ~/ws/out/github_events.png와 ~/ws/out/github_events_summary.txt에 저장했다. 알게 된 점은 깃허브 공개 피드는 푸시 이벤트가 압도적으로 많다는 점이다. 다음에는 저장소별 활동이나 특정 사용자 이벤트를 필터링해 분석해 볼 수 있다.</p><img src="out/github_events.png">
+<h2>결과 파일</h2><ul><li><a href="out/github_events.png">github_events.png</a></li><li><a href="out/github_events_summary.txt">github_events_summary.txt</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting python terminal project ubuntu api data visualization experiment</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] search python data visualization project github</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[3] fetch https://example.com</summary><pre></pre><pre>Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</pre></details><details><summary>[4] shell mkdir -p ~/ws/out &amp;&amp; curl -s https://api.github.com/events | head -c 2000</summary><pre>mkdir -p ~/ws/out &amp;&amp; curl -s https://api.github.com/events | head -c 2000</pre><pre>[종료코드 0]
+[
+  {
+    &quot;id&quot;: &quot;30291614319&quot;,
+    &quot;type&quot;: &quot;CreateEvent&quot;,
+    &quot;actor&quot;: {
+      &quot;id&quot;: 41898282,
+      &quot;login&quot;: &quot;github-actions[bot]&quot;,
+      &quot;display_login&quot;: &quot;github-actions&quot;,
+      &quot;gravatar_id&quot;: &quot;&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/users/github-actions[bot]&quot;,
+      &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/41898282?&quot;
+    },
+    &quot;repo&quot;: {
+      &quot;id&quot;: 1149891352,
+      &quot;name&quot;: &quot;asibilia/luca-framework&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/repos/asibilia/luca-framework&quot;
+    },
+    &quot;payload&quot;: {
+      &quot;ref&quot;: &quot;changesets-ghcommit-temp/changeset-release/main&quot;,
+      &quot;ref_type&quot;: &quot;branch&quot;,
+      &quot;full_ref&quot;: &quot;refs/heads/changesets-ghcommit-temp/changeset-release/main&quot;,
+      &quot;master_branch&quot;: &quot;main&quot;,
+      &quot;description&quot;: null,
+      &quot;pusher_type&quot;: &quot;user&quot;
+    },
+    &quot;public&quot;: true,
+    &quot;created_at&quot;: &quot;2026-12-14T19:57:25Z&quot;
+  },
+  {
+    &quot;id&quot;: &quot;30291614866&quot;,
+    &quot;type&quot;: &quot;DeleteEvent&quot;,
+    &quot;actor&quot;: {
+      &quot;id&quot;: 127794626,
+      &quot;login&quot;: &quot;bdbarnett&quot;,
+      &quot;display_login&quot;: &quot;bdbarnett&quot;,
+      &quot;gravatar_id&quot;: &quot;&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/users/bdbarnett&quot;,
+      &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/127794626?&quot;
+    },
+    &quot;repo&quot;: {
+      &quot;id&quot;: 1350295533,
+      &quot;name&quot;: &quot;PyDevices/omnipython-builds&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/repos/PyDevices/omnipython-builds&quot;
+    },
+    &quot;payload&quot;: {
+      &quot;ref&quot;: &quot;displayif-finalisers&quot;,
+      &quot;ref_type&quot;: &quot;branch&quot;,
+      &quot;full_ref&quot;: &quot;refs/heads/displayif-finalisers&quot;,
+      &quot;pusher_type&quot;: &quot;user&quot;
+    },
+    &quot;public&quot;: true,
+    &quot;created_at&quot;: &quot;2026-12-14T19:05:45Z&quot;,
+    &quot;org&quot;: {
+      &quot;id&quot;: 180237400,
+      &quot;login&quot;: &quot;PyDevices&quot;,
+      &quot;gravatar_id&quot;: &quot;&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/orgs/PyDevices&quot;,
+      &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/180237400?&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;30291614384&quot;,
+    &quot;type&quot;: &quot;PushEvent&quot;,
+    &quot;actor&quot;: {
+      &quot;id&quot;: 90936684,
+      &quot;login&quot;: &quot;MichalMatu&quot;,
+      &quot;display_login&quot;: &quot;MichalMatu&quot;,
+      &quot;gravatar_id&quot;: &quot;&quot;,
+      &quot;url&quot;: &quot;https://api.github.c</pre></details><details><summary>[5] write ~/ws/analyze_github.py</summary><pre>import json
+import urllib.request
+from collections import Counter
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://api.github.com/events&quot;
+req = urllib.request.Request(url, headers={&quot;User-Agent&quot;: &quot;research-script&quot;})
+with urllib.request.urlopen(req, timeout=10) as resp:
+    data = json.loads(resp.read().decode())
+
+counts = Counter(item.get(&quot;type&quot;, &quot;Unknown&quot;) for item in data)
+top = counts.most_common(10)
+
+types = [t for t, c in top]
+vals = [c for t, c in top]
+
+plt.figure(figsize=(10, 6))
+plt.bar(types, vals, color=&#x27;steelblue&#x27;)
+plt.title(&quot;GitHub Public Event Types (Recent Sample)&quot;)
+plt.xlabel(&quot;Event Type&quot;)
+plt.ylabel(&quot;Count&quot;)
+plt.xticks(rotation=45, ha=&#x27;right&#x27;)
+plt.tight_layout()
+plt.savefig(&quot;out/github_events.png&quot;, dpi=150)
+plt.close()
+
+with open(&quot;out/github_events_summary.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    f.write(f&quot;Total events fetched: {len(data)}\n&quot;)
+    f.write(&quot;Top event types:\n&quot;)
+    for t, c in top:
+        f.write(f&quot;{t}: {c}\n&quot;)
+
+print(&quot;Done. Summary written to out/github_events_summary.txt&quot;)</pre><pre>저장함: analyze_github.py (1058자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 analyze_github.py &amp;&amp; ls -la out/ &amp;&amp; cat out/github_events_summary.txt</summary><pre>cd ~/ws &amp;&amp; python3 analyze_github.py &amp;&amp; ls -la out/ &amp;&amp; cat out/github_events_summary.txt</pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_github.py&quot;, line 4, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[7] shell pip install matplotlib --quiet &amp;&amp; cd ~/ws &amp;&amp; python3 analyze_github.py &amp;&amp; ls -la out/ &amp;&amp; cat out/git</summary><pre>pip install matplotlib --quiet &amp;&amp; cd ~/ws &amp;&amp; python3 analyze_github.py &amp;&amp; ls -la out/ &amp;&amp; cat out/github_events_summary.txt</pre><pre>[종료코드 0]
+
+[notice] A new release of pip is available: 26.3 -&gt; 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Done. Summary written to out/github_events_summary.txt
+total 48
+drwxr-xr-x 2 runner runner  4096 Dec 16 01:52 .
+drwxr-xr-x 3 runner runner  4096 Dec 16 01:52 ..
+-rw-r--r-- 1 runner runner 36340 Dec 16 01:52 github_events.png
+-rw-r--r-- 1 runner runner    86 Dec 16 01:52 github_events_summary.txt
+Total events fetched: 30
+Top event types:
+PushEvent: 24
+CreateEvent: 4
+DeleteEvent: 2
+</pre></details></html>
