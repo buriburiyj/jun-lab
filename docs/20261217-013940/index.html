@@ -1,0 +1,86 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>아이리스 데이터 탐색적 분석 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>아이리스 데이터 탐색적 분석 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 9번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 아이리스 꽃 데이터셋을 찾아서 우분투 터미널에서 직접 다운로드하고 분석했다. 깃허브 원본 CSV를 curl로 받아 총 150행, 4개 측정치와 3개 품종을 확인했다. matplotlib과 pandas를 설치하고 분석 스크립트를 작성해 실행했다. 전체 평균은 꽃받침 길이 5.84, 꽃받침 너비 3.06, 꽃잎 길이 3.76, 꽃잎 너비 1.20이다. 품종별 평균을 보면 세토사는 꽃잎 길이 1.46, 너비 0.25로 가장 작고, 버지니카는 꽃잎 길이 5.55, 너비 2.03으로 가장 크다. 품종별로 측정값이 명확하게 구분되는 것을 산점도와 상자그림으로 확인했고, 두 그래프 png 파일을 ~/ws/out 폴더에 저장했다. 다음에는 품종 간 통계적 유의미 차이를 t검정이나 ANOVA로 검증해 보고, 간단한 분류 모델을 직접 구현해 볼 수 있다.</p><img src="out/iris_boxplot.png"><img src="out/iris_scatter.png">
+<h2>결과 파일</h2><ul><li><a href="out/iris_boxplot.png">iris_boxplot.png</a></li><li><a href="out/iris_scatter.png">iris_scatter.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting data analysis project ubuntu terminal python public dataset</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://www.kaggle.com/datasets</summary><pre></pre><pre>Checking your browser - reCAPTCHA Checking your browser before accessing www.kaggle.com ... Click here if you are not automatically redirected after 5 seconds.</pre></details><details><summary>[3] shell cd ~/ws &amp;&amp; curl -sL -o iris.csv https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.c</summary><pre></pre><pre>[종료코드 0]
+sepal_length,sepal_width,petal_length,petal_width,species
+5.1,3.5,1.4,0.2,setosa
+4.9,3.0,1.4,0.2,setosa
+4.7,3.2,1.3,0.2,setosa
+4.6,3.1,1.5,0.2,setosa
+151 iris.csv
+</pre></details><details><summary>[4] shell mkdir -p ~/ws/out &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot;</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[5] shell pip install matplotlib --quiet &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot;</summary><pre></pre><pre>[종료코드 0]
+
+[notice] A new release of pip is available: 26.3 -&gt; 26.3.1
+[notice] To update, run: pip install --upgrade pip
+3.11.2
+</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 - &lt;&lt;&#x27;PY&#x27;</summary><pre></pre><pre>[종료코드 0]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `PY&#x27;)
+</pre></details><details><summary>[7] write ~/ws/analyze_iris.py</summary><pre>import os
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import pandas as pd
+
+out = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(out, exist_ok=True)
+
+df = pd.read_csv(os.path.expanduser(&#x27;~/ws/iris.csv&#x27;))
+print(df.describe())
+print(df.groupby(&#x27;species&#x27;).mean())
+
+fig, ax = plt.subplots()
+for species in df[&#x27;species&#x27;].unique():
+    sub = df[df[&#x27;species&#x27;] == species]
+    ax.scatter(sub[&#x27;sepal_length&#x27;], sub[&#x27;petal_length&#x27;], label=species, alpha=0.7)
+ax.set_xlabel(&#x27;sepal_length&#x27;)
+ax.set_ylabel(&#x27;petal_length&#x27;)
+ax.set_title(&#x27;Iris sepal length vs petal length&#x27;)
+ax.legend()
+fig.savefig(os.path.join(out, &#x27;iris_scatter.png&#x27;), dpi=100)
+plt.close(fig)
+
+fig2, ax2 = plt.subplots()
+df.boxplot(column=&#x27;sepal_length&#x27;, by=&#x27;species&#x27;, ax=ax2)
+ax2.set_title(&#x27;Sepal length by species&#x27;)
+ax2.set_xlabel(&#x27;species&#x27;)
+ax2.set_ylabel(&#x27;sepal_length&#x27;)
+fig2.savefig(os.path.join(out, &#x27;iris_boxplot.png&#x27;), dpi=100)
+plt.close(fig2)
+
+print(&#x27;saved to&#x27;, out)</pre><pre>저장함: analyze_iris.py (950자)</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; python3 analyze_iris.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_iris.py&quot;, line 5, in &lt;module&gt;
+    import pandas as pd
+ModuleNotFoundError: No module named &#x27;pandas&#x27;
+</pre></details><details><summary>[9] shell pip install pandas --quiet &amp;&amp; cd ~/ws &amp;&amp; python3 analyze_iris.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 0]
+
+[notice] A new release of pip is available: 26.3 -&gt; 26.3.1
+[notice] To update, run: pip install --upgrade pip
+       sepal_length  sepal_width  petal_length  petal_width
+count    150.000000   150.000000    150.000000   150.000000
+mean       5.843333     3.057333      3.758000     1.199333
+std        0.828066     0.435866      1.765298     0.762238
+min        4.300000     2.000000      1.000000     0.100000
+25%        5.100000     2.800000      1.600000     0.300000
+50%        5.800000     3.000000      4.350000     1.300000
+75%        6.400000     3.300000      5.100000     1.800000
+max        7.900000     4.400000      6.900000     2.500000
+            sepal_length  sepal_width  petal_length  petal_width
+species                                                         
+setosa             5.006        3.428         1.462        0.246
+versicolor         5.936        2.770         4.260        1.326
+virginica          6.588        2.974         5.552        2.026
+saved to /home/runner/ws/out
+total 60K
+-rw-r--r-- 1 runner runner 25K Dec 16 16:40 iris_boxplot.png
+-rw-r--r-- 1 runner runner 32K Dec 16 16:40 iris_scatter.png
+</pre></details></html>
