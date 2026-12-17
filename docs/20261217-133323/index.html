@@ -1,0 +1,145 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>인터넷 날씨 비교 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>인터넷 날씨 비교 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 11번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>지금까지 한 일:<br>- 인터넷에서 흥미로운 파이썬 자동화/터미널 실험 주제를 찾으려 함. GitHub 트렌딩 페이지를 가져옴.<br>- DuckDuckGo 검색은 봇 확인(CAPTCHA)으로 막혀 실패함.<br>- 셸로 여러 도시(서울, 뉴욕, 런던, 도쿄, 시드니) 현재 기온을 조회하는 데 성공함.<br>- `~/ws/weather_experiment.py`를 작성하고 실행함.<br>- 첫 실행은 `matplotlib` 모듈이 없어 오류가 났으나, 스크립트를 수정해 다시 실행함.<br>- 최종적으로 도시별 기온 비교 그래프를 `~/ws/out/weather_comparison.png`로 저장하는 데 성공함.<br><br>막혔던 점 / 현재 상태:<br>- DuckDuckGo 검색은 봇 차단으로 이용할 수 없었음.<br>- 처음엔 `matplotlib`이 설치되어 있지 않아 `ModuleNotFoundError`가 발생했으나, 마지막 실행에서는 성공하여 현재는 막힌 부분 없이 실험이 완료된 상태임.</p><img src="out/weather_comparison.png">
+<h2>결과 파일</h2><ul><li><a href="out/weather_comparison.png">weather_comparison.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting Python automation projects Ubuntu terminal experiment</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://github.com/trending</summary><pre></pre><pre>Trending repositories on GitHub today · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build &amp; Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Small and medium teams Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn &amp; Connect Documentation Resource center Blog Events &amp; webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Explore Topics Trending Collections Events GitHub Sponsors Trending See what the GitHub community is most excited about today. Repositories Developers Spoken Language: Any Select a spok
+...(중략)...
+nScript Ada Adblock Filter List Adobe Font Metrics Agda AGS Script AIDL Aiken AL Aleo ALGOL Alloy Alpine Abuild Altium Designer AMPL AngelScript Answer Set Programming Ant Build System Antlers ANTLR ApacheConf Apex API Blueprint APL Apollo Guidance Computer AppleScript Arc ArkTS AsciiDoc ASL ASN.1 Classic ASP ASP.NET AspectJ Assembly Astro Asymptote ATS Augeas AutoHotkey AutoIt AviSynth Avro IDL Awk B B B4X Ballerina BAML BASIC Batchfile BBC BASIC BBCode Beef Befunge Bend Berry BibTeX BibTeX Style Bicep Bikeshed BIRD2 Bison BitBake Blade BlitzBasic BlitzMax Blueprint Bluespec Bluespec BH Boo Boogie BQN Brainfuck BrighterScript Brightscript Zeek Browserslist Bru BuildStream C C# C++ C-ObjDump C2hs Haskell C3 Cabal Config Caddyfile Cadence Cairo Cairo Zero CameLIGO Cangjie CAP CDS Cap&#x27;n Proto Carbon CartoCSS Cedar Ceylon Chapel Charity Checksums ChucK CIL Circom Cirru Clarion Clarity Classic ASP Clean Click CLIPS CLLE Clojure Closure Templates Cloud Firestore Security Rules Clue CMake COBOL CODEOWNERS CodeQL CoffeeScript ColdFusion ColdFusion CFC COLLADA Common Lisp Common Workflow Language Compact Component Pascal CoNLL-U Cooklang Cool Rocq Prover Cpp-ObjDump CQL Creole crontab Crystal CSON Csound Csound Document Csound Score CSS CSV Cuda CUE Cue Sheet cURL Config Curry CWeb Cycript Cylc Cypher Cython D D-ObjDump D2 Dafny Darcs Patch Dart Daslang DataFlex DataWeave DAX Debian Package Control File DenizenScript desktop Device Modeling Language Dhall Diff DIGITAL Command Language dircolors DirectX 3D File DM DNS Zone Dockerfile Dogescript Dotenv DTrace Dune Dylan E E-mail Eagle Earthly Easybuild EasyCrypt EBNF eC Ecere Projects ECL ECLiPSe Ecmarkup Edge EdgeQL EditorConfig Edje Data Collection edn Eiffel EJS Elixir Elm Elvish Elvish Transcript Emacs Lisp EmberScript E-mail EQ Erlang Euphoria F# F* Factor Fancy Fantom Faust Fennel FIGlet Font Filebench WML Filterscript FIRRTL fish FlatBuffers Flix Fluent FLUX Formatted Forth Fortran Fortran Free Form FPP FreeBASIC FreeM</pre></details><details><summary>[3] shell 한 줄 값</summary><pre>curl -s -L &quot;https://duckduckgo.com/html/?q=interesting+command+line+tools+linux+fun+experiment&quot; -H &quot;User-Agent: Mozilla/5.0&quot; | grep -oE &#x27;result__a[^&gt;]*&gt;[^&lt;]*&#x27; | head -20
+</pre><pre>[종료코드 0]
+</pre></details><details><summary>[4] fetch https://lite.duckduckgo.com/lite/?q=interesting+command+line+tools+linux+python+experiment</summary><pre></pre><pre>--&gt; DuckDuckGo DuckDuckGo Unfortunately, bots use DuckDuckGo too. Please complete the following challenge to confirm this search was made by a human. Select all squares containing a duck: Submit Images not loading? Please email the following code to: error-lite+35ae@duckduckgo.com Code: 35ae here . //--&gt;</pre></details><details><summary>[5] shell 한 줄 값</summary><pre>mkdir -p ~/ws/out &amp;&amp; curl -s &quot;https://wttr.in/Seoul?format=3&quot; &amp;&amp; echo &quot;&quot; &amp;&amp; curl -s &quot;https://wttr.in/Seoul?format=%l:+%c+%t+%h+%w&quot; &amp;&amp; echo &quot;&quot;
+</pre><pre>[종료코드 0]
+Seoul: 🌦️  +40°F
+
+Seoul: 🌦️  +40°F 58% →13mph
+</pre></details><details><summary>[6] shell 한 줄 값</summary><pre>mkdir -p ~/ws/out &amp;&amp; for city in Seoul NewYork London Tokyo Sydney; do temp=$(curl -s &quot;https://wttr.in/$city?format=%t&quot;); echo &quot;$city $temp&quot;; done
+</pre><pre>[종료코드 0]
+Seoul +40°F
+NewYork +86°F
+London +41°F
+Tokyo +62°F
+Sydney +81°F
+</pre></details><details><summary>[7] write ~/ws/weather_experiment.py</summary><pre>import urllib.request
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+cities = [&#x27;Seoul&#x27;, &#x27;NewYork&#x27;, &#x27;London&#x27;, &#x27;Tokyo&#x27;, &#x27;Sydney&#x27;]
+temps = []
+
+for city in cities:
+    url = f&#x27;https://wttr.in/{city}?format=%t&#x27;
+    try:
+        with urllib.request.urlopen(url, timeout=10) as resp:
+            text = resp.read().decode().strip()
+        # extract number like +40°F -&gt; 40
+        num = &#x27;&#x27;.join(ch for ch in text if ch.isdigit() or ch == &#x27;-&#x27; or ch == &#x27;+&#x27;)
+        temp = int(num.replace(&#x27;+&#x27;, &#x27;&#x27;))
+    except Exception as e:
+        print(city, &#x27;error&#x27;, e)
+        temp = 0
+    temps.append(temp)
+    print(city, temp)
+
+plt.figure(figsize=(8, 5))
+bars = plt.bar(cities, temps, color=[&#x27;#1f77b4&#x27;, &#x27;#ff7f0e&#x27;, &#x27;#2ca02c&#x27;, &#x27;#d62728&#x27;, &#x27;#9467bd&#x27;])
+plt.ylabel(&#x27;Temperature (F)&#x27;)
+plt.title(&#x27;Current Temperature Comparison by City&#x27;)
+plt.ylim(0, max(temps) + 10)
+for bar, t in zip(bars, temps):
+    plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.5, f&#x27;{t}F&#x27;, ha=&#x27;center&#x27;, va=&#x27;bottom&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;~/ws/out/weather_comparison.png&#x27;, dpi=150)
+print(&#x27;saved ~/ws/out/weather_comparison.png&#x27;)
+</pre><pre>저장함: weather_experiment.py (1129자)</pre></details><details><summary>[8] shell 한 줄 값</summary><pre>cd ~/ws &amp;&amp; python3 weather_experiment.py &amp;&amp; ls -la out/
+</pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/weather_experiment.py&quot;, line 2, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[9] shell 한 줄 값</summary><pre>pip3 install matplotlib --quiet &amp;&amp; python3 ~/ws/weather_experiment.py &amp;&amp; ls -la ~/ws/out/
+</pre><pre>[종료코드 1]
+
+[notice] A new release of pip is available: 26.3 -&gt; 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Seoul 40
+NewYork 86
+London 41
+Tokyo 62
+Sydney 81
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/weather_experiment.py&quot;, line 31, in &lt;module&gt;
+    plt.savefig(&#x27;~/ws/out/weather_comparison.png&#x27;, dpi=150)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/weather_comparison.png&#x27;
+</pre></details><details><summary>[10] write ~/ws/weather_experiment.py</summary><pre>import os
+import urllib.request
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+cities = [&#x27;Seoul&#x27;, &#x27;NewYork&#x27;, &#x27;London&#x27;, &#x27;Tokyo&#x27;, &#x27;Sydney&#x27;]
+temps = []
+
+for city in cities:
+    url = f&#x27;https://wttr.in/{city}?format=%t&#x27;
+    try:
+        with urllib.request.urlopen(url, timeout=10) as resp:
+            text = resp.read().decode().strip()
+        num = &#x27;&#x27;.join(ch for ch in text if ch.isdigit() or ch == &#x27;-&#x27; or ch == &#x27;+&#x27;)
+        temp = int(num.replace(&#x27;+&#x27;, &#x27;&#x27;))
+    except Exception as e:
+        print(city, &#x27;error&#x27;, e)
+        temp = 0
+    temps.append(temp)
+    print(city, temp)
+
+out_dir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(out_dir, exist_ok=True)
+out_path = os.path.join(out_dir, &#x27;weather_comparison.png&#x27;)
+
+plt.figure(figsize=(8, 5))
+bars = plt.bar(cities, temps, color=[&#x27;#1f77b4&#x27;, &#x27;#ff7f0e&#x27;, &#x27;#2ca02c&#x27;, &#x27;#d62728&#x27;, &#x27;#9467bd&#x27;])
+plt.ylabel(&#x27;Temperature (F)&#x27;)
+plt.title(&#x27;Current Temperature Comparison by City&#x27;)
+plt.ylim(0, max(temps) + 10)
+for bar, t in zip(bars, temps):
+    plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.5, f&#x27;{t}F&#x27;, ha=&#x27;center&#x27;, va=&#x27;bottom&#x27;)
+plt.tight_layout()
+plt.savefig(out_path, dpi=150)
+print(&#x27;saved&#x27;, out_path)
+</pre><pre>저장함: weather_experiment.py (1187자)</pre></details><details><summary>[11] shell 한 줄 값</summary><pre>cd ~/ws &amp;&amp; python3 weather_experiment.py &amp;&amp; ls -la out/
+</pre><pre>[종료코드 0]
+Seoul 40
+NewYork 86
+London 41
+Tokyo 62
+Sydney 81
+saved /home/runner/ws/out/weather_comparison.png
+total 44
+drwxr-xr-x 2 runner runner  4096 Dec 17 04:34 .
+drwxr-xr-x 3 runner runner  4096 Dec 17 04:33 ..
+-rw-r--r-- 1 runner runner 33104 Dec 17 04:34 weather_comparison.png
+</pre></details></html>
