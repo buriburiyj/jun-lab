@@ -1,0 +1,131 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>웹사이트 응답 시간 비교 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>웹사이트 응답 시간 비교 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 9번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 웹사이트 응답 시간을 측정하는 실험을 진행했습니다. curl을 이용해 구글, 깃허브, 위키백과, httpbin, 예시닷컴 다섯 개 사이트에 요청을 보내 응답 코드, 응답 시간, 다운로드 크기를 수집했습니다. 결과를 ~/ws/out/response_times.csv에 저장하고 matplotlib로 막대 그래프를 그려 ~/ws/out/response_times.png에 저장했습니다.<br><br>측정 결과는 다음과 같습니다. 구글은 0.120초에 90519바이트, 깃허브는 0.053초에 533132바이트, 위키백과는 0.029초에 301 리다이렉트, httpbin은 0.024초에 203바이트, 예시닷컴은 0.037초에 577바이트였습니다. httpbin이 가장 응답이 빠르고 데이터 양이 가장 적었으며, 깃허브는 응답 크기가 가장 컸습니다. 위키백과는 301 이동 응답을 반환했습니다.<br><br>파이썬 스크립트에서 홈 디렉터리 약자 tilde를 직접 파일 경로에 쓰면 인식되지 않아 os.path.expanduser로 수정해야 한다는 점을 알게 되었습니다. matplotlib가 설치되어 있지 않아 pip로 설치한 뒤 그래프를 생성했습니다.<br><br>다음에는 여러 번 반복 측정해 평균과 표준편차를 내고, 더 많은 사이트를 추가하며 시간대별 응답 시간 변화를 관찰해 보고 싶습니다.</p><img src="out/response_times.png">
+<h2>결과 파일</h2><ul><li><a href="out/plot_response_times.py">plot_response_times.py</a></li><li><a href="out/response_times.csv">response_times.csv</a></li><li><a href="out/response_times.png">response_times.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search linux ubuntu interesting network experiment curl response time measurement</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s https://httpbin.org/ip &amp;&amp; echo &quot;&quot; &amp;&amp; curl -s -o /dev/null -w &quot;%{http_code} %{time_total}\n&quot; </summary><pre></pre><pre>[종료코드 0]
+{
+  &quot;origin&quot;: &quot;135.232.117.177&quot;
+}
+
+200 0.080030
+</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; for url in &quot;https://www.google.com&quot; &quot;https://github.com&quot; &quot;https://en.wikipedia.</summary><pre></pre><pre>[종료코드 0]
+https://www.google.com/,200,0.120494,90519
+https://github.com/,200,0.052888,533132
+https://en.wikipedia.org/,301,0.028570,0
+https://httpbin.org/get,200,0.024183,203
+https://example.com/,200,0.037130,577
+</pre></details><details><summary>[4] write ~/ws/out/plot_response_times.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import csv
+
+urls = []
+times = []
+
+with open(&#x27;~/ws/out/response_times.csv&#x27;, &#x27;r&#x27;) as f:
+    reader = csv.reader(f)
+    for row in reader:
+        if len(row) &gt;= 3:
+            urls.append(row[0])
+            times.append(float(row[2]))
+
+plt.figure(figsize=(8, 5))
+plt.bar(urls, times, color=&#x27;skyblue&#x27;, edgecolor=&#x27;navy&#x27;)
+plt.ylabel(&#x27;Response Time (seconds)&#x27;)
+plt.title(&#x27;Website Response Time Comparison&#x27;)
+plt.xticks(rotation=30, ha=&#x27;right&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;~/ws/out/response_times.png&#x27;, dpi=150)
+print(&quot;Graph saved to ~/ws/out/response_times.png&quot;)</pre><pre>저장함: out/plot_response_times.py (632자)</pre></details><details><summary>[5] shell python3 ~/ws/out/plot_response_times.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/out/plot_response_times.py&quot;, line 1, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[6] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 97.1 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 108.9 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 148.6 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 109.2 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 126.1 MB/s  0:00:00
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[7] shell python3 ~/ws/out/plot_response_times.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/out/plot_response_times.py&quot;, line 9, in &lt;module&gt;
+    with open(&#x27;~/ws/out/response_times.csv&#x27;, &#x27;r&#x27;) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/response_times.csv&#x27;
+</pre></details><details><summary>[8] write ~/ws/out/plot_response_times.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import csv
+import os
+
+base = os.path.expanduser(&#x27;~/ws/out&#x27;)
+csv_path = os.path.join(base, &#x27;response_times.csv&#x27;)
+png_path = os.path.join(base, &#x27;response_times.png&#x27;)
+
+urls = []
+times = []
+
+with open(csv_path, &#x27;r&#x27;) as f:
+    reader = csv.reader(f)
+    for row in reader:
+        if len(row) &gt;= 3:
+            urls.append(row[0])
+            times.append(float(row[2]))
+
+plt.figure(figsize=(8, 5))
+plt.bar(urls, times, color=&#x27;skyblue&#x27;, edgecolor=&#x27;navy&#x27;)
+plt.ylabel(&#x27;Response Time (seconds)&#x27;)
+plt.title(&#x27;Website Response Time Comparison&#x27;)
+plt.xticks(rotation=30, ha=&#x27;right&#x27;)
+plt.tight_layout()
+plt.savefig(png_path, dpi=150)
+print(&quot;Graph saved to&quot;, png_path)</pre><pre>저장함: out/plot_response_times.py (725자)</pre></details><details><summary>[9] shell python3 ~/ws/out/plot_response_times.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+Graph saved to /home/runner/ws/out/response_times.png
+total 76
+drwxr-xr-x 2 runner runner  4096 Dec 18 21:34 .
+drwxr-xr-x 3 runner runner  4096 Dec 18 21:33 ..
+-rw-r--r-- 1 runner runner   725 Dec 18 21:34 plot_response_times.py
+-rw-r--r-- 1 runner runner   203 Dec 18 21:33 response_times.csv
+-rw-r--r-- 1 runner runner 59467 Dec 18 21:34 response_times.png
+</pre></details></html>
