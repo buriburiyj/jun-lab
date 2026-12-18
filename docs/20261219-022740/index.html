@@ -1,0 +1,191 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>인터넷 날씨 데이터 실험과 대시보드 시각화</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>인터넷 날씨 데이터 실험과 대시보드 시각화</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 7번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>무엇을 했는지: 인터넷에서 서울 날씨 데이터를 wttr.in API로 받아와 JSON 파일에 저장하고, Python matplotlib로 현재 기온 체감온도 습도 기압 풍속 가시도를 막대그래프로, 기온과 체감온도를 가로막대그래프로, 오늘 시간별 기온을 선그래프로, 위치와 일출일출 달상태 등을 텍스트 정보로 구성한 대시보드 이미지를 ~/ws/out/weather_dashboard.png에 저장했다.<br>결과 숫자: 현재 기온 영하 2도, 체감온도 영하 6도, 습도 47퍼센트, 기압 1033헥토파스칼, 풍속 시속 9킬로미터, 가시도 10킬로미터, 날씨 상태는 흐림, 이미지 파일 크기 약 142킬로바이트.<br>알게 된 점: wttr.in은 API 키 없이 간단한 curl 명령으로 구조화된 날씨 JSON을 얻을 수 있어 리눅스 터미널에서 날씨 실험을 하기에 적합하다. matplotlib Agg 백엔드를 사용하면 화면 표시 없이 서버 환경에서도 그래프 파일을 생성할 수 있다. 처음에 파일 경로를 루트 홈 디렉터리로 잘못 지정해 권한 오류가 났으나 작업 폴더 기준으로 수정해 해결했다.<br>다음에 해 볼 것: 여러 도시 날씨를 한 번에 비교하거나, 일주일 예보 데이터를 받아 기온 변화 추이를 분석해 볼 수 있다.</p><img src="out/weather_dashboard.png">
+<h2>결과 파일</h2><ul><li><a href="out/weather_dashboard.png">weather_dashboard.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search ubuntu 리눅스 재미있는 실험 터미널 네트워크 시각화</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s https://wttr.in/Seoul?format=j1 -o ~/ws/weather.json &amp;&amp; cat ~/ws/weather.json | head -c 2000</summary><pre></pre><pre>[종료코드 0]
+{
+  &quot;current_condition&quot;: [
+    {
+      &quot;FeelsLikeC&quot;: &quot;-6&quot;,
+      &quot;FeelsLikeF&quot;: &quot;22&quot;,
+      &quot;cloudcover&quot;: &quot;100&quot;,
+      &quot;humidity&quot;: &quot;47&quot;,
+      &quot;observation_time&quot;: &quot;03:22 PM&quot;,
+      &quot;precipInches&quot;: &quot;0.0&quot;,
+      &quot;precipMM&quot;: &quot;0.0&quot;,
+      &quot;pressure&quot;: &quot;1033&quot;,
+      &quot;pressureInches&quot;: &quot;31&quot;,
+      &quot;temp_C&quot;: &quot;-2&quot;,
+      &quot;temp_F&quot;: &quot;28&quot;,
+      &quot;uvIndex&quot;: &quot;0&quot;,
+      &quot;visibility&quot;: &quot;10&quot;,
+      &quot;visibilityMiles&quot;: &quot;6&quot;,
+      &quot;weatherCode&quot;: &quot;122&quot;,
+      &quot;weatherDesc&quot;: [
+        {
+          &quot;value&quot;: &quot;Overcast &quot;
+        }
+      ],
+      &quot;weatherIconUrl&quot;: [
+        {
+          &quot;value&quot;: &quot;https://cdn.worldweatheronline.com/images/wsymbols01_png_64/wsymbol_0004_black_low_cloud.png&quot;
+        }
+      ],
+      &quot;winddir16Point&quot;: &quot;NW&quot;,
+      &quot;winddirDegree&quot;: &quot;320&quot;,
+      &quot;windspeedKmph&quot;: &quot;9&quot;,
+      &quot;windspeedMiles&quot;: &quot;6&quot;
+    }
+  ],
+  &quot;nearest_area&quot;: [
+    {
+      &quot;areaName&quot;: [
+        {
+          &quot;value&quot;: &quot;Chongdong&quot;
+        }
+      ],
+      &quot;country&quot;: [
+        {
+          &quot;value&quot;: &quot;South Korea&quot;
+        }
+      ],
+      &quot;latitude&quot;: &quot;37.567&quot;,
+      &quot;longitude&quot;: &quot;126.967&quot;,
+      &quot;population&quot;: &quot;0&quot;,
+      &quot;region&quot;: [
+        {
+          &quot;value&quot;: &quot;&quot;
+        }
+      ],
+      &quot;weatherUrl&quot;: [
+        {
+          &quot;value&quot;: &quot;https://www.worldweatheronline.com/v2/weather.aspx?q=37.567,126.967&quot;
+        }
+      ]
+    }
+  ],
+  &quot;request&quot;: [
+    {
+      &quot;query&quot;: &quot;Lat 37.57 and Lon 126.98&quot;,
+      &quot;type&quot;: &quot;LatLon&quot;
+    }
+  ],
+  &quot;weather&quot;: [
+    {
+      &quot;astronomy&quot;: [
+        {
+          &quot;moon_illumination&quot;: &quot;68&quot;,
+          &quot;moon_phase&quot;: &quot;Waxing Gibbous&quot;,
+          &quot;moonrise&quot;: &quot;01:13 PM&quot;,
+          &quot;moonset&quot;: &quot;01:58 AM&quot;,
+          &quot;sunrise&quot;: &quot;07:42 AM&quot;,
+          &quot;sunset&quot;: &quot;05:16 PM&quot;
+        }
+      ],
+      &quot;avgtempC&quot;: &quot;-2&quot;,
+      &quot;avgtempF&quot;: &quot;29&quot;,
+      &quot;date&quot;: &quot;2026-12-19&quot;,
+      &quot;hourly&quot;: [
+        {
+          &quot;DewPointC&quot;: &quot;-12&quot;,
+          &quot;DewPointF&quot;: &quot;11&quot;,
+          &quot;FeelsLikeC&quot;: &quot;-6&quot;,
+          &quot;FeelsLikeF&quot;: &quot;22&quot;,
+          &quot;HeatIndexC&quot;: &quot;-2&quot;,
+          &quot;HeatIndexF&quot;: &quot;29&quot;,
+          &quot;WindChillC&quot;: &quot;-6&quot;,
+      </pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot; 2&gt;&amp;1 || echo &quot;mat</summary><pre></pre><pre>[종료코드 0]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+matplotlib not found
+</pre></details><details><summary>[4] shell pip install matplotlib --quiet</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[5] write ~/ws/weather_experiment.py</summary><pre>import json
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import numpy as np
+
+with open(&#x27;/root/ws/weather.json&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+    data = json.load(f)
+
+cur = data[&#x27;current_condition&#x27;][0]
+today = data[&#x27;weather&#x27;][0]
+
+labels = [&#x27;Temp(C)&#x27;, &#x27;FeelsLike(C)&#x27;, &#x27;Humidity(%)&#x27;, &#x27;Pressure(hPa)&#x27;, &#x27;Wind(kmph)&#x27;, &#x27;Visibility(km)&#x27;]
+values = [
+    float(cur[&#x27;temp_C&#x27;]),
+    float(cur[&#x27;FeelsLikeC&#x27;]),
+    float(cur[&#x27;humidity&#x27;]),
+    float(cur[&#x27;pressure&#x27;]),
+    float(cur[&#x27;windspeedKmph&#x27;]),
+    float(cur[&#x27;visibility&#x27;]),
+]
+
+fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+fig.suptitle(&#x27;Seoul Weather Experiment (wttr.in)&#x27;, fontsize=14, fontweight=&#x27;bold&#x27;)
+
+# 1. Current conditions bar chart
+colors = [&#x27;#1f77b4&#x27;, &#x27;#ff7f0e&#x27;, &#x27;#2ca02c&#x27;, &#x27;#d62728&#x27;, &#x27;#9467bd&#x27;, &#x27;#8c564b&#x27;]
+axes[0,0].bar(labels, values, color=colors)
+axes[0,0].set_title(&#x27;Current Conditions&#x27;)
+axes[0,0].set_ylabel(&#x27;Value&#x27;)
+axes[0,0].tick_params(axis=&#x27;x&#x27;, rotation=45)
+for i, v in enumerate(values):
+    axes[0,0].text(i, v + max(values)*0.02, str(v), ha=&#x27;center&#x27;, fontweight=&#x27;bold&#x27;)
+
+# 2. Temperature vs Feels Like gauge-like
+ax = axes[0,1]
+ax.barh([&#x27;Temp&#x27;, &#x27;FeelsLike&#x27;], [float(cur[&#x27;temp_C&#x27;]), float(cur[&#x27;FeelsLikeC&#x27;])], color=[&#x27;#e41a1c&#x27;, &#x27;#377eb8&#x27;])
+ax.set_title(&#x27;Temperature vs Feels Like&#x27;)
+ax.set_xlabel(&#x27;Celsius&#x27;)
+for i, v in enumerate([float(cur[&#x27;temp_C&#x27;]), float(cur[&#x27;FeelsLikeC&#x27;])]):
+    ax.text(v + 0.1, i, f&#x27;{v}°C&#x27;, va=&#x27;center&#x27;)
+
+# 3. Hourly temperature today
+hours = []
+temps = []
+for h in today[&#x27;hourly&#x27;]:
+    hours.append(int(h[&#x27;time&#x27;]) // 100)
+    temps.append(float(h[&#x27;tempC&#x27;]))
+axes[1,0].plot(hours, temps, marker=&#x27;o&#x27;, color=&#x27;green&#x27;, linewidth=2)
+axes[1,0].set_title(&quot;Today&#x27;s Hourly Temperature&quot;)
+axes[1,0].set_xlabel(&#x27;Hour&#x27;)
+axes[1,0].set_ylabel(&#x27;Temp (C)&#x27;)
+axes[1,0].grid(True, alpha=0.3)
+
+# 4. Weather info text
+axes[1,1].axis(&#x27;off&#x27;)
+info = f&quot;&quot;&quot;Location: {data[&#x27;nearest_area&#x27;][0][&#x27;areaName&#x27;][0][&#x27;value&#x27;]}, {data[&#x27;nearest_area&#x27;][0][&#x27;country&#x27;][0][&#x27;value&#x27;]}
+Condition: {cur[&#x27;weatherDesc&#x27;][0][&#x27;value&#x27;]}
+Cloud: {cur[&#x27;cloudcover&#x27;]}%
+UV Index: {cur[&#x27;uvIndex&#x27;]}
+Sunrise: {today[&#x27;astronomy&#x27;][0][&#x27;sunrise&#x27;]}
+Sunset: {today[&#x27;astronomy&#x27;][0][&#x27;sunset&#x27;]}
+Moon Phase: {today[&#x27;astronomy&#x27;][0][&#x27;moon_phase&#x27;]}
+&quot;&quot;&quot;
+axes[1,1].text(0.1, 0.5, info, fontsize=11, va=&#x27;center&#x27;, family=&#x27;monospace&#x27;)
+
+plt.tight_layout(rect=[0, 0, 1, 0.96])
+plt.savefig(&#x27;/root/ws/out/weather_dashboard.png&#x27;, dpi=150)
+print(&#x27;Saved ~/ws/out/weather_dashboard.png&#x27;)
+print(f&quot;Current temp: {cur[&#x27;temp_C&#x27;]}C, Feels like: {cur[&#x27;FeelsLikeC&#x27;]}C&quot;)
+print(f&quot;Condition: {cur[&#x27;weatherDesc&#x27;][0][&#x27;value&#x27;]}&quot;)</pre><pre>저장함: weather_experiment.py (2544자)</pre></details><details><summary>[6] shell python3 ~/ws/weather_experiment.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/weather_experiment.py&quot;, line 7, in &lt;module&gt;
+    with open(&#x27;/root/ws/weather.json&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: &#x27;/root/ws/weather.json&#x27;
+</pre></details><details><summary>[7] shell sed -i &#x27;s|/root/ws|/home/runner/ws|g&#x27; ~/ws/weather_experiment.py &amp;&amp; python3 ~/ws/weather_experiment.</summary><pre></pre><pre>[종료코드 0]
+Saved ~/ws/out/weather_dashboard.png
+Current temp: -2C, Feels like: -6C
+Condition: Overcast 
+total 148
+drwxr-xr-x 2 runner runner   4096 Dec 18 17:28 .
+drwxr-xr-x 3 runner runner   4096 Dec 18 17:28 ..
+-rw-r--r-- 1 runner runner 142326 Dec 18 17:28 weather_dashboard.png
+</pre></details></html>
