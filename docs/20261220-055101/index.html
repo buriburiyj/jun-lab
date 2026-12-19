@@ -1,0 +1,238 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>미국 지질조사국(USGS) 지진 데이터 분석 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>미국 지질조사국(USGS) 지진 데이터 분석 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 10번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 USGS 실시간 지진 API를 찾아 2024년 1월 1일부터 7일까지 규모 4.5 이상 지진 156건을 수집해 분석했다. 규모 범위는 4.5~7.5, 평균 규모는 4.76였다. 가장 큰 지진은 2024년 1월 1일 일본 노토 반도 M7.5 지진이었다. 지진 위치, 규모 분포, 시간 추이, 시간대별 발생 건수를 담은 그래프를 matplotlib으로 ~/ws/out/earthquake_analysis.png에 저장했다. 공개 API를 직접 호출해 데이터를 받아 시각화하는 전체 과정을 Ubuntu 터미널에서 완료했다. 다음에는 더 긴 기간의 데이터를 수집하거나 우리나라 기상청 지진 API도 비교 분석해 볼 수 있다.</p><img src="out/earthquake_analysis.png">
+<h2>결과 파일</h2><ul><li><a href="out/earthquake_analysis.png">earthquake_analysis.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting linux ubuntu experiment project</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://example.com</summary><pre></pre><pre>Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</pre></details><details><summary>[3] shell uname -a &amp;&amp; lsb_release -a &amp;&amp; df -h &amp;&amp; free -h</summary><pre></pre><pre>[종료코드 0]
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+Distributor ID:	Ubuntu
+Description:	Ubuntu 26.04.1 LTS
+Release:	26.04
+Codename:	resolute
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   59G   86G  41% /
+tmpfs           7.9G     0  7.9G   0% /dev/shm
+tmpfs           3.2G 1000K  3.2G   1% /run
+efivarfs        128M   32K  128M   1% /sys/firmware/efi/efivars
+none            1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+none            1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+/dev/sda13      989M   80M  842M   9% /boot
+/dev/sda15      105M  6.3M   99M   7% /boot/efi
+none            1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+tmpfs           1.6G  8.0K  1.6G   1% /run/user/1001
+none            1.0M     0  1.0M   0% /run/credentials/serial-getty@ttyS0.service
+none            1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        13Gi        43Mi       1.7Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+</pre></details><details><summary>[4] shell mkdir -p ~/ws/out &amp;&amp; python3 --version &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version_</summary><pre></pre><pre>[종료코드 0]
+Python 3.12.16
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+matplotlib not found
+</pre></details><details><summary>[5] shell pip install matplotlib --quiet 2&gt;&amp;1 | tail -5</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[6] fetch https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&amp;starttime=2024-01-01&amp;endtime=2024-01</summary><pre></pre><pre>{&quot;type&quot;:&quot;FeatureCollection&quot;,&quot;metadata&quot;:{&quot;generated&quot;:1797713496000,&quot;url&quot;:&quot;https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&amp;starttime=2024-01-01&amp;endtime=2024-01-07&amp;minmagnitude=4.5&amp;limit=100&quot;,&quot;title&quot;:&quot;USGS Earthquakes&quot;,&quot;status&quot;:200,&quot;api&quot;:&quot;2.9.0&quot;,&quot;limit&quot;:100,&quot;offset&quot;:1},&quot;features&quot;:[{&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:4.6,&quot;place&quot;:&quot;141 km NE of Hihifo, Tonga&quot;,&quot;time&quot;:1704583277579,&quot;updated&quot;:1710020450040,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/us6000m3zk&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m3zk&amp;format=geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;reviewed&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:326,&quot;net&quot;:&quot;us&quot;,&quot;code&quot;:&quot;6000m3zk&quot;,&quot;ids&quot;:&quot;,us6000m3zk,&quot;,&quot;sources&quot;:&quot;,us,&quot;,&quot;types&quot;:&quot;,origin,phase-data,&quot;,&quot;nst&quot;:16,&quot;dmin&quot;:1.545,&quot;rms&quot;:0.79,&quot;gap&quot;:167,&quot;magType&quot;:&quot;mb&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 4.6 - 141 km NE of Hihifo, Tonga&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[-172.859,-15.0557,10]},&quot;id&quot;:&quot;us6000m3zk&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:4.6,&quot;place&quot;:&quot;140 km NE of Hihifo, Tonga&quot;,&quot;time&quot;:1704582619656,&quot;updated&quot;:1710020450040,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/us6000m3zj&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m3zj&amp;format=geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;reviewed&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:326,&quot;net&quot;:&quot;us&quot;,&quot;code&quot;:&quot;6000m3zj&quot;,&quot;ids&quot;:&quot;,us6000m3zj,&quot;,&quot;sources&quot;:&quot;,us,&quot;,&quot;types&quot;:&quot;,origin,phase-data,&quot;,&quot;nst&quot;:20,&quot;dmin&quot;:1.551,&quot;rms&quot;:0.83,&quot;gap&quot;:89,&quot;magType&quot;:&quot;mb&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 4.6 - 140 km NE of Hihifo, Tonga&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[-172.904,-15.0218,10]},&quot;id&quot;:&quot;us6000m3zj&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:4.7,&quot;place&quot;:&quot;54 km NNW of Sola, Vanuatu&quot;,&quot;time&quot;:1704579785537,&quot;updated&quot;:1710020389040,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/us6000m29m&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m29m&amp;format=geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;m
+...(중략)...
+&quot;https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m3z9&amp;format=geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;reviewed&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:326,&quot;net&quot;:&quot;us&quot;,&quot;code&quot;:&quot;6000m3z9&quot;,&quot;ids&quot;:&quot;,us6000m3z9,&quot;,&quot;sources&quot;:&quot;,us,&quot;,&quot;types&quot;:&quot;,origin,phase-data,&quot;,&quot;nst&quot;:39,&quot;dmin&quot;:5.036,&quot;rms&quot;:0.74,&quot;gap&quot;:119,&quot;magType&quot;:&quot;mb&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 4.6 - Maug Islands region, Northern Mariana Islands&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[145.1698,20.2699,10]},&quot;id&quot;:&quot;us6000m3z9&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:4.5,&quot;place&quot;:&quot;83 km E of Aras-asan, Philippines&quot;,&quot;time&quot;:1704560590110,&quot;updated&quot;:1710020449040,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/us6000m3zh&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m3zh&amp;format=geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;reviewed&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:312,&quot;net&quot;:&quot;us&quot;,&quot;code&quot;:&quot;6000m3zh&quot;,&quot;ids&quot;:&quot;,us6000m3zh,&quot;,&quot;sources&quot;:&quot;,us,&quot;,&quot;types&quot;:&quot;,origin,phase-data,&quot;,&quot;nst&quot;:19,&quot;dmin&quot;:2.333,&quot;rms&quot;:0.47,&quot;gap&quot;:129,&quot;magType&quot;:&quot;mb&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 4.5 - 83 km E of Aras-asan, Philippines&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[127.07,8.8884,10]},&quot;id&quot;:&quot;us6000m3zh&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:4.5,&quot;place&quot;:&quot;18 km WSW of Anamizu, Japan&quot;,&quot;time&quot;:1704550822904,&quot;updated&quot;:1710020386040,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/us6000m27p&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m27p&amp;format=geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;reviewed&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:312,&quot;net&quot;:&quot;us&quot;,&quot;code&quot;:&quot;6000m27p&quot;,&quot;ids&quot;:&quot;,us6000m27p,&quot;,&quot;sources&quot;:&quot;,us,&quot;,&quot;types&quot;:&quot;,origin,phase-data,&quot;,&quot;nst&quot;:56,&quot;dmin&quot;:1.376,&quot;rms&quot;:0.8,&quot;gap&quot;:62,&quot;magType&quot;:&quot;mb&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 4.5 - 18 km WSW of Anamizu, Japan&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[136.6931,37.1993,10]},&quot;id&quot;:&quot;us6000m27p&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:4.5,&quot;place&quot;:&quot;Carlsberg Ridge&quot;,&quot;time&quot;:1704545178146,&quot;updated&quot;:1710020451</pre></details><details><summary>[7] write ~/ws/quake_analysis.py</summary><pre>import json
+import urllib.request
+from datetime import datetime
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = (&quot;https://earthquake.usgs.gov/fdsnws/event/1/query&quot;
+       &quot;?format=geojson&amp;starttime=2024-01-01&amp;endtime=2024-01-07&quot;
+       &quot;&amp;minmagnitude=4.5&amp;limit=200&quot;)
+
+with urllib.request.urlopen(url, timeout=30) as r:
+    data = json.load(r)
+
+events = data[&quot;features&quot;]
+print(&quot;총 사건 수:&quot;, len(events))
+
+mags = []
+lons = []
+lats = []
+times = []
+places = []
+
+for f in events:
+    p = f[&quot;properties&quot;]
+    g = f[&quot;geometry&quot;]
+    mags.append(p[&quot;mag&quot;])
+    lons.append(g[&quot;coordinates&quot;][0])
+    lats.append(g[&quot;coordinates&quot;][1])
+    times.append(datetime.utcfromtimestamp(p[&quot;time&quot;] / 1000))
+    places.append(p[&quot;place&quot;])
+
+print(&quot;규모 범위: %.1f ~ %.1f&quot; % (min(mags), max(mags)))
+print(&quot;평균 규모: %.2f&quot; % (sum(mags) / len(mags)))
+
+fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+
+axes[0, 0].hist(mags, bins=10, color=&#x27;steelblue&#x27;, edgecolor=&#x27;black&#x27;)
+axes[0, 0].set_title(&#x27;Earthquake Magnitude Distribution&#x27;)
+axes[0, 0].set_xlabel(&#x27;Magnitude&#x27;)
+axes[0, 0].set_ylabel(&#x27;Count&#x27;)
+
+sc = axes[0, 1].scatter(lons, lats, s=[m*10 for m in mags], c=mags, cmap=&#x27;Reds&#x27;, alpha=0.7, edgecolor=&#x27;black&#x27;)
+axes[0, 1].set_title(&#x27;Earthquake Locations (size = magnitude)&#x27;)
+axes[0, 1].set_xlabel(&#x27;Longitude&#x27;)
+axes[0, 1].set_ylabel(&#x27;Latitude&#x27;)
+plt.colorbar(sc, ax=axes[0, 1], label=&#x27;Magnitude&#x27;)
+
+axes[1, 0].plot(times, mags, &#x27;o-&#x27;, color=&#x27;darkred&#x27;, alpha=0.6)
+axes[1, 0].set_title(&#x27;Magnitude Over Time&#x27;)
+axes[1, 0].set_xlabel(&#x27;Time (UTC)&#x27;)
+axes[1, 0].set_ylabel(&#x27;Magnitude&#x27;)
+axes[1, 0].tick_params(axis=&#x27;x&#x27;, rotation=45)
+
+count_by_hour = {}
+for t in times:
+    h = t.strftime(&#x27;%m-%d %H:00&#x27;)
+    count_by_hour[h] = count_by_hour.get(h, 0) + 1
+hours = sorted(count_by_hour.keys())
+counts = [count_by_hour[h] for h in hours]
+axes[1, 1].bar(range(len(hours)), counts, color=&#x27;seagreen&#x27;)
+axes[1, 1].set_title(&#x27;Event Count by Hour (UTC)&#x27;)
+axes[1, 1].set_xlabel(&#x27;Hour&#x27;)
+axes[1, 1].set_ylabel(&#x27;Count&#x27;)
+axes[1, 1].set_xticks(range(len(hours)))
+axes[1, 1].set_xticklabels(hours, rotation=45, ha=&#x27;right&#x27;)
+
+plt.tight_layout()
+plt.savefig(&#x27;~/ws/out/earthquake_analysis.png&#x27;, dpi=150)
+print(&quot;그래프 저장 완료: ~/ws/out/earthquake_analysis.png&quot;)
+
+# 상위 5개 큰 지진 출력
+sorted_events = sorted(events, key=lambda f: f[&quot;properties&quot;][&quot;mag&quot;], reverse=True)
+print(&quot;\n상위 5개 큰 지진:&quot;)
+for f in sorted_events[:5]:
+    p = f[&quot;properties&quot;]
+    print(&quot;  M%.1f %s (%s)&quot; % (p[&quot;mag&quot;], p[&quot;place&quot;], datetime.utcfromtimestamp(p[&quot;time&quot;]/1000)))</pre><pre>저장함: quake_analysis.py (2479자)</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; python3 quake_analysis.py</summary><pre></pre><pre>[종료코드 1]
+/home/runner/ws/quake_analysis.py:30: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  times.append(datetime.utcfromtimestamp(p[&quot;time&quot;] / 1000))
+총 사건 수: 156
+규모 범위: 4.5 ~ 7.5
+평균 규모: 4.76
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/quake_analysis.py&quot;, line 69, in &lt;module&gt;
+    plt.savefig(&#x27;~/ws/out/earthquake_analysis.png&#x27;, dpi=150)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/earthquake_analysis.png&#x27;
+</pre></details><details><summary>[9] write ~/ws/quake_analysis.py</summary><pre>import json
+import urllib.request
+import os
+from datetime import datetime, timezone
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = (&quot;https://earthquake.usgs.gov/fdsnws/event/1/query&quot;
+       &quot;?format=geojson&amp;starttime=2024-01-01&amp;endtime=2024-01-07&quot;
+       &quot;&amp;minmagnitude=4.5&amp;limit=200&quot;)
+
+with urllib.request.urlopen(url, timeout=30) as r:
+    data = json.load(r)
+
+events = data[&quot;features&quot;]
+print(&quot;총 사건 수:&quot;, len(events))
+
+mags = []
+lons = []
+lats = []
+times = []
+places = []
+
+for f in events:
+    p = f[&quot;properties&quot;]
+    g = f[&quot;geometry&quot;]
+    mags.append(p[&quot;mag&quot;])
+    lons.append(g[&quot;coordinates&quot;][0])
+    lats.append(g[&quot;coordinates&quot;][1])
+    times.append(datetime.fromtimestamp(p[&quot;time&quot;] / 1000, tz=timezone.utc))
+    places.append(p[&quot;place&quot;])
+
+print(&quot;규모 범위: %.1f ~ %.1f&quot; % (min(mags), max(mags)))
+print(&quot;평균 규모: %.2f&quot; % (sum(mags) / len(mags)))
+
+out_dir = os.path.expanduser(&quot;~/ws/out&quot;)
+os.makedirs(out_dir, exist_ok=True)
+
+fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+
+axes[0, 0].hist(mags, bins=10, color=&#x27;steelblue&#x27;, edgecolor=&#x27;black&#x27;)
+axes[0, 0].set_title(&#x27;Earthquake Magnitude Distribution&#x27;)
+axes[0, 0].set_xlabel(&#x27;Magnitude&#x27;)
+axes[0, 0].set_ylabel(&#x27;Count&#x27;)
+
+sc = axes[0, 1].scatter(lons, lats, s=[m*10 for m in mags], c=mags, cmap=&#x27;Reds&#x27;, alpha=0.7, edgecolor=&#x27;black&#x27;)
+axes[0, 1].set_title(&#x27;Earthquake Locations (size = magnitude)&#x27;)
+axes[0, 1].set_xlabel(&#x27;Longitude&#x27;)
+axes[0, 1].set_ylabel(&#x27;Latitude&#x27;)
+plt.colorbar(sc, ax=axes[0, 1], label=&#x27;Magnitude&#x27;)
+
+axes[1, 0].plot(times, mags, &#x27;o-&#x27;, color=&#x27;darkred&#x27;, alpha=0.6)
+axes[1, 0].set_title(&#x27;Magnitude Over Time&#x27;)
+axes[1, 0].set_xlabel(&#x27;Time (UTC)&#x27;)
+axes[1, 0].set_ylabel(&#x27;Magnitude&#x27;)
+axes[1, 0].tick_params(axis=&#x27;x&#x27;, rotation=45)
+
+count_by_hour = {}
+for t in times:
+    h = t.strftime(&#x27;%m-%d %H:00&#x27;)
+    count_by_hour[h] = count_by_hour.get(h, 0) + 1
+hours = sorted(count_by_hour.keys())
+counts = [count_by_hour[h] for h in hours]
+axes[1, 1].bar(range(len(hours)), counts, color=&#x27;seagreen&#x27;)
+axes[1, 1].set_title(&#x27;Event Count by Hour (UTC)&#x27;)
+axes[1, 1].set_xlabel(&#x27;Hour&#x27;)
+axes[1, 1].set_ylabel(&#x27;Count&#x27;)
+axes[1, 1].set_xticks(range(len(hours)))
+axes[1, 1].set_xticklabels(hours, rotation=45, ha=&#x27;right&#x27;)
+
+plt.tight_layout()
+out_path = os.path.join(out_dir, &#x27;earthquake_analysis.png&#x27;)
+plt.savefig(out_path, dpi=150)
+print(&quot;그래프 저장 완료:&quot;, out_path)
+
+sorted_events = sorted(events, key=lambda f: f[&quot;properties&quot;][&quot;mag&quot;], reverse=True)
+print(&quot;\n상위 5개 큰 지진:&quot;)
+for f in sorted_events[:5]:
+    p = f[&quot;properties&quot;]
+    print(&quot;  M%.1f %s (%s)&quot; % (p[&quot;mag&quot;], p[&quot;place&quot;], datetime.fromtimestamp(p[&quot;time&quot;]/1000, tz=timezone.utc)))</pre><pre>저장함: quake_analysis.py (2600자)</pre></details><details><summary>[10] shell cd ~/ws &amp;&amp; python3 quake_analysis.py</summary><pre></pre><pre>[종료코드 0]
+총 사건 수: 156
+규모 범위: 4.5 ~ 7.5
+평균 규모: 4.76
+그래프 저장 완료: /home/runner/ws/out/earthquake_analysis.png
+
+상위 5개 큰 지진:
+  M7.5 2024 Noto Peninsula, Japan Earthquake (2024-01-01 07:10:09.476000+00:00)
+  M6.2 8 km SW of Anamizu, Japan (2024-01-01 07:18:41.584000+00:00)
+  M5.8 42 km NE of Anamizu, Japan (2024-01-01 07:06:05.477000+00:00)
+  M5.7 125 km W of Houma, Tonga (2024-01-04 04:56:37.532000+00:00)
+  M5.6 Carlsberg Ridge (2024-01-06 11:46:31.666000+00:00)
+</pre></details></html>
