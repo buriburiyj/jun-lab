@@ -1,0 +1,19 @@
+=== Linux tmpfs vs disk benchmark (short) ===
+Date: Sat Dec 19 16:34:56 UTC 2026
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.5Gi       196Mi       647Mi        14Gi        14Gi
+Swap:          3.0Gi        76Ki       3.0Gi
+
+--- File size: 50M ---
+Disk write: 121 MB/s
+Tmpfs write: 2.6 GB/s
+Disk read: 71 MB/s
+Tmpfs read: 7.5 GB/s
+
+--- File size: 200M ---
+Disk write: 157 MB/s
+Tmpfs write: 2.9 GB/s
+Disk read: 183 MB/s
+Tmpfs read: 10 GB/s
+
+Done.

@@ -1,0 +1,22 @@
+=== Linux tmpfs vs disk benchmark ===
+Date: Sat Dec 19 16:29:33 UTC 2026
+Host: Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+Memory:
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        13Gi        45Mi       1.7Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+
+--- File size: 100M ---
+Disk write: 196 MB/s
+Tmpfs write: 2.8 GB/s
+Disk read: 58 MB/s
+Tmpfs read: 12 GB/s
+
+--- File size: 500M ---
+Disk write: 164 MB/s
+Tmpfs write: 2.7 GB/s
+Disk read: 117 MB/s
+Tmpfs read: 9.4 GB/s
+
+--- File size: 1G ---
+Disk write: 

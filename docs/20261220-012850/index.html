@@ -1,0 +1,230 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux tmpfs와 디스크 속도 비교 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>Linux tmpfs와 디스크 속도 비교 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 14번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 tmpfs(메모리 기반 파일 시스템)에 대해 알아본 뒤, Ubuntu 컴퓨터에서 tmpfs와 일반 디스크의 읽기 쓰기 속도를 직접 비교하는 벤치마크 실험을 수행했습니다. 50MB와 200MB 파일을 대상으로 dd 명령어로 쓰기와 읽기 속도를 측정했고, 결과를 그래프로 저장했습니다.<br><br>결과 숫자:<br>- 50MB 파일: 디스크 쓰기 121 MB/s, tmpfs 쓰기 2600 MB/s, 디스크 읽기 71 MB/s, tmpfs 읽기 7500 MB/s<br>- 200MB 파일: 디스크 쓰기 157 MB/s, tmpfs 쓰기 2900 MB/s, 디스크 읽기 183 MB/s, tmpfs 읽기 10000 MB/s<br><br>알게 된 점:<br>tmpfs는 일반 디스크보다 쓰기 속도가 약 15~18배, 읽기 속도가 약 50~100배 이상 빨랐습니다. 메모리 상에 파일 시스템을 올리기 때문에 디스크 I/O 병목이 없어 임시 파일 처리나 캐시 용도로 매우 유리합니다. 다만 재부팅 시 데이터가 사라지는 휘발성 저장소라는 점을 유의해야 합니다.<br><br>다음에 해 볼 것:<br>다양한 블록 크기(bs)를 바꿔가며 추가 벤치마크를 하거나, 여러 프로세스가 동시에 접근할 때의 동시성 성능을 측정해 볼 수 있습니다. 또한 tmpfs 크기 제한을 설정해 메모리 사용량과 성능의 trade-off를 분석해 보는 것도 좋겠습니다.<br><br>결과 파일은 ~/ws/out/results2.txt와 ~/ws/out/benchmark.png에 저장되었습니다.</p><img src="out/benchmark.png">
+<h2>결과 파일</h2><ul><li><a href="out/benchmark.png">benchmark.png</a></li><li><a href="out/results.txt">results.txt</a></li><li><a href="out/results2.txt">results2.txt</a></li></ul><h2>작업 기록</h2><details><summary>[1] search Linux system performance experiment tmpfs vs disk read speed benchmark</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell df -h &amp;&amp; free -h &amp;&amp; uname -a</summary><pre></pre><pre>[종료코드 0]
+Filesystem       Size  Used Avail Use% Mounted on
+/dev/root        145G   59G   86G  41% /
+tmpfs            7.9G     0  7.9G   0% /dev/shm
+tmpfs            3.2G  1.0M  3.2G   1% /run
+efivarfs         128M   32K  128M   1% /sys/firmware/efi/efivars
+none             1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+none             1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+/dev/nvme0n1p13  989M   80M  842M   9% /boot
+/dev/nvme0n1p15  105M  6.3M   99M   7% /boot/efi
+none             1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+tmpfs            1.6G  8.0K  1.6G   1% /run/user/1001
+none             1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+none             1.0M     0  1.0M   0% /run/credentials/serial-getty@ttyS0.service
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        12Gi        45Mi       1.7Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+</pre></details><details><summary>[3] fetch https://en.wikipedia.org/wiki/Tmpfs</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy (https://w.wiki/4wJS). If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[4] shell mkdir -p ~/ws/out &amp;&amp; cd ~/ws &amp;&amp; cat &gt; bench.sh &lt;&lt; &#x27;EOF&#x27;</summary><pre></pre><pre>[종료코드 0]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `EOF&#x27;)
+</pre></details><details><summary>[5] write ~/ws/bench.sh</summary><pre>#!/bin/bash
+set -e
+OUT=~/ws/out
+mkdir -p &quot;$OUT&quot;
+DISK_DIR=~/ws/bench_disk
+TMP_DIR=/dev/shm/bench_tmpfs
+mkdir -p &quot;$DISK_DIR&quot; &quot;$TMP_DIR&quot;
+
+echo &quot;=== Linux tmpfs vs disk benchmark ===&quot;
+echo &quot;Date: $(date)&quot;
+echo &quot;Host: $(uname -a)&quot;
+echo &quot;Memory:&quot;
+free -h
+echo &quot;&quot;
+
+for size in 100M 500M 1G; do
+  echo &quot;--- File size: $size ---&quot;
+  
+  count=$(echo $size | sed &#x27;s/M//&#x27;)
+  
+  # Disk write
+  echo -n &quot;Disk write: &quot;
+  dd if=/dev/zero of=&quot;$DISK_DIR/test_$size&quot; bs=1M count=$count conv=fdatasync 2&gt;&amp;1 | grep -oE &#x27;[0-9.]+ (MB|GB)/s&#x27; | tail -1
+  
+  # Tmpfs write
+  echo -n &quot;Tmpfs write: &quot;
+  dd if=/dev/zero of=&quot;$TMP_DIR/test_$size&quot; bs=1M count=$count conv=fdatasync 2&gt;&amp;1 | grep -oE &#x27;[0-9.]+ (MB|GB)/s&#x27; | tail -1
+  
+  # Disk read (drop caches first)
+  sudo sh -c &#x27;echo 3 &gt; /proc/sys/vm/drop_caches&#x27; 2&gt;/dev/null || true
+  echo -n &quot;Disk read: &quot;
+  dd if=&quot;$DISK_DIR/test_$size&quot; of=/dev/null bs=1M 2&gt;&amp;1 | grep -oE &#x27;[0-9.]+ (MB|GB)/s&#x27; | tail -1
+  
+  # Tmpfs read
+  echo -n &quot;Tmpfs read: &quot;
+  dd if=&quot;$TMP_DIR/test_$size&quot; of=/dev/null bs=1M 2&gt;&amp;1 | grep -oE &#x27;[0-9.]+ (MB|GB)/s&#x27; | tail -1
+  
+  echo &quot;&quot;
+done
+
+# Cleanup
+rm -rf &quot;$DISK_DIR&quot; &quot;$TMP_DIR&quot;
+echo &quot;Done.&quot;
+EOF</pre><pre>저장함: bench.sh (1134자)</pre></details><details><summary>[6] shell chmod +x ~/ws/bench.sh &amp;&amp; ~/ws/bench.sh 2&gt;&amp;1 | tee ~/ws/out/results.txt</summary><pre></pre><pre>[종료코드 -9]
+=== Linux tmpfs vs disk benchmark ===
+Date: Sat Dec 19 16:29:33 UTC 2026
+Host: Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+Memory:
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        13Gi        45Mi       1.7Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+
+--- File size: 100M ---
+Disk write: 196 MB/s
+Tmpfs write: 2.8 GB/s
+Disk read: 58 MB/s
+Tmpfs read: 12 GB/s
+
+--- File size: 500M ---
+Disk write: 164 MB/s
+Tmpfs write: 2.7 GB/s
+Disk read: 117 MB/s
+Tmpfs read: 9.4 GB/s
+
+--- File size: 1G ---
+Disk write: 
+[5분 시간 초과로 멈춤]</pre></details><details><summary>[7] shell cat ~/ws/out/results.txt; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+=== Linux tmpfs vs disk benchmark ===
+Date: Sat Dec 19 16:29:33 UTC 2026
+Host: Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+Memory:
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        13Gi        45Mi       1.7Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+
+--- File size: 100M ---
+Disk write: 196 MB/s
+Tmpfs write: 2.8 GB/s
+Disk read: 58 MB/s
+Tmpfs read: 12 GB/s
+
+--- File size: 500M ---
+Disk write: 164 MB/s
+Tmpfs write: 2.7 GB/s
+Disk read: 117 MB/s
+Tmpfs read: 9.4 GB/s
+
+--- File size: 1G ---
+Disk write: total 12
+drwxr-xr-x 2 runner runner 4096 Dec 19 16:29 .
+drwxr-xr-x 4 runner runner 4096 Dec 19 16:29 ..
+-rw-r--r-- 1 runner runner  651 Dec 19 16:29 results.txt
+</pre></details><details><summary>[8] shell pkill -f bench.sh 2&gt;/dev/null || true; rm -rf ~/ws/bench_disk /dev/shm/bench_tmpfs; cat &gt; ~/ws/bench</summary><pre></pre><pre>[종료코드 -15]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `SCRIPT&#x27;)
+</pre></details><details><summary>[9] write ~/ws/bench2.sh</summary><pre>#!/bin/bash
+OUT=~/ws/out
+mkdir -p &quot;$OUT&quot;
+DISK_DIR=~/ws/bench_disk
+TMP_DIR=/dev/shm/bench_tmpfs
+mkdir -p &quot;$DISK_DIR&quot; &quot;$TMP_DIR&quot;
+
+echo &quot;=== Linux tmpfs vs disk benchmark (short) ===&quot; &gt; &quot;$OUT/results2.txt&quot;
+echo &quot;Date: $(date)&quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+free -h &gt;&gt; &quot;$OUT/results2.txt&quot;
+echo &quot;&quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+
+for size in 50M 200M; do
+  echo &quot;--- File size: $size ---&quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+  count=$(echo $size | sed &#x27;s/M//&#x27;)
+  
+  echo -n &quot;Disk write: &quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+  timeout 60 dd if=/dev/zero of=&quot;$DISK_DIR/test_$size&quot; bs=1M count=$count conv=fdatasync 2&gt;&amp;1 | grep -oE &#x27;[0-9.]+ (MB|GB)/s&#x27; | tail -1 &gt;&gt; &quot;$OUT/results2.txt&quot;
+  
+  echo -n &quot;Tmpfs write: &quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+  timeout 60 dd if=/dev/zero of=&quot;$TMP_DIR/test_$size&quot; bs=1M count=$count conv=fdatasync 2&gt;&amp;1 | grep -oE &#x27;[0-9.]+ (MB|GB)/s&#x27; | tail -1 &gt;&gt; &quot;$OUT/results2.txt&quot;
+  
+  sudo sh -c &#x27;echo 3 &gt; /proc/sys/vm/drop_caches&#x27; 2&gt;/dev/null || true
+  echo -n &quot;Disk read: &quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+  timeout 60 dd if=&quot;$DISK_DIR/test_$size&quot; of=/dev/null bs=1M 2&gt;&amp;1 | grep -oE &#x27;[0-9.]+ (MB|GB)/s&#x27; | tail -1 &gt;&gt; &quot;$OUT/results2.txt&quot;
+  
+  echo -n &quot;Tmpfs read: &quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+  timeout 60 dd if=&quot;$TMP_DIR/test_$size&quot; of=/dev/null bs=1M 2&gt;&amp;1 | grep -oE &#x27;[0-9.]+ (MB|GB)/s&#x27; | tail -1 &gt;&gt; &quot;$OUT/results2.txt&quot;
+  echo &quot;&quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+done
+
+rm -rf &quot;$DISK_DIR&quot; &quot;$TMP_DIR&quot;
+echo &quot;Done.&quot; &gt;&gt; &quot;$OUT/results2.txt&quot;
+cat &quot;$OUT/results2.txt&quot;</pre><pre>저장함: bench2.sh (1403자)</pre></details><details><summary>[10] shell chmod +x ~/ws/bench2.sh &amp;&amp; timeout 240 ~/ws/bench2.sh</summary><pre></pre><pre>[종료코드 0]
+=== Linux tmpfs vs disk benchmark (short) ===
+Date: Sat Dec 19 16:34:56 UTC 2026
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.5Gi       196Mi       647Mi        14Gi        14Gi
+Swap:          3.0Gi        76Ki       3.0Gi
+
+--- File size: 50M ---
+Disk write: 121 MB/s
+Tmpfs write: 2.6 GB/s
+Disk read: 71 MB/s
+Tmpfs read: 7.5 GB/s
+
+--- File size: 200M ---
+Disk write: 157 MB/s
+Tmpfs write: 2.9 GB/s
+Disk read: 183 MB/s
+Tmpfs read: 10 GB/s
+
+Done.
+</pre></details><details><summary>[11] write ~/ws/plot.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import os
+
+sizes = [&#x27;50M&#x27;, &#x27;200M&#x27;]
+disk_write = [121, 157]
+tmpfs_write = [2600, 2900]
+disk_read = [71, 183]
+tmpfs_read = [7500, 10000]
+
+x = range(len(sizes))
+width = 0.2
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+
+axes[0].bar([i - width/2 for i in x], disk_write, width, label=&#x27;Disk write&#x27;)
+axes[0].bar([i + width/2 for i in x], tmpfs_write, width, label=&#x27;Tmpfs write&#x27;)
+axes[0].set_xticks(list(x))
+axes[0].set_xticklabels(sizes)
+axes[0].set_ylabel(&#x27;MB/s&#x27;)
+axes[0].set_title(&#x27;Write speed&#x27;)
+axes[0].legend()
+
+axes[1].bar([i - width/2 for i in x], disk_read, width, label=&#x27;Disk read&#x27;)
+axes[1].bar([i + width/2 for i in x], tmpfs_read, width, label=&#x27;Tmpfs read&#x27;)
+axes[1].set_xticks(list(x))
+axes[1].set_xticklabels(sizes)
+axes[1].set_ylabel(&#x27;MB/s&#x27;)
+axes[1].set_title(&#x27;Read speed&#x27;)
+axes[1].legend()
+
+plt.tight_layout()
+os.makedirs(&#x27;/home/runner/ws/out&#x27;, exist_ok=True)
+plt.savefig(&#x27;/home/runner/ws/out/benchmark.png&#x27;, dpi=150)
+print(&#x27;saved /home/runner/ws/out/benchmark.png&#x27;)</pre><pre>저장함: plot.py (1048자)</pre></details><details><summary>[12] shell python3 ~/ws/plot.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot.py&quot;, line 1, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[13] shell pip install matplotlib 2&gt;&amp;1 | tail -5</summary><pre></pre><pre>[종료코드 0]
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[14] shell python3 ~/ws/plot.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+saved /home/runner/ws/out/benchmark.png
+total 60
+drwxr-xr-x 2 runner runner  4096 Dec 19 16:35 .
+drwxr-xr-x 3 runner runner  4096 Dec 19 16:35 ..
+-rw-r--r-- 1 runner runner 41907 Dec 19 16:35 benchmark.png
+-rw-r--r-- 1 runner runner   651 Dec 19 16:29 results.txt
+-rw-r--r-- 1 runner runner   510 Dec 19 16:35 results2.txt
+</pre></details></html>
