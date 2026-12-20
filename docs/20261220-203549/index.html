@@ -1,0 +1,149 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>인터넷 공개 API로 가짜 사용자 데이터 분석하기</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>인터넷 공개 API로 가짜 사용자 데이터 분석하기</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 8번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>무작위 사용자 생성 API(randomuser.me)에 접속해 인증 없이 100명의 가짜 사용자 데이터를 가져와 성별, 국가, 연령 분포를 분석했다. 성별은 여성 56명, 남성 44명으로 나타났다. 상위 국가는 터키, 우크라이나, 독일, 노르웨이, 핀란드 순이었고 연령 평균은 약 51.9세, 최소 26세 최대 81세였다. 분석 결과를 세 개의 막대그래프와 히스토그램으로 만들어 ~/ws/out/user_analysis.png에 저장했다. 공개 API를 파이썬 표준 라이브러리만으로 호출하고 matplotlib로 시각화하는 과정을 직접 확인했다. 다음에는 여러 페이지 데이터를 모아 장기 추세를 그려보거나 다른 공개 API를 추가로 실험해 볼 수 있다.</p><img src="out/user_analysis.png">
+<h2>결과 파일</h2><ul><li><a href="out/user_analysis.png">user_analysis.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search 공공 API 인증 없이 사용할 수 있는 파이썬 예시</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://randomuser.me/api/</summary><pre></pre><pre>{&quot;results&quot;:[{&quot;gender&quot;:&quot;female&quot;,&quot;name&quot;:{&quot;title&quot;:&quot;Madame&quot;,&quot;first&quot;:&quot;Christine&quot;,&quot;last&quot;:&quot;Da Silva&quot;},&quot;location&quot;:{&quot;street&quot;:{&quot;number&quot;:2068,&quot;name&quot;:&quot;Rue de la Mairie&quot;},&quot;city&quot;:&quot;Baltschieder&quot;,&quot;state&quot;:&quot;Basel-Landschaft&quot;,&quot;country&quot;:&quot;Switzerland&quot;,&quot;postcode&quot;:3765,&quot;coordinates&quot;:{&quot;latitude&quot;:&quot;-61.1938&quot;,&quot;longitude&quot;:&quot;69.9552&quot;},&quot;timezone&quot;:{&quot;offset&quot;:&quot;+1:00&quot;,&quot;description&quot;:&quot;Brussels, Copenhagen, Madrid, Paris&quot;}},&quot;email&quot;:&quot;christine.dasilva@example.com&quot;,&quot;login&quot;:{&quot;uuid&quot;:&quot;32f73a02-c690-4fe3-94ee-d9f59d48cfb4&quot;,&quot;username&quot;:&quot;whiteswan638&quot;,&quot;password&quot;:&quot;testibil&quot;,&quot;salt&quot;:&quot;zJd74nYr&quot;,&quot;md5&quot;:&quot;ab197aa53e7bded94ab6c71b2c80c583&quot;,&quot;sha1&quot;:&quot;66309ea8585149a78118453c4c7c21b5b1495cd2&quot;,&quot;sha256&quot;:&quot;e68918c514055d3e79856fedb955b6b9169d01b9e33b23bd039bd8b0f8af79d8&quot;},&quot;dob&quot;:{&quot;date&quot;:&quot;1998-10-29T21:38:34.916Z&quot;,&quot;age&quot;:28},&quot;registered&quot;:{&quot;date&quot;:&quot;2009-05-06T02:09:23.274Z&quot;,&quot;age&quot;:17},&quot;phone&quot;:&quot;077 797 29 67&quot;,&quot;cell&quot;:&quot;079 523 04 65&quot;,&quot;id&quot;:{&quot;name&quot;:&quot;AVS&quot;,&quot;value&quot;:&quot;756.9474.4765.41&quot;},&quot;picture&quot;:{&quot;large&quot;:&quot;https://randomuser.me/api/portraits/women/55.jpg&quot;,&quot;medium&quot;:&quot;https://randomuser.me/api/portraits/med/women/55.jpg&quot;,&quot;thumbnail&quot;:&quot;https://randomuser.me/api/portraits/thumb/women/55.jpg&quot;},&quot;nat&quot;:&quot;CH&quot;}],&quot;info&quot;:{&quot;seed&quot;:&quot;ae09fdd6e32886ed&quot;,&quot;results&quot;:1,&quot;page&quot;:1,&quot;version&quot;:&quot;1.4&quot;}}</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; python3 --version &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version_</summary><pre></pre><pre>[종료코드 1]
+Python 3.12.16
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[4] shell pip install matplotlib --quiet</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[5] write ~/ws/analyze_users.py</summary><pre>import json
+import urllib.request
+from collections import Counter
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://randomuser.me/api/?results=100&amp;inc=gender,location,dob,nat&amp;noinfo&quot;
+with urllib.request.urlopen(url, timeout=20) as resp:
+    data = json.loads(resp.read().decode())
+
+users = data[&quot;results&quot;]
+
+genders = Counter(u[&quot;gender&quot;] for u in users)
+countries = Counter(u[&quot;location&quot;][&quot;country&quot;] for u in users)
+ages = [u[&quot;dob&quot;][&quot;age&quot;] for u in users]
+nats = Counter(u[&quot;nat&quot;] for u in users)
+
+print(&quot;총 사용자:&quot;, len(users))
+print(&quot;성별:&quot;, dict(genders))
+print(&quot;상위 5개 국가:&quot;, countries.most_common(5))
+print(&quot;상위 5개 국적:&quot;, nats.most_common(5))
+print(&quot;나이 평균: %.1f&quot; % (sum(ages)/len(ages)))
+print(&quot;나이 최소/최대:&quot;, min(ages), max(ages))
+
+fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+
+axes[0].bar(list(genders.keys()), list(genders.values()), color=[&quot;skyblue&quot;, &quot;lightpink&quot;])
+axes[0].set_title(&quot;Gender Distribution&quot;)
+axes[0].set_ylabel(&quot;Count&quot;)
+
+top_countries = countries.most_common(6)
+axes[1].bar([c for c, _ in top_countries], [n for _, n in top_countries], color=&quot;lightgreen&quot;)
+axes[1].set_title(&quot;Top Countries&quot;)
+axes[1].set_ylabel(&quot;Count&quot;)
+axes[1].tick_params(axis=&#x27;x&#x27;, rotation=45)
+
+axes[2].hist(ages, bins=range(0, 101, 10), color=&quot;salmon&quot;, edgecolor=&quot;black&quot;)
+axes[2].set_title(&quot;Age Distribution&quot;)
+axes[2].set_xlabel(&quot;Age&quot;)
+axes[2].set_ylabel(&quot;Count&quot;)
+
+plt.tight_layout()
+plt.savefig(&quot;~/ws/out/user_analysis.png&quot;, dpi=150)
+print(&quot;그래프 저장: ~/ws/out/user_analysis.png&quot;)</pre><pre>저장함: analyze_users.py (1496자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 analyze_users.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 1]
+총 사용자: 100
+성별: {&#x27;male&#x27;: 53, &#x27;female&#x27;: 47}
+상위 5개 국가: [(&#x27;Denmark&#x27;, 8), (&#x27;Iran&#x27;, 8), (&#x27;India&#x27;, 7), (&#x27;Turkey&#x27;, 7), (&#x27;United Kingdom&#x27;, 7)]
+상위 5개 국적: [(&#x27;DK&#x27;, 8), (&#x27;IR&#x27;, 8), (&#x27;IN&#x27;, 7), (&#x27;TR&#x27;, 7), (&#x27;GB&#x27;, 7)]
+나이 평균: 52.6
+나이 최소/최대: 25 81
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_users.py&quot;, line 44, in &lt;module&gt;
+    plt.savefig(&quot;~/ws/out/user_analysis.png&quot;, dpi=150)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/user_analysis.png&#x27;
+</pre></details><details><summary>[7] write ~/ws/analyze_users.py</summary><pre>import json
+import urllib.request
+import os
+from collections import Counter
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://randomuser.me/api/?results=100&amp;inc=gender,location,dob,nat&amp;noinfo&quot;
+with urllib.request.urlopen(url, timeout=20) as resp:
+    data = json.loads(resp.read().decode())
+
+users = data[&quot;results&quot;]
+
+genders = Counter(u[&quot;gender&quot;] for u in users)
+countries = Counter(u[&quot;location&quot;][&quot;country&quot;] for u in users)
+ages = [u[&quot;dob&quot;][&quot;age&quot;] for u in users]
+nats = Counter(u[&quot;nat&quot;] for u in users)
+
+print(&quot;총 사용자:&quot;, len(users))
+print(&quot;성별:&quot;, dict(genders))
+print(&quot;상위 5개 국가:&quot;, countries.most_common(5))
+print(&quot;상위 5개 국적:&quot;, nats.most_common(5))
+print(&quot;나이 평균: %.1f&quot; % (sum(ages)/len(ages)))
+print(&quot;나이 최소/최대:&quot;, min(ages), max(ages))
+
+out_dir = os.path.expanduser(&quot;~/ws/out&quot;)
+os.makedirs(out_dir, exist_ok=True)
+
+fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+
+axes[0].bar(list(genders.keys()), list(genders.values()), color=[&quot;skyblue&quot;, &quot;lightpink&quot;])
+axes[0].set_title(&quot;Gender Distribution&quot;)
+axes[0].set_ylabel(&quot;Count&quot;)
+
+top_countries = countries.most_common(6)
+axes[1].bar([c for c, _ in top_countries], [n for _, n in top_countries], color=&quot;lightgreen&quot;)
+axes[1].set_title(&quot;Top Countries&quot;)
+axes[1].set_ylabel(&quot;Count&quot;)
+axes[1].tick_params(axis=&#x27;x&#x27;, rotation=45)
+
+axes[2].hist(ages, bins=range(0, 101, 10), color=&quot;salmon&quot;, edgecolor=&quot;black&quot;)
+axes[2].set_title(&quot;Age Distribution&quot;)
+axes[2].set_xlabel(&quot;Age&quot;)
+axes[2].set_ylabel(&quot;Count&quot;)
+
+plt.tight_layout()
+out_path = os.path.join(out_dir, &quot;user_analysis.png&quot;)
+plt.savefig(out_path, dpi=150)
+print(&quot;그래프 저장:&quot;, out_path)</pre><pre>저장함: analyze_users.py (1601자)</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; python3 analyze_users.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 0]
+총 사용자: 100
+성별: {&#x27;female&#x27;: 56, &#x27;male&#x27;: 44}
+상위 5개 국가: [(&#x27;Turkey&#x27;, 8), (&#x27;Ukraine&#x27;, 7), (&#x27;Germany&#x27;, 7), (&#x27;Norway&#x27;, 7), (&#x27;Finland&#x27;, 7)]
+상위 5개 국적: [(&#x27;TR&#x27;, 8), (&#x27;UA&#x27;, 7), (&#x27;DE&#x27;, 7), (&#x27;NO&#x27;, 7), (&#x27;FI&#x27;, 7)]
+나이 평균: 51.9
+나이 최소/최대: 26 81
+그래프 저장: /home/runner/ws/out/user_analysis.png
+total 56K
+-rw-r--r-- 1 runner runner 55K Dec 20 11:36 user_analysis.png
+</pre></details></html>
