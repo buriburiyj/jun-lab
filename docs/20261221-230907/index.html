@@ -1,0 +1,129 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>위키백과 내부 링크 응답 속도 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>위키백과 내부 링크 응답 속도 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 7번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>파이썬 requests와 beautifulsoup4를 설치하고 위키백과 파이썬 프로그래밍 언어 페이지를 가져와 내부 링크 15개를 추출했다. 각 링크에 대해 HTTP 상태 코드와 응답 시간을 측정하고 결과를 out/results.csv와 out/link_check.png에 저장했다. 메인 페이지 상태 코드는 200, 페이지 길이는 1011747 바이트였다. 확인한 15개 내부 링크 모두 상태 코드 200으로 정상 응답했다. 응답 시간은 0.014초에서 0.495초 사이였으며, 대부분 0.02초 내외로 매우 빨랐다. 가장 느린 링크는 Create account로 0.495초가 걸렸고, Special pages와 About Wikipedia도 0.3초 이상 소요됐다. 일반 문서 링크보다 특수 기능 페이지가 상대적으로 느린 것을 알게 됐다. 다음에는 확인할 링크 수를 늘리고 외부 링크도 포함해 비교해 보고, 다른 웹사이트와 응답 속도를 비교하는 실험을 해 볼 수 있다.</p><img src="out/link_check.png">
+<h2>결과 파일</h2><ul><li><a href="out/link_check.png">link_check.png</a></li><li><a href="out/results.csv">results.csv</a></li></ul><h2>작업 기록</h2><details><summary>[1] search python requests beautifulsoup check links status code response time visualization</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://example.com</summary><pre></pre><pre>Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</pre></details><details><summary>[3] shell python3 --version &amp;&amp; pip3 list 2&gt;/dev/null | grep -i -E &quot;requests|beautifulsoup|matplotlib&quot; || echo </summary><pre></pre><pre>[종료코드 0]
+Python 3.12.16
+need install
+</pre></details><details><summary>[4] shell pip3 install requests beautifulsoup4 matplotlib 2&gt;&amp;1 | tail -5</summary><pre></pre><pre>[종료코드 0]
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: urllib3, tzdata, typing-extensions, soupsieve, pyparsing, pillow, packaging, numpy, kiwisolver, idna, fonttools, cycler, charset_normalizer, certifi, requests, python-dateutil, contourpy, beautifulsoup4, matplotlib
+
+Successfully installed beautifulsoup4-4.15.0 certifi-2026.11.20 charset_normalizer-3.5.3 contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 idna-3.22 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 requests-2.34.2 soupsieve-4.1.6 typing-extensions-4.16.0 tzdata-2026.6 urllib3-2.8.1
+</pre></details><details><summary>[5] shell mkdir -p ~/ws/out</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[6] write ~/ws/check_links.py</summary><pre>import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin, urlparse
+import time
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+TARGET = &quot;https://en.wikipedia.org/wiki/Python_(programming_language)&quot;
+HEADERS = {&quot;User-Agent&quot;: &quot;Mozilla/5.0 (research; contact: example@example.com)&quot;}
+
+def main():
+    print(&quot;Fetching&quot;, TARGET)
+    try:
+        r = requests.get(TARGET, headers=HEADERS, timeout=15)
+        print(&quot;Status:&quot;, r.status_code, &quot;Length:&quot;, len(r.text))
+    except Exception as e:
+        print(&quot;Fetch failed:&quot;, e)
+        return
+
+    soup = BeautifulSoup(r.text, &quot;html.parser&quot;)
+    links = []
+    for a in soup.find_all(&quot;a&quot;, href=True):
+        href = a[&quot;href&quot;]
+        text = a.get_text(strip=True)
+        if not text:
+            continue
+        full = urljoin(TARGET, href)
+        parsed = urlparse(full)
+        if parsed.scheme not in (&quot;http&quot;, &quot;https&quot;):
+            continue
+        if parsed.netloc != urlparse(TARGET).netloc:
+            continue
+        links.append((text, full))
+
+    # unique, limit
+    seen = set()
+    uniq = []
+    for text, url in links:
+        if url in seen:
+            continue
+        seen.add(url)
+        uniq.append((text, url))
+    uniq = uniq[:15]
+    print(&quot;Found&quot;, len(uniq), &quot;unique internal links to check&quot;)
+
+    results = []
+    for text, url in uniq:
+        try:
+            t0 = time.time()
+            rr = requests.get(url, headers=HEADERS, timeout=10, allow_redirects=True)
+            dt = time.time() - t0
+            results.append((text, url, rr.status_code, round(dt, 3), len(rr.content)))
+            print(f&quot;{rr.status_code} {dt:.3f}s {text[:40]}&quot;)
+        except Exception as e:
+            results.append((text, url, None, None, str(e)))
+            print(f&quot;ERR {text[:40]}: {e}&quot;)
+
+    # save csv
+    import csv, os
+    os.makedirs(&quot;out&quot;, exist_ok=True)
+    with open(&quot;out/results.csv&quot;, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+        w = csv.writer(f)
+        w.writerow([&quot;text&quot;, &quot;url&quot;, &quot;status&quot;, &quot;response_time_sec&quot;, &quot;bytes_or_error&quot;])
+        for row in results:
+            w.writerow(row)
+
+    # plot
+    ok = [x for x in results if x[2] is not None]
+    if ok:
+        labels = [x[0][:25] for x in ok]
+        times = [x[3] for x in ok]
+        statuses = [str(x[2]) for x in ok]
+
+        fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+        axes[0].bar(range(len(times)), times, color=&quot;steelblue&quot;)
+        axes[0].set_xticks(range(len(labels)))
+        axes[0].set_xticklabels(labels, rotation=60, ha=&quot;right&quot;, fontsize=7)
+        axes[0].set_ylabel(&quot;seconds&quot;)
+        axes[0].set_title(&quot;Response Time per Link&quot;)
+
+        from collections import Counter
+        c = Counter(statuses)
+        axes[1].pie(list(c.values()), labels=list(c.keys()), autopct=&quot;%1.1f%%&quot;)
+        axes[1].set_title(&quot;Status Code Distribution&quot;)
+
+        plt.tight_layout()
+        plt.savefig(&quot;out/link_check.png&quot;, dpi=150)
+        print(&quot;Saved out/link_check.png and out/results.csv&quot;)
+    else:
+     </pre><pre>저장함: check_links.py (3082자)</pre></details><details><summary>[7] shell cd ~/ws &amp;&amp; python3 check_links.py</summary><pre></pre><pre>[종료코드 0]
+Fetching https://en.wikipedia.org/wiki/Python_(programming_language)
+Status: 200 Length: 1011747
+Found 15 unique internal links to check
+200 0.020s Jump to content
+200 0.015s Main page
+200 0.015s Contents
+200 0.016s Current events
+200 0.051s Random article
+200 0.391s About Wikipedia
+200 0.015s Contact us
+200 0.015s Help
+200 0.014s Learn to edit
+200 0.017s Community portal
+200 0.016s Recent changes
+200 0.015s Upload file
+200 0.327s Special pages
+200 0.114s Search
+200 0.495s Create account
+Saved out/link_check.png and out/results.csv
+</pre></details></html>
