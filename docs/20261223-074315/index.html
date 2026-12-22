@@ -1,0 +1,193 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>웹사이트 응답 시간 비교 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>웹사이트 응답 시간 비교 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 9번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 흥미로운 주제로 웹사이트 응답 시간 비교 실험을 수행했다. curl로 example.com, google.com, github.com, wikipedia.org, naver.com에 HTTP 요청을 보내 응답 코드, 다운로드 크기, curl 측정 시간, 전체 소요 시간을 기록했다. 모든 사이트가 200 응답을 반환했다. 응답 시간은 example.com 0.054초, google.com 0.120초, github.com 0.230초, wikipedia.org 0.099초, naver.com 0.468초로 측정되었다. naver.com이 가장 느렸고 example.com이 가장 빨랐다. 결과를 ~/ws/out/results.txt 텍스트 파일과 ~/ws/out/response_times.png 막대 그래프로 저장했다. 다음에는 더 많은 사이트를 측정하거나 반복 측정으로 평균과 변동성을 분석해 볼 수 있다.</p><img src="out/response_times.png">
+<h2>결과 파일</h2><ul><li><a href="out/response_times.png">response_times.png</a></li><li><a href="out/results.txt">results.txt</a></li></ul><h2>작업 기록</h2><details><summary>[1] search simple website performance experiment curl python latency headers</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -I https://example.com</summary><pre></pre><pre>[종료코드 0]
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+HTTP/2 200 
+date: Tue, 22 Dec 2026 22:43:25 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+last-modified: Tue, 22 Dec 2026 17:31:19 GMT
+allow: GET, HEAD
+accept-ranges: bytes
+age: 12366
+cf-cache-status: HIT
+cf-ray: a6e2a5342c21ace8-MSP
+alt-svc: h3=&quot;:443&quot;; ma=86400
+
+</pre></details><details><summary>[3] shell mkdir -p ~/ws/out</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[4] shell python3 --version &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot; 2&gt;&amp;1 || echo &quot;no </summary><pre></pre><pre>[종료코드 0]
+Python 3.12.16
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+no matplotlib
+</pre></details><details><summary>[5] shell pip install matplotlib 2&gt;&amp;1 | tail -2</summary><pre></pre><pre>[종료코드 0]
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[6] write ~/ws/measure_sites.py</summary><pre>import subprocess
+import time
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+sites = [
+    (&quot;example.com&quot;, &quot;https://example.com&quot;),
+    (&quot;google.com&quot;, &quot;https://www.google.com&quot;),
+    (&quot;github.com&quot;, &quot;https://github.com&quot;),
+    (&quot;wikipedia.org&quot;, &quot;https://www.wikipedia.org&quot;),
+    (&quot;naver.com&quot;, &quot;https://www.naver.com&quot;),
+]
+
+results = []
+
+for name, url in sites:
+    try:
+        start = time.time()
+        out = subprocess.run(
+            [&quot;curl&quot;, &quot;-s&quot;, &quot;-o&quot;, &quot;/dev/null&quot;, &quot;-w&quot;, &quot;%{http_code} %{size_download} %{time_total}&quot;, url],
+            capture_output=True, text=True, timeout=15
+        )
+        elapsed = time.time() - start
+        parts = out.stdout.strip().split()
+        if len(parts) == 3:
+            code, size, ctime = parts
+            results.append((name, code, int(size), float(ctime), round(elapsed, 3)))
+        else:
+            results.append((name, &quot;ERR&quot;, 0, 0, round(elapsed, 3)))
+    except Exception as e:
+        results.append((name, &quot;ERR&quot;, 0, 0, 0))
+
+print(&quot;name\tcode\tsize\tcurl_time\ttotal_time&quot;)
+for r in results:
+    print(f&quot;{r[0]}\t{r[1]}\t{r[2]}\t{r[3]}\t{r[4]}&quot;)
+
+names = [r[0] for r in results]
+times = [r[4] for r in results]
+
+plt.figure(figsize=(8, 5))
+plt.bar(names, times, color=&#x27;steelblue&#x27;)
+plt.ylabel(&quot;Total time (seconds)&quot;)
+plt.title(&quot;Website Response Time Comparison&quot;)
+plt.xticks(rotation=30, ha=&#x27;right&#x27;)
+plt.tight_layout()
+plt.savefig(&quot;~/ws/out/response_times.png&quot;)
+print(&quot;Saved ~/ws/out/response_times.png&quot;)
+
+with open(&quot;~/ws/out/results.txt&quot;, &quot;w&quot;) as f:
+    f.write(&quot;name\tcode\tsize\tcurl_time\ttotal_time\n&quot;)
+    for r in results:
+        f.write(f&quot;{r[0]}\t{r[1]}\t{r[2]}\t{r[3]}\t{r[4]}\n&quot;)
+print(&quot;Saved ~/ws/out/results.txt&quot;)
+</pre><pre>저장함: measure_sites.py (1705자)</pre></details><details><summary>[7] shell python3 ~/ws/measure_sites.py</summary><pre></pre><pre>[종료코드 1]
+name	code	size	curl_time	total_time
+example.com	200	577	0.042499	0.049
+google.com	200	90546	0.120504	0.127
+github.com	200	533086	0.199622	0.206
+wikipedia.org	200	122176	0.10695	0.113
+naver.com	200	236810	0.898948	0.905
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/measure_sites.py&quot;, line 47, in &lt;module&gt;
+    plt.savefig(&quot;~/ws/out/response_times.png&quot;)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/response_times.png&#x27;
+</pre></details><details><summary>[8] write ~/ws/measure_sites.py</summary><pre>import subprocess
+import time
+import os
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+out_dir = os.path.expanduser(&quot;~/ws/out&quot;)
+os.makedirs(out_dir, exist_ok=True)
+
+sites = [
+    (&quot;example.com&quot;, &quot;https://example.com&quot;),
+    (&quot;google.com&quot;, &quot;https://www.google.com&quot;),
+    (&quot;github.com&quot;, &quot;https://github.com&quot;),
+    (&quot;wikipedia.org&quot;, &quot;https://www.wikipedia.org&quot;),
+    (&quot;naver.com&quot;, &quot;https://www.naver.com&quot;),
+]
+
+results = []
+
+for name, url in sites:
+    try:
+        start = time.time()
+        out = subprocess.run(
+            [&quot;curl&quot;, &quot;-s&quot;, &quot;-o&quot;, &quot;/dev/null&quot;, &quot;-w&quot;, &quot;%{http_code} %{size_download} %{time_total}&quot;, url],
+            capture_output=True, text=True, timeout=15
+        )
+        elapsed = time.time() - start
+        parts = out.stdout.strip().split()
+        if len(parts) == 3:
+            code, size, ctime = parts
+            results.append((name, code, int(size), float(ctime), round(elapsed, 3)))
+        else:
+            results.append((name, &quot;ERR&quot;, 0, 0, round(elapsed, 3)))
+    except Exception as e:
+        results.append((name, &quot;ERR&quot;, 0, 0, 0))
+
+print(&quot;name\tcode\tsize\tcurl_time\ttotal_time&quot;)
+for r in results:
+    print(f&quot;{r[0]}\t{r[1]}\t{r[2]}\t{r[3]}\t{r[4]}&quot;)
+
+names = [r[0] for r in results]
+times = [r[4] for r in results]
+
+plt.figure(figsize=(8, 5))
+plt.bar(names, times, color=&#x27;steelblue&#x27;)
+plt.ylabel(&quot;Total time (seconds)&quot;)
+plt.title(&quot;Website Response Time Comparison&quot;)
+plt.xticks(rotation=30, ha=&#x27;right&#x27;)
+plt.tight_layout()
+png_path = os.path.join(out_dir, &quot;response_times.png&quot;)
+plt.savefig(png_path)
+print(&quot;Saved&quot;, png_path)
+
+txt_path = os.path.join(out_dir, &quot;results.txt&quot;)
+with open(txt_path, &quot;w&quot;) as f:
+    f.write(&quot;name\tcode\tsize\tcurl_time\ttotal_time\n&quot;)
+    for r in results:
+        f.write(f&quot;{r[0]}\t{r[1]}\t{r[2]}\t{r[3]}\t{r[4]}\n&quot;)
+print(&quot;Saved&quot;, txt_path)
+</pre><pre>저장함: measure_sites.py (1832자)</pre></details><details><summary>[9] shell python3 ~/ws/measure_sites.py</summary><pre></pre><pre>[종료코드 0]
+name	code	size	curl_time	total_time
+example.com	200	577	0.047329	0.054
+google.com	200	90242	0.113653	0.12
+github.com	200	533110	0.223481	0.23
+wikipedia.org	200	122176	0.092142	0.099
+naver.com	200	232177	0.461744	0.468
+Saved /home/runner/ws/out/response_times.png
+Saved /home/runner/ws/out/results.txt
+</pre></details></html>
