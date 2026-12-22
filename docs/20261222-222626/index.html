@@ -1,0 +1,168 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>리눅스 시스템 자원 모니터링 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>리눅스 시스템 자원 모니터링 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 9번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 리눅스 시스템 모니터링 주제를 찾아 Ubuntu에서 직접 실험했습니다. 작업 폴더 ~/ws에서 시스템 사양을 확인하고(4코어 Xeon, 15GB RAM, 145GB 디스크), matplotlib와 psutil을 설치한 뒤 60초간 4코어 전체에 CPU 부하를 가하면서 CPU, 메모리, 디스크 읽기/쓰기를 1초 간격으로 측정했습니다. 결과는 out/system_monitor.png에 저장했습니다. 평균 CPU 사용률 98.8%, 평균 메모리 사용률 8.3%로, CPU 집약적 작업 시 4코어가 거의 풀 가동되며 메모리는 여유가 있음을 확인했습니다. 다음에는 디스크 I/O 스트레스나 네트워크 트래픽 모니터링을 추가로 해 볼 수 있습니다.</p><img src="out/system_monitor.png">
+<h2>결과 파일</h2><ul><li><a href="out/system_monitor.png">system_monitor.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting Linux terminal experiments data analysis Ubuntu personal computer</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://en.wikipedia.org/wiki/Linux</summary><pre></pre><pre>Linux - Wikipedia Jump to content Main menu Main menu move to sidebar hide Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents move to sidebar hide (Top) 1 Overview 2 History Toggle History subsection 2.1 Precursors 2.2 Creation 2.3 Copyright, trademark, and naming 2.3.1 Naming 2.4 Commercial and popular uptake 2.5 Development 3 Usage Toggle Usage subsection 3.1 Market share and uptake 4 Design Toggle Design subsection 4.1 User interface 4.2 Video input infrastructure 5 Development Toggle Development subsection 5.1 Community 5.2 Programming on Linux 5.3 Graphics and graphics design 6 Hardware support 7 Security 8 See also 9 Notes 10 References 11 External links Toggle the table of contents Linux 166 languages Acèh Afrikaans Alemannisch አማርኛ Aragonés अंगिका العربية ܐܪܡܝܐ الدارجة مصرى অসমীয়া Asturianu Azərbaycanca تۆرکجه Башҡортса Boarisch Žemaitėška Bikol Central Беларуская (тарашкевіца) Беларуская Български भोजपुरी বাংলা Brezhoneg Bosanski Basa Ugi Català 閩東語 / Mìng-dĕ̤ng-ngṳ̄ Cebuano کوردی Corsu Čeština Kaszëbsczi Cymraeg Dansk Deutsch Zazaki Dolnoserbski Ελληνικά Esperanto Español Eesti Euskara فارسی Suomi Võro Français Frysk Gaeilge Galego Avañe&#x27;ẽ 客家語 / Hak-kâ-ngî עברית हिन्दी Hrvatski Hornjoserbsce Kreyòl ayisyen Magyar Հայերեն Արեւմտահայերէն Interlingua Bahasa Indonesia Interlingue Ido Íslenska Medžuslovjansky Italiano 日本語 La .lojban. Jawa ქართული Qaraqalpaqsha Taqbaylit Қазақша ភាសាខ្មែរ ಕನ್ನಡ 한국어 کٲشُر Ripoarisch Kurdî Коми Кыргызча Latina Lëtzebuergesch Lingua Franca Nova Ligure Lombard Lingála ລາວ Lietuvių Latviešu मगही Basa Banyumasan Malagasy Māori Македонски Монгол मराठी Bahasa Melayu မြန်မာဘာသာ Nedersaksies Plattdüütsch नेपाली नेपाल भाषा Nederlands Norsk nynorsk Norsk bokmål Occitan ଓଡ଼ିଆ Ирон ਪੰਜਾਬੀ Polski Piemontèis پنجابی پ
+...(중략)...
+king state&quot;:{&quot;wt&quot;:&quot;Current&quot;},&quot;source model&quot;:{&quot;wt&quot;:&quot;[[Open source]] ([[Linux kernel|kernel]])&quot;},&quot;released&quot;:{&quot;wt&quot;:&quot;{{start date and age|1991|9|17|df=yes}} (kernel)&lt;ref&gt;{{Cite web|url=https://www.zdnet.com/article/linus-torvalds-reveals-the-true-30th-anniversary-of-linux-code/|title=Linus Torvalds reveals the &#x27;true&#x27; anniversary of Linux code |website=[[ZDNet]] |date=September 20, 2021 |access-date=August 29, 2025}}&lt;/ref&gt;&quot;},&quot;latest release version&quot;:{&quot;wt&quot;:&quot;&lt;!-- The kernel version is displayed on the \&quot;Linux kernel\&quot; article; please don&#x27;t insert it here, as this article covers Linux kernel + userland combos. --&gt;&quot;},&quot;latest release date&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;latest preview version&quot;:{&quot;wt&quot;:&quot;&lt;!-- The kernel version is displayed on the \&quot;Linux kernel\&quot; article; please don&#x27;t insert it here, as this article covers Linux kernel + userland combos. --&gt;&quot;},&quot;latest preview date&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;marketing target&quot;:{&quot;wt&quot;:&quot;General-purpose{{efn|[[Cloud computing]], [[embedded device]]s, [[mainframe computer]]s, [[mobile device]]s, [[personal computer]]s, [[server (computing)|servers]], and [[supercomputer]]s}}&quot;},&quot;language&quot;:{&quot;wt&quot;:&quot;Multilingual&quot;},&quot;updatemodel&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;supported platforms&quot;:{&quot;wt&quot;:&quot;Various{{efn|[[DEC Alpha|Alpha]], [[ARC (processor)|ARC]], [[ARM architecture|ARM]], [[M·CORE|C-Sky]], [[Qualcomm Hexagon|Hexagon]], [[Loongson|LoongArch]], [[m68k]], [[Microblaze]], [[MIPS architecture|MIPS]], [[Nios II]], [[OpenRISC]], [[PA-RISC]], [[PowerPC]], [[Power ISA]], [[RISC-V]], [[ESA/390]], [[z/Architecture]], [[SuperH]], [[SPARC]], [[x86]], and [[Xtensa]]}} &lt;!-- Please do not include 64-bit extensions of 32-bit ISAs, e.g. sparc64, ppc64, x86-64, etc.; z/Architecture is an exception, as there&#x27;s no page for all flavors of the ISA from S/360 to z/Architecture --&gt;&quot;},&quot;kernel type&quot;:{&quot;wt&quot;:&quot;[[Monolithic kernel|Monolithic]] with [[loadable kernel module|dynamically loadable modules]]&quot;},&quot;influenced by&quot;:{&quot;wt&quot;:&quot;[[Unix]] and [[Minix]]&quot;},&quot;userland&quot;:{&quot;wt&quot;:&quot;Typically [[util-linux]]{{efn|util-linux is the standard se</pre></details><details><summary>[3] shell uname -a &amp;&amp; free -h &amp;&amp; df -h &amp;&amp; nproc &amp;&amp; lscpu | head -20</summary><pre></pre><pre>[종료코드 0]
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        13Gi        43Mi       1.6Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   59G   86G  41% /
+tmpfs           7.9G     0  7.9G   0% /dev/shm
+tmpfs           3.2G 1020K  3.2G   1% /run
+none            1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+none            1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+/dev/sda13      989M   80M  842M   9% /boot
+/dev/sda15      105M  6.3M   99M   7% /boot/efi
+none            1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+tmpfs           1.6G  8.0K  1.6G   1% /run/user/1001
+none            1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+none            1.0M     0  1.0M   0% /run/credentials/serial-getty@ttyS0.service
+4
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               GenuineIntel
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+CPU family:                              6
+Model:                                   207
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                2
+CPU(s) scaling MHz:                      133%
+CPU max MHz:                             2300.0000
+CPU min MHz:                             800.0000
+BogoMIPS:                                4600.00
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch tpr_shadow ept vpid fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves vnmi avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid fsrm arch_capabilities
+Virtualization:                          VT-x
+</pre></details><details><summary>[4] search linux terminal system monitoring commands cpu memory disk usage experiment</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[5] shell mkdir -p ~/ws/out &amp;&amp; echo &quot;System info collected&quot; &amp;&amp; date</summary><pre></pre><pre>[종료코드 0]
+System info collected
+Tue Dec 22 13:27:01 UTC 2026
+</pre></details><details><summary>[6] shell which python3 pip3 stress-ng sysbench fio iostat vmstat mpstat 2&gt;/dev/null; python3 --version 2&gt;/dev</summary><pre></pre><pre>[종료코드 0]
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/pip3
+/usr/bin/iostat
+/usr/bin/vmstat
+/usr/bin/mpstat
+Python 3.12.16
+---checks done---
+</pre></details><details><summary>[7] shell pip3 install matplotlib psutil 2&gt;&amp;1 | tail -5</summary><pre></pre><pre>[종료코드 0]
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, psutil, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 psutil-7.2.2 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[8] write cpu_stress_monitor.py</summary><pre>import time
+import psutil
+import multiprocessing
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+def cpu_load(duration):
+    end = time.time() + duration
+    x = 0
+    while time.time() &lt; end:
+        x = (x * 12345 + 7) % 1000003
+        _ = x ** 2
+
+def monitor(duration=60, interval=1):
+    timestamps = []
+    cpu_percents = []
+    mem_percents = []
+    disk_read = []
+    disk_write = []
+
+    start_time = time.time()
+    prev_disk = psutil.disk_io_counters()
+    prev_time = time.time()
+
+    n_cores = psutil.cpu_count()
+    procs = []
+    for _ in range(n_cores):
+        p = multiprocessing.Process(target=cpu_load, args=(duration,))
+        p.start()
+        procs.append(p)
+
+    while time.time() - start_time &lt; duration:
+        now = time.time()
+        elapsed = now - start_time
+        timestamps.append(elapsed)
+
+        cpu = psutil.cpu_percent(interval=None)
+        mem = psutil.virtual_memory().percent
+
+        curr_disk = psutil.disk_io_counters()
+        curr_time = time.time()
+        dt = curr_time - prev_time
+        read_bps = (curr_disk.read_bytes - prev_disk.read_bytes) / dt if dt &gt; 0 else 0
+        write_bps = (curr_disk.write_bytes - prev_disk.write_bytes) / dt if dt &gt; 0 else 0
+
+        disk_read.append(read_bps / 1024)
+        disk_write.append(write_bps / 1024)
+
+        cpu_percents.append(cpu)
+        mem_percents.append(mem)
+
+        prev_disk = curr_disk
+        prev_time = curr_time
+
+        time.sleep(max(0, interval - (time.time() - now)))
+
+    for p in procs:
+        p.join()
+
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+    fig.suptitle(&#x27;System Resource Monitoring During CPU Stress Test&#x27;)
+
+    axes[0, 0].plot(timestamps, cpu_percents, color=&#x27;tab:red&#x27;)
+    axes[0, 0].set_title(&#x27;CPU Usage (%)&#x27;)
+    axes[0, 0].set_xlabel(&#x27;Time (s)&#x27;)
+    axes[0, 0].set_ylabel(&#x27;Percent&#x27;)
+    axes[0, 0].grid(True)
+
+    axes[0, 1].plot(timestamps, mem_percents, color=&#x27;tab:blue&#x27;)
+    axes[0, 1].set_title(&#x27;Memory Usage (%)&#x27;)
+    axes[0, 1].set_xlabel(&#x27;Time (s)&#x27;)
+    axes[0, 1].set_ylabel(&#x27;Percent&#x27;)
+    axes[0, 1].grid(True)
+
+    axes[1, 0].plot(timestamps, disk_read, color=&#x27;tab:green&#x27;)
+    axes[1, 0].set_title(&#x27;Disk Read (KB/s)&#x27;)
+    axes[1, 0].set_xlabel(&#x27;Time (s)&#x27;)
+    axes[1, 0].set_ylabel(&#x27;KB/s&#x27;)
+    axes[1, 0].grid(True)
+
+    axes[1, 1].plot(timestamps, disk_write, color=&#x27;tab:orange&#x27;)
+    axes[1, 1].set_title(&#x27;Disk Write (KB/s)&#x27;)
+    axes[1, 1].set_xlabel(&#x27;Time (s)&#x27;)
+    axes[1, 1].set_ylabel(&#x27;KB/s&#x27;)
+    axes[1, 1].grid(True)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    plt.savefig(&#x27;out/system_monitor.png&#x27;, dpi=100)
+    print(&#x27;Saved to out/system_monitor.png&#x27;)
+
+    print(f&#x27;Cores: {n_cores}&#x27;)
+    print(f&#x27;Avg CPU: {sum(cpu_percents)/len(cpu_percents):.1f}%&#x27;)
+    print(f&#x27;Avg Memory: {sum(mem_percents)/len(mem_percents):.1f}%&#x27;)
+
+if __name__ == &#x27;__main__&#x27;:
+    monitor(duration=60, interval=1)
+</pre><pre>저장함: cpu_stress_monitor.py (2879자)</pre></details><details><summary>[9] shell python3 cpu_stress_monitor.py</summary><pre></pre><pre>[종료코드 0]
+Saved to out/system_monitor.png
+Cores: 4
+Avg CPU: 98.8%
+Avg Memory: 8.3%
+</pre></details></html>
