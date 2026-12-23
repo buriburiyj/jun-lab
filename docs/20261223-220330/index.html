@@ -1,0 +1,193 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>웹사이트 응답 속도와 다운로드 크기 측정 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>웹사이트 응답 속도와 다운로드 크기 측정 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 13번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>지금까지 한 일:<br>- 우분투 셸 환경 확인(uname, 디스크/메모리 사용량)<br>- dd로 디스크 쓰기 속도 측정(4K/1M/10M 블록 테스트)<br>- curl로 example.com, httpbin.org 등 웹 연결 테스트 및 JSON 파싱<br>- 웹사이트 응답 시간을 측정하는 셸 스크립트 measure_web.sh 작성·실행(결과 CSV 생성)<br>- matplotlib 설치 후 파이썬 시각화 스크립트 plot_web.py 작성<br>- plot_web.py 실행으로 out/web_perf.png 그래프 생성 완료<br><br>막혔던 점(이미 해결됨):<br>- 검색어가 막혀 주제 선정이 어려웠음 → 직접 셸 실험으로 방향 전환<br>- matplotlib 모듈 없음 → pip install로 해결<br>- 파이썬에서 &#x27;~/ws/web_perf.csv&#x27; 경로를 인식하지 못해 FileNotFound → 경로를 수정해 해결<br><br>현재 상태:<br>- 웹 성능 측정과 그래프 저장까지 완료. 미세한 경고 메시지는 있으나 결과 파일은 정상 생성됨.</p><img src="out/web_perf.png">
+<h2>결과 파일</h2><ul><li><a href="out/web_perf.png">web_perf.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting linux command line experiment project ubuntu beginner</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell uname -a &amp;&amp; echo &quot;---&quot; &amp;&amp; df -h &amp;&amp; echo &quot;---&quot; &amp;&amp; free -h &amp;&amp; echo &quot;---&quot; &amp;&amp; ls ~/ws 2&gt;/dev/null || mkd</summary><pre>uname -a &amp;&amp; echo &quot;---&quot; &amp;&amp; df -h &amp;&amp; echo &quot;---&quot; &amp;&amp; free -h &amp;&amp; echo &quot;---&quot; &amp;&amp; ls ~/ws 2&gt;/dev/null || mkdir -p ~/ws &amp;&amp; echo &quot;ws ready&quot;</pre><pre>[종료코드 0]
+Linux ip-10-0-138-198 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026 x86_64 GNU/Linux
+---
+Filesystem            Size  Used Avail Use% Mounted on
+tmpfs                 3.1G  1.2M  3.1G   1% /run
+/dev/mapper/cow-root  145G   56G   90G  39% /
+tmpfs                 7.7G     0  7.7G   0% /dev/shm
+efivarfs              128K  3.6K  120K   3% /sys/firmware/efi/efivars
+none                  1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+none                  1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+/dev/nvme0n1p13       989M   98M  824M  11% /boot
+/dev/nvme0n1p15       105M  6.3M   99M   7% /boot/efi
+none                  1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+tmpfs                 1.6G  8.0K  1.6G   1% /run/user/1001
+none                  1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+none                  1.0M     0  1.0M   0% /run/credentials/serial-getty@ttyS0.service
+---
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.2Gi        12Gi        45Mi       1.6Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+---
+out
+ws ready
+</pre></details><details><summary>[3] shell cd ~/ws &amp;&amp; rm -f speedtest &amp;&amp; for spec in &quot;4K 2560&quot; &quot;1M 50&quot; &quot;10M 10&quot;; do set -- $spec; echo &quot;=== bs=</summary><pre>cd ~/ws &amp;&amp; rm -f speedtest &amp;&amp; for spec in &quot;4K 2560&quot; &quot;1M 50&quot; &quot;10M 10&quot;; do set -- $spec; echo &quot;=== bs=$1 count=$2 ===&quot;; dd if=/dev/zero of=speedtest bs=$1 count=$2 conv=fdatasync 2&gt;&amp;1 | tail -1; done</pre><pre>[종료코드 0]
+=== bs=4K count=2560 ===
+10485760 bytes (10 MB, 10 MiB) copied, 0.0104759 s, 1.0 GB/s
+=== bs=1M count=50 ===
+52428800 bytes (52 MB, 50 MiB) copied, 0.0293624 s, 1.8 GB/s
+=== bs=10M count=10 ===
+104857600 bytes (105 MB, 100 MiB) copied, 0.0706461 s, 1.5 GB/s
+</pre></details><details><summary>[4] shell curl -sI --max-time 10 https://example.com | head -5; echo &quot;exit: $?&quot;</summary><pre>curl -sI --max-time 10 https://example.com | head -5; echo &quot;exit: $?&quot;</pre><pre>[종료코드 0]
+HTTP/2 200 
+date: Wed, 23 Dec 2026 13:04:15 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+last-modified: Mon, 21 Dec 2026 18:01:55 GMT
+exit: 0
+</pre></details><details><summary>[5] shell cd ~/ws &amp;&amp; curl -s --max-time 10 https://httpbin.org/get -o httpbin_get.json &amp;&amp; echo &quot;saved&quot; &amp;&amp; pyth</summary><pre>cd ~/ws &amp;&amp; curl -s --max-time 10 https://httpbin.org/get -o httpbin_get.json &amp;&amp; echo &quot;saved&quot; &amp;&amp; python3 -c &quot;import json; d=json.load(open(&#x27;httpbin_get.json&#x27;)); print(&#x27;url:&#x27;, d[&#x27;url&#x27;]); print(&#x27;method:&#x27;, d[&#x27;method&#x27;]); print(&#x27;headers keys:&#x27;, list(d[&#x27;headers&#x27;].keys())); print(&#x27;origin:&#x27;, d[&#x27;origin&#x27;])&quot;</pre><pre>[종료코드 0]
+saved
+url: https://httpbin.org/get
+method: GET
+headers keys: [&#x27;Accept&#x27;, &#x27;Host&#x27;, &#x27;User-Agent&#x27;]
+origin: 3.42.157.160
+</pre></details><details><summary>[6] write ~/ws/measure_web.sh</summary><pre>#!/bin/bash
+# 실험: 여러 웹사이트의 연결/응답/다운로드 시간과 크기 측정
+set -u
+cd ~/ws
+OUT=&quot;web_perf.csv&quot;
+echo &quot;url,time_connect_s,time_starttransfer_s,time_total_s,size_download_bytes,http_code&quot; &gt; &quot;$OUT&quot;
+URLS=(
+  &quot;https://example.com&quot;
+  &quot;https://httpbin.org/get&quot;
+  &quot;https://github.com&quot;
+  &quot;https://www.wikipedia.org&quot;
+  &quot;https://www.google.com&quot;
+)
+for url in &quot;${URLS[@]}&quot;; do
+  line=$(curl -s -o /dev/null --max-time 15 \
+    -w &quot;${url},%{time_connect},%{time_starttransfer},%{time_total},%{size_download},%{http_code}&quot; &quot;$url&quot;)
+  echo &quot;$line&quot; &gt;&gt; &quot;$OUT&quot;
+  echo &quot;measured: $url&quot;
+done
+echo &quot;=== 결과 ===&quot;
+cat &quot;$OUT&quot;</pre><pre>저장함: measure_web.sh (584자)</pre></details><details><summary>[7] shell cd ~/ws &amp;&amp; chmod +x measure_web.sh &amp;&amp; ./measure_web.sh</summary><pre>cd ~/ws &amp;&amp; chmod +x measure_web.sh &amp;&amp; ./measure_web.sh</pre><pre>[종료코드 0]
+measured: https://example.com
+measured: https://httpbin.org/get
+measured: https://github.com
+measured: https://www.wikipedia.org
+measured: https://www.google.com
+=== 결과 ===
+url,time_connect_s,time_starttransfer_s,time_total_s,size_download_bytes,http_code
+https://example.com,0.007174,0.035226,0.035280,577,200
+https://httpbin.org/get,0.058482,0.173549,0.173594,200,200
+https://github.com,0.016591,0.049053,0.130693,532968,200
+https://www.wikipedia.org,0.023446,0.077201,0.130960,122176,200
+https://www.google.com,0.010879,0.082125,0.097007,90375,200
+</pre></details><details><summary>[8] write ~/ws/plot_web.py</summary><pre>import csv
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+rows = []
+with open(&#x27;~/ws/web_perf.csv&#x27;) as f:
+    reader = csv.DictReader(f)
+    for r in reader:
+        rows.append(r)
+
+names = [r[&#x27;url&#x27;].replace(&#x27;https://&#x27;,&#x27;&#x27;) for r in rows]
+connect = [float(r[&#x27;time_connect_s&#x27;]) for r in rows]
+starttransfer = [float(r[&#x27;time_starttransfer_s&#x27;]) for r in rows]
+total = [float(r[&#x27;time_total_s&#x27;]) for r in rows]
+size = [int(r[&#x27;size_download_bytes&#x27;]) for r in rows]
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+x = range(len(names))
+axes[0].bar([i-0.2 for i in x], connect, width=0.2, label=&#x27;connect&#x27;)
+axes[0].bar([i+0.2 for i in x], total, width=0.2, label=&#x27;total&#x27;)
+axes[0].set_xticks(list(x))
+axes[0].set_xticklabels(names, rotation=30, ha=&#x27;right&#x27;)
+axes[0].set_ylabel(&#x27;seconds&#x27;)
+axes[0].set_title(&#x27;Connection vs Total Time&#x27;)
+axes[0].legend()
+
+axes[1].bar(names, size)
+axes[1].set_xticklabels(names, rotation=30, ha=&#x27;right&#x27;)
+axes[1].set_ylabel(&#x27;bytes&#x27;)
+axes[1].set_title(&#x27;Download Size&#x27;)
+
+plt.tight_layout()
+import os
+os.makedirs(&#x27;~/ws/out&#x27;, exist_ok=True)
+plt.savefig(&#x27;~/ws/out/web_perf.png&#x27;, dpi=100)
+print(&#x27;saved ~/ws/out/web_perf.png&#x27;)
+for r in rows:
+    print(r[&#x27;url&#x27;], &#x27;total=&#x27;, r[&#x27;time_total_s&#x27;], &#x27;s size=&#x27;, r[&#x27;size_download_bytes&#x27;], &#x27;B&#x27;)</pre><pre>저장함: plot_web.py (1268자)</pre></details><details><summary>[9] shell cd ~/ws &amp;&amp; python3 plot_web.py &amp;&amp; ls -lh out/web_perf.png</summary><pre>cd ~/ws &amp;&amp; python3 plot_web.py &amp;&amp; ls -lh out/web_perf.png</pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot_web.py&quot;, line 2, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[10] shell pip install matplotlib 2&gt;&amp;1 | tail -3</summary><pre>pip install matplotlib 2&gt;&amp;1 | tail -3</pre><pre>[종료코드 0]
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[11] shell cd ~/ws &amp;&amp; python3 plot_web.py &amp;&amp; ls -lh out/web_perf.png</summary><pre>cd ~/ws &amp;&amp; python3 plot_web.py &amp;&amp; ls -lh out/web_perf.png</pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/plot_web.py&quot;, line 7, in &lt;module&gt;
+    with open(&#x27;~/ws/web_perf.csv&#x27;) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/web_perf.csv&#x27;
+</pre></details><details><summary>[12] write ~/ws/plot_web.py</summary><pre>import csv
+import os
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+ws = os.path.expanduser(&#x27;~/ws&#x27;)
+csv_path = os.path.join(ws, &#x27;web_perf.csv&#x27;)
+
+rows = []
+with open(csv_path) as f:
+    reader = csv.DictReader(f)
+    for r in reader:
+        rows.append(r)
+
+names = [r[&#x27;url&#x27;].replace(&#x27;https://&#x27;,&#x27;&#x27;) for r in rows]
+connect = [float(r[&#x27;time_connect_s&#x27;]) for r in rows]
+starttransfer = [float(r[&#x27;time_starttransfer_s&#x27;]) for r in rows]
+total = [float(r[&#x27;time_total_s&#x27;]) for r in rows]
+size = [int(r[&#x27;size_download_bytes&#x27;]) for r in rows]
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+x = range(len(names))
+axes[0].bar([i-0.2 for i in x], connect, width=0.2, label=&#x27;connect&#x27;)
+axes[0].bar([i+0.2 for i in x], total, width=0.2, label=&#x27;total&#x27;)
+axes[0].set_xticks(list(x))
+axes[0].set_xticklabels(names, rotation=30, ha=&#x27;right&#x27;)
+axes[0].set_ylabel(&#x27;seconds&#x27;)
+axes[0].set_title(&#x27;Connection vs Total Time&#x27;)
+axes[0].legend()
+
+axes[1].bar(names, size)
+axes[1].set_xticklabels(names, rotation=30, ha=&#x27;right&#x27;)
+axes[1].set_ylabel(&#x27;bytes&#x27;)
+axes[1].set_title(&#x27;Download Size&#x27;)
+
+plt.tight_layout()
+out_dir = os.path.join(ws, &#x27;out&#x27;)
+os.makedirs(out_dir, exist_ok=True)
+out_path = os.path.join(out_dir, &#x27;web_perf.png&#x27;)
+plt.savefig(out_path, dpi=100)
+print(&#x27;saved&#x27;, out_path)
+for r in rows:
+    print(r[&#x27;url&#x27;], &#x27;total=&#x27;, r[&#x27;time_total_s&#x27;], &#x27;s size=&#x27;, r[&#x27;size_download_bytes&#x27;], &#x27;B&#x27;)</pre><pre>저장함: plot_web.py (1387자)</pre></details><details><summary>[13] shell cd ~/ws &amp;&amp; python3 plot_web.py &amp;&amp; ls -lh out/web_perf.png</summary><pre>cd ~/ws &amp;&amp; python3 plot_web.py &amp;&amp; ls -lh out/web_perf.png</pre><pre>[종료코드 0]
+/home/runner/ws/plot_web.py:34: UserWarning: set_ticklabels() should only be used with a fixed number of ticks, i.e. after set_ticks() or using a FixedLocator. Otherwise, ticks may be mislabeled.
+  axes[1].set_xticklabels(names, rotation=30, ha=&#x27;right&#x27;)
+saved /home/runner/ws/out/web_perf.png
+https://example.com total= 0.035280 s size= 577 B
+https://httpbin.org/get total= 0.173594 s size= 200 B
+https://github.com total= 0.130693 s size= 532968 B
+https://www.wikipedia.org total= 0.130960 s size= 122176 B
+https://www.google.com total= 0.097007 s size= 90375 B
+-rw-r--r-- 1 runner runner 48K Dec 23 13:05 out/web_perf.png
+</pre></details></html>
