@@ -1,0 +1,197 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 공개 이벤트 데이터 분석 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>GitHub 공개 이벤트 데이터 분석 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 9번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 GitHub 공개 이벤트 API를 찾아서 직접 실험했습니다. Ubuntu 터미널에서 curl로 API 응답을 확인한 뒤, Python 스크립트로 https://api.github.com/events에서 최근 30개 공개 이벤트를 가져와 이벤트 유형과 저장소별 빈도를 분석했습니다. 결과는 ~/ws/out/github_summary.txt에 텍스트로, ~/ws/out/github_event_types.png에 막대 그래프로 저장했습니다. 분석 결과 PushEvent가 24건으로 가장 많았고 CreateEvent와 DeleteEvent가 각각 3건이었으며, 상위 저장소들은 모두 1건씩만 나타났습니다. matplotlib가 처음에 없어 pip로 설치했고, 스크립트 경로 문제를 os.path.expanduser로 수정해서 정상 실행했습니다. 다음에는 더 많은 이벤트를 수집하거나 시간대별 활동 패턴을 추가로 분석해 볼 수 있습니다.</p><img src="out/github_event_types.png">
+<h2>결과 파일</h2><ul><li><a href="out/github_event_types.png">github_event_types.png</a></li><li><a href="out/github_summary.txt">github_summary.txt</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting public JSON API project ubuntu terminal data analysis beginner</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s https://api.github.com/events | head -c 1000</summary><pre></pre><pre>[종료코드 0]
+[
+  {
+    &quot;id&quot;: &quot;31092231999&quot;,
+    &quot;type&quot;: &quot;PushEvent&quot;,
+    &quot;actor&quot;: {
+      &quot;id&quot;: 370921295,
+      &quot;login&quot;: &quot;evandroggx&quot;,
+      &quot;display_login&quot;: &quot;evandroggx&quot;,
+      &quot;gravatar_id&quot;: &quot;&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/users/evandroggx&quot;,
+      &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/370921295?&quot;
+    },
+    &quot;repo&quot;: {
+      &quot;id&quot;: 1502720650,
+      &quot;name&quot;: &quot;evandroggx/dispositivos&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/repos/evandroggx/dispositivos&quot;
+    },
+    &quot;payload&quot;: {
+      &quot;repository_id&quot;: 1502720650,
+      &quot;push_id&quot;: 56115970722,
+      &quot;ref&quot;: &quot;refs/heads/main&quot;,
+      &quot;head&quot;: &quot;c0b388d25e355d332559673b67b2a8e810348644&quot;,
+      &quot;before&quot;: &quot;0025fc74dddc28e6f30d4e90a838aa6b6485278d&quot;
+    },
+    &quot;public&quot;: true,
+    &quot;created_at&quot;: &quot;2026-12-23T04:54:45Z&quot;
+  },
+  {
+    &quot;id&quot;: &quot;31092232008&quot;,
+    &quot;type&quot;: &quot;PushEvent&quot;,
+    &quot;actor&quot;: {
+      &quot;id&quot;: 41898282,
+      &quot;login&quot;: &quot;github-actions[bot]&quot;,
+      &quot;display_login&quot;: &quot;github-actions&quot;,
+      &quot;gravatar_id&quot;: &quot;&quot;,
+      &quot;url&quot;: &quot;https://api.</pre></details><details><summary>[3] shell mkdir -p ~/ws/out</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[4] shell python3 --version &amp;&amp; python3 -c &quot;import matplotlib; print(&#x27;matplotlib&#x27;, matplotlib.__version__)&quot; 2&gt;&amp;</summary><pre></pre><pre>[종료코드 0]
+Python 3.12.16
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+NO_MATPLOTLIB
+</pre></details><details><summary>[5] shell pip install matplotlib --quiet</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[6] write ~/ws/analyze_github.py</summary><pre>import json
+import urllib.request
+from collections import Counter
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &#x27;https://api.github.com/events&#x27;
+req = urllib.request.Request(url, headers={&#x27;User-Agent&#x27;: &#x27;research-script&#x27;})
+with urllib.request.urlopen(req, timeout=15) as resp:
+    data = json.loads(resp.read().decode(&#x27;utf-8&#x27;))
+
+print(&#x27;Total events fetched:&#x27;, len(data))
+
+event_types = Counter(e[&#x27;type&#x27;] for e in data)
+repos = Counter(e[&#x27;repo&#x27;][&#x27;name&#x27;] for e in data if &#x27;repo&#x27; in e and e[&#x27;repo&#x27;])
+
+print(&#x27;\nEvent type counts:&#x27;)
+for k, v in event_types.most_common():
+    print(f&#x27;  {k}: {v}&#x27;)
+
+print(&#x27;\nTop repositories:&#x27;)
+for k, v in repos.most_common(10):
+    print(f&#x27;  {k}: {v}&#x27;)
+
+# Save summary text
+with open(&#x27;~/ws/out/github_summary.txt&#x27;, &#x27;w&#x27;) as f:
+    f.write(f&#x27;Total events: {len(data)}\n\n&#x27;)
+    f.write(&#x27;Event type counts:\n&#x27;)
+    for k, v in event_types.most_common():
+        f.write(f&#x27;  {k}: {v}\n&#x27;)
+    f.write(&#x27;\nTop repositories:\n&#x27;)
+    for k, v in repos.most_common(10):
+        f.write(f&#x27;  {k}: {v}\n&#x27;)
+
+# Plot event types
+labels, values = zip(*event_types.most_common())
+plt.figure(figsize=(8, 5))
+plt.bar(labels, values, color=&#x27;steelblue&#x27;)
+plt.title(&#x27;GitHub Public Events by Type&#x27;)
+plt.xlabel(&#x27;Event Type&#x27;)
+plt.ylabel(&#x27;Count&#x27;)
+plt.xticks(rotation=45, ha=&#x27;right&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;~/ws/out/github_event_types.png&#x27;, dpi=150)
+plt.close()
+
+print(&#x27;\nSaved ~/ws/out/github_summary.txt and ~/ws/out/github_event_types.png&#x27;)</pre><pre>저장함: analyze_github.py (1483자)</pre></details><details><summary>[7] shell cd ~/ws &amp;&amp; python3 analyze_github.py</summary><pre></pre><pre>[종료코드 1]
+Total events fetched: 30
+
+Event type counts:
+  PushEvent: 24
+  CreateEvent: 3
+  DeleteEvent: 3
+
+Top repositories:
+  GiordanoCaroscio/YouTennis: 1
+  Rodantmat/Alphadog: 1
+  cparfait/lecoupparfait: 1
+  jaaamesey/oi-ui: 1
+  attestory-hq/attestory: 1
+  momenayman-tech/Insulin_Dosage_Level_Classification: 1
+  flo2517/openinfra: 1
+  jscholz/parley: 1
+  mpg603/mpg: 1
+  0ndraM/pid-zpozdeni-ml: 1
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_github.py&quot;, line 27, in &lt;module&gt;
+    with open(&#x27;~/ws/out/github_summary.txt&#x27;, &#x27;w&#x27;) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/github_summary.txt&#x27;
+</pre></details><details><summary>[8] write ~/ws/analyze_github.py</summary><pre>import json
+import urllib.request
+import os
+from collections import Counter
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &#x27;https://api.github.com/events&#x27;
+req = urllib.request.Request(url, headers={&#x27;User-Agent&#x27;: &#x27;research-script&#x27;})
+with urllib.request.urlopen(req, timeout=15) as resp:
+    data = json.loads(resp.read().decode(&#x27;utf-8&#x27;))
+
+print(&#x27;Total events fetched:&#x27;, len(data))
+
+event_types = Counter(e[&#x27;type&#x27;] for e in data)
+repos = Counter(e[&#x27;repo&#x27;][&#x27;name&#x27;] for e in data if &#x27;repo&#x27; in e and e[&#x27;repo&#x27;])
+
+print(&#x27;\nEvent type counts:&#x27;)
+for k, v in event_types.most_common():
+    print(f&#x27;  {k}: {v}&#x27;)
+
+print(&#x27;\nTop repositories:&#x27;)
+for k, v in repos.most_common(10):
+    print(f&#x27;  {k}: {v}&#x27;)
+
+outdir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(outdir, exist_ok=True)
+
+# Save summary text
+summary_path = os.path.join(outdir, &#x27;github_summary.txt&#x27;)
+with open(summary_path, &#x27;w&#x27;) as f:
+    f.write(f&#x27;Total events: {len(data)}\n\n&#x27;)
+    f.write(&#x27;Event type counts:\n&#x27;)
+    for k, v in event_types.most_common():
+        f.write(f&#x27;  {k}: {v}\n&#x27;)
+    f.write(&#x27;\nTop repositories:\n&#x27;)
+    for k, v in repos.most_common(10):
+        f.write(f&#x27;  {k}: {v}\n&#x27;)
+
+# Plot event types
+labels, values = zip(*event_types.most_common())
+plt.figure(figsize=(8, 5))
+plt.bar(labels, values, color=&#x27;steelblue&#x27;)
+plt.title(&#x27;GitHub Public Events by Type&#x27;)
+plt.xlabel(&#x27;Event Type&#x27;)
+plt.ylabel(&#x27;Count&#x27;)
+plt.xticks(rotation=45, ha=&#x27;right&#x27;)
+plt.tight_layout()
+plt.savefig(os.path.join(outdir, &#x27;github_event_types.png&#x27;), dpi=150)
+plt.close()
+
+print(f&#x27;\nSaved {summary_path} and {os.path.join(outdir, &quot;github_event_types.png&quot;)}&#x27;)</pre><pre>저장함: analyze_github.py (1628자)</pre></details><details><summary>[9] shell cd ~/ws &amp;&amp; python3 analyze_github.py</summary><pre></pre><pre>[종료코드 0]
+Total events fetched: 30
+
+Event type counts:
+  PushEvent: 24
+  CreateEvent: 3
+  DeleteEvent: 3
+
+Top repositories:
+  GiordanoCaroscio/YouTennis: 1
+  Rodantmat/Alphadog: 1
+  cparfait/lecoupparfait: 1
+  jaaamesey/oi-ui: 1
+  attestory-hq/attestory: 1
+  momenayman-tech/Insulin_Dosage_Level_Classification: 1
+  flo2517/openinfra: 1
+  jscholz/parley: 1
+  mpg603/mpg: 1
+  0ndraM/pid-zpozdeni-ml: 1
+
+Saved /home/runner/ws/out/github_summary.txt and /home/runner/ws/out/github_event_types.png
+</pre></details></html>

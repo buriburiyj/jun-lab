@@ -1,0 +1,18 @@
+Total events: 30
+
+Event type counts:
+  PushEvent: 24
+  CreateEvent: 3
+  DeleteEvent: 3
+
+Top repositories:
+  GiordanoCaroscio/YouTennis: 1
+  Rodantmat/Alphadog: 1
+  cparfait/lecoupparfait: 1
+  jaaamesey/oi-ui: 1
+  attestory-hq/attestory: 1
+  momenayman-tech/Insulin_Dosage_Level_Classification: 1
+  flo2517/openinfra: 1
+  jscholz/parley: 1
+  mpg603/mpg: 1
+  0ndraM/pid-zpozdeni-ml: 1
