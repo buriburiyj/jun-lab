@@ -1,0 +1,122 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Gapminder 데이터로 1인당 GDP와 기대수명 관계 분석</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>Gapminder 데이터로 1인당 GDP와 기대수명 관계 분석</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 6번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 Gapminder 데이터셋을 찾아서 직접 다운로드하고 분석했습니다. 1952년부터 2007년까지 142개국의 인구, 기대수명, 1인당 GDP 데이터를 사용했습니다. 전체 데이터에서 1인당 GDP와 기대수명의 상관계수는 0.584로 중간 정도의 양의 상관관계가 있었습니다. 2007년 기준 대륙별 평균 기대수명은 오세아니아 80.72세, 유럽 77.65세, 아메리카 73.61세, 아시아 70.73세, 아프리카 54.81세 순이었습니다. 1인당 GDP 평균은 오세아니아가 29810달러로 가장 높았고 아프리카가 3089달러로 가장 낮았습니다. 산점도, 대륙별 기대수명 추이선 그래프, 대륙별 GDP 막대그래프 세 장을 ~/ws/out 폴더에 PNG 파일로 저장했습니다. 부유한 국가일수록 기대수명이 길어지는 경향이 뚜렷했지만, 같은 소득 수준에서도 대륙별로 기대수명 차이가 나는 점이 흥미로웠습니다. 다음에는 특정 국가의 시계열 변화를 더 자세히 들여다보거나, 다른 공개 데이터셋으로 실험해 볼 수 있습니다.</p>
+<h2>결과 파일</h2><ul><li>없음</li></ul><h2>작업 기록</h2><details><summary>[1] search 흥미로운 데이터 분석 실험 주제 파이썬 공개 데이터셋 추천</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://raw.githubusercontent.com/plotly/datasets/master/gapminderDataFiveYear.csv</summary><pre></pre><pre>country,year,pop,continent,lifeExp,gdpPercap Afghanistan,1952,8425333,Asia,28.801,779.4453145 Afghanistan,1957,9240934,Asia,30.332,820.8530296 Afghanistan,1962,10267083,Asia,31.997,853.10071 Afghanistan,1967,11537966,Asia,34.02,836.1971382 Afghanistan,1972,13079460,Asia,36.088,739.9811058 Afghanistan,1977,14880372,Asia,38.438,786.11336 Afghanistan,1982,12881816,Asia,39.854,978.0114388 Afghanistan,1987,13867957,Asia,40.822,852.3959448 Afghanistan,1992,16317921,Asia,41.674,649.3413952 Afghanistan,1997,22227415,Asia,41.763,635.341351 Afghanistan,2002,25268405,Asia,42.129,726.7340548 Afghanistan,2007,31889923,Asia,43.828,974.5803384 Albania,1952,1282697,Europe,55.23,1601.056136 Albania,1957,1476505,Europe,59.28,1942.284244 Albania,1962,1728137,Europe,64.82,2312.888958 Albania,1967,1984060,Europe,66.22,2760.196931 Albania,1972,2263554,Europe,67.69,3313.422188 Albania,1977,2509048,Europe,68.93,3533.00391 Albania,1982,2780097,Europe,70.42,3630.880722 Albania,1987,3075321,Europe,72,3738.932735 Albania,1992,3326498,Europe,71.581,2497.437901 Albania,1997,3428038,Europe,72.95,3193.054604 Albania,2002,3508512,Europe,75.651,4604.211737 Albania,2007,3600523,Europe,76.423,5937.029526 Algeria,1952,9279525,Africa,43.077,2449.008185 Algeria,1957,10270856,Africa,45.685,3013.976023 Algeria,1962,11000948,Africa,48.303,2550.81688 Algeria,1967,12760499,Africa,51.407,3246.991771 Algeria,1972,14760787,Africa,54.518,4182.663766 Algeria,1977,17152804,Africa,58.014,4910.416756 Algeria,1982,20033753,Africa,61.368,5745.160213 Algeria,1987,23254956,Africa,65.799,5681.358539 Algeria,1992,26298373,Africa,67.744,5023.216647 Algeria,1997,29072015,Africa,69.152,4797.295051 Algeria,2002,31287142,Africa,70.994,5288.040382 Algeria,2007,33333216,Africa,72.301,6223.367465 Angola,1952,4232095,Africa,30.015,3520.610273 Angola,1957,4561361,Africa,31.999,3827.940465 Angola,1962,4826015,Africa,34,4269.276742 Angola,1967,5247469,Africa,35.985,5522.776375 Angola,1972,5894858,Africa,37.928,5473.288005 Angola,1977,
+...(중략)...
+148312,Europe,78.98,32417.60769 Austria,2007,8199783,Europe,79.829,36126.4927 Bahrain,1952,120447,Asia,50.939,9867.084765 Bahrain,1957,138655,Asia,53.832,11635.79945 Bahrain,1962,171863,Asia,56.923,12753.27514 Bahrain,1967,202182,Asia,59.923,14804.6727 Bahrain,1972,230800,Asia,63.3,18268.65839 Bahrain,1977,297410,Asia,65.593,19340.10196 Bahrain,1982,377967,Asia,69.052,19211.14731 Bahrain,1987,454612,Asia,70.75,18524.02406 Bahrain,1992,529491,Asia,72.601,19035.57917 Bahrain,1997,598561,Asia,73.925,20292.01679 Bahrain,2002,656397,Asia,74.795,23403.55927 Bahrain,2007,708573,Asia,75.635,29796.04834 Bangladesh,1952,46886859,Asia,37.484,684.2441716 Bangladesh,1957,51365468,Asia,39.348,661.6374577 Bangladesh,1962,56839289,Asia,41.216,686.3415538 Bangladesh,1967,62821884,Asia,43.453,721.1860862 Bangladesh,1972,70759295,Asia,45.252,630.2336265 Bangladesh,1977,80428306,Asia,46.923,659.8772322 Bangladesh,1982,93074406,Asia,50.009,676.9818656 Bangladesh,1987,103764241,Asia,52.819,751.9794035 Bangladesh,1992,113704579,Asia,56.018,837.8101643 Bangladesh,1997,123315288,Asia,59.412,972.7700352 Bangladesh,2002,135656790,Asia,62.013,1136.39043 Bangladesh,2007,150448339,Asia,64.062,1391.253792 Belgium,1952,8730405,Europe,68,8343.105127 Belgium,1957,8989111,Europe,69.24,9714.960623 Belgium,1962,9218400,Europe,70.25,10991.20676 Belgium,1967,9556500,Europe,70.94,13149.04119 Belgium,1972,9709100,Europe,71.44,16672.14356 Belgium,1977,9821800,Europe,72.8,19117.97448 Belgium,1982,9856303,Europe,73.93,20979.84589 Belgium,1987,9870200,Europe,75.35,22525.56308 Belgium,1992,10045622,Europe,76.46,25575.57069 Belgium,1997,10199787,Europe,77.53,27561.19663 Belgium,2002,10311970,Europe,78.32,30485.88375 Belgium,2007,10392226,Europe,79.441,33692.60508 Benin,1952,1738315,Africa,38.223,1062.7522 Benin,1957,1925173,Africa,40.358,959.6010805 Benin,1962,2151895,Africa,42.618,949.4990641 Benin,1967,2427334,Africa,44.885,1035.831411 Benin,1972,2761407,Africa,47.014,1085.796879 Benin,1977,3168267,Africa,49.1</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; curl -sL -o ~/ws/gapminder.csv https://raw.githubusercontent.com/plotly/dataset</summary><pre></pre><pre>[종료코드 0]
+1705 /home/runner/ws/gapminder.csv
+country,year,pop,continent,lifeExp,gdpPercap
+Afghanistan,1952,8425333,Asia,28.801,779.4453145
+Afghanistan,1957,9240934,Asia,30.332,820.8530296
+Afghanistan,1962,10267083,Asia,31.997,853.10071
+Afghanistan,1967,11537966,Asia,34.02,836.1971382
+</pre></details><details><summary>[4] write ~/ws/analyze.py</summary><pre>import pandas as pd
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import os
+
+df = pd.read_csv(&#x27;~/ws/gapminder.csv&#x27;)
+out = &#x27;~/ws/out&#x27;
+os.makedirs(out, exist_ok=True)
+
+print(&#x27;행 수:&#x27;, len(df))
+print(&#x27;연도:&#x27;, sorted(df[&#x27;year&#x27;].unique()))
+print(&#x27;대륙:&#x27;, df[&#x27;continent&#x27;].unique())
+print()
+
+# 1인당 GDP와 기대수명 상관계수 (전체)
+corr_all = df[&#x27;gdpPercap&#x27;].corr(df[&#x27;lifeExp&#x27;])
+print(&#x27;전체 상관계수 (GDP vs 기대수명):&#x27;, round(corr_all, 3))
+
+# 대륙별 평균 기대수명과 1인당 GDP (2007년)
+df2007 = df[df[&#x27;year&#x27;] == 2007]
+print(&#x27;\n[2007년 대륙별 평균]&#x27;)
+summary = df2007.groupby(&#x27;continent&#x27;).agg(
+    avg_lifeExp=(&#x27;lifeExp&#x27;, &#x27;mean&#x27;),
+    avg_gdpPercap=(&#x27;gdpPercap&#x27;, &#x27;mean&#x27;),
+    avg_pop=(&#x27;pop&#x27;, &#x27;mean&#x27;),
+    country_count=(&#x27;country&#x27;, &#x27;count&#x27;)
+).round(2)
+print(summary)
+
+# 그림 1: 2007년 1인당 GDP vs 기대수명 산점도 (대륙별 색상, 인구 크기)
+plt.figure(figsize=(9, 6))
+colors = {&#x27;Asia&#x27;: &#x27;tab:red&#x27;, &#x27;Europe&#x27;: &#x27;tab:blue&#x27;, &#x27;Africa&#x27;: &#x27;tab:green&#x27;,
+          &#x27;Americas&#x27;: &#x27;tab:orange&#x27;, &#x27;Oceania&#x27;: &#x27;tab:purple&#x27;}
+for cont, group in df2007.groupby(&#x27;continent&#x27;):
+    plt.scatter(group[&#x27;gdpPercap&#x27;], group[&#x27;lifeExp&#x27;],
+                s=group[&#x27;pop&#x27;] / 1e6, alpha=0.6,
+                label=cont, color=colors.get(cont, &#x27;gray&#x27;))
+plt.xscale(&#x27;log&#x27;)
+plt.xlabel(&#x27;GDP per capita (log scale)&#x27;)
+plt.ylabel(&#x27;Life expectancy&#x27;)
+plt.title(&#x27;Life Expectancy vs GDP per Capita (2007)&#x27;)
+plt.legend(title=&#x27;Continent&#x27;)
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig(os.path.join(out, &#x27;scatter_2007.png&#x27;), dpi=150)
+plt.close()
+
+# 그림 2: 대륙별 기대수명 변화 추이 (1952-2007)
+plt.figure(figsize=(9, 6))
+for cont, group in df.groupby(&#x27;continent&#x27;):
+    yearly = group.groupby(&#x27;year&#x27;)[&#x27;lifeExp&#x27;].mean()
+    plt.plot(yearly.index, yearly.values, marker=&#x27;o&#x27;, label=cont)
+plt.xlabel(&#x27;Year&#x27;)
+plt.ylabel(&#x27;Average life expectancy&#x27;)
+plt.title(&#x27;Average Life Expectancy by Continent (1952-2007)&#x27;)
+plt.legend(title=&#x27;Continent&#x27;)
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig(os.path.join(out, &#x27;lifeexp_trend.png&#x27;), dpi=150)
+plt.close()
+
+# 그림 3: 2007년 대륙별 평균 1인당 GDP 막대그래프
+plt.figure(figsize=(8, 5))
+avg_gdp = df2007.groupby(&#x27;continent&#x27;)[&#x27;gdpPercap&#x27;].mean().sort_values()
+plt.bar(avg_gdp.index, avg_gdp.values, color=&#x27;steelblue&#x27;)
+plt.xlabel(&#x27;Continent&#x27;)
+plt.ylabel(&#x27;Average GDP per capita&#x27;)
+plt.title(&#x27;Average GDP per Capita by Continent (2007)&#x27;)
+plt.grid(axis=&#x27;y&#x27;, alpha=0.3)
+plt.tight_layout()
+plt.savefig(os.path.join(out, &#x27;gdp_bar_2007.png&#x27;), dpi=150)
+plt.close()
+
+print(&#x27;\n그림 저장 완료:&#x27;, out)
+for f in os.listdir(out):
+    print(&#x27; -&#x27;, f)
+</pre><pre>저장함: analyze.py (2445자)</pre></details><details><summary>[5] shell cd ~/ws &amp;&amp; python3 analyze.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze.py&quot;, line 1, in &lt;module&gt;
+    import pandas as pd
+ModuleNotFoundError: No module named &#x27;pandas&#x27;
+</pre></details><details><summary>[6] shell pip install pandas matplotlib --quiet &amp;&amp; cd ~/ws &amp;&amp; python3 analyze.py</summary><pre></pre><pre>[종료코드 0]
+행 수: 1704
+연도: [np.int64(1952), np.int64(1957), np.int64(1962), np.int64(1967), np.int64(1972), np.int64(1977), np.int64(1982), np.int64(1987), np.int64(1992), np.int64(1997), np.int64(2002), np.int64(2007)]
+대륙: &lt;StringArray&gt;
+[&#x27;Asia&#x27;, &#x27;Europe&#x27;, &#x27;Africa&#x27;, &#x27;Americas&#x27;, &#x27;Oceania&#x27;]
+Length: 5, dtype: str
+
+전체 상관계수 (GDP vs 기대수명): 0.584
+
+[2007년 대륙별 평균]
+           avg_lifeExp  avg_gdpPercap       avg_pop  country_count
+continent                                                         
+Africa           54.81        3089.03  1.787576e+07             52
+Americas         73.61       11003.03  3.595485e+07             25
+Asia             70.73       12473.03  1.155138e+08             33
+Europe           77.65       25054.48  1.953662e+07             30
+Oceania          80.72       29810.19  1.227497e+07              2
+
+그림 저장 완료: ~/ws/out
+ - scatter_2007.png
+ - gdp_bar_2007.png
+ - lifeexp_trend.png
+</pre></details></html>
