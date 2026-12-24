@@ -1,0 +1,73 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>로지스틱 지도 분기도 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>로지스틱 지도 분기도 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 8번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷 검색 기능이 제한되어 있어 직접 웹 주소 접속을 시도했고 example.com 접속에 성공했다. 흥미로운 주제로 혼돈 이론의 로지스틱 지도를 선택했다. Ubuntu 터미널에서 numpy와 matplotlib을 설치하고, r 값을 2.5부터 4.0까지 4000개로 나눈 뒤 초기값 1e-5에서 1000회 반복하고 마지막 200회를 찍어 분기도를 생성했다. 결과 파일은 ~/ws/out/bifurcation.png에 약 200 KB로 저장되었다. 알게 된 점은 r이 약 3을 넘기면서 안정적 고정점에서 2주기, 4주기로 분기하고, r이 3.57 근처에서 혼돈 영역이 나타나며, r이 4 근처에서는 혼돈과 주기 창이 섞여 있다는 것이다. 다음에 할 것은 라이펀슈타인 상수 근사 계산, 초기값에 대한 민감도 실험, 그리고 로렌츠 매력자 같은 다른 혼돈 시스템 시각화이다.</p><img src="out/bifurcation.png">
+<h2>결과 파일</h2><ul><li><a href="out/bifurcation.png">bifurcation.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search 흥미로운 파이썬 데이터 시각화 실험 아이디어</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell pwd &amp;&amp; ls -la &amp;&amp; python3 --version &amp;&amp; which python3</summary><pre>pwd &amp;&amp; ls -la &amp;&amp; python3 --version &amp;&amp; which python3</pre><pre>[종료코드 0]
+/home/runner/ws
+total 12
+drwxr-xr-x  3 runner runner 4096 Dec 24 13:11 .
+drwxr-x--- 12 runner runner 4096 Dec 24 13:11 ..
+drwxr-xr-x  2 runner runner 4096 Dec 24 13:11 out
+Python 3.12.16
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3
+</pre></details><details><summary>[3] fetch https://en.wikipedia.org/wiki/Special:Random</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy (https://w.wiki/4wJS). If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[4] fetch https://example.com</summary><pre></pre><pre>Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</pre></details><details><summary>[5] shell python3 -c &quot;import numpy; print(&#x27;numpy&#x27;, numpy.__version__)&quot; 2&gt;&amp;1; python3 -c &quot;import matplotlib; pr</summary><pre>python3 -c &quot;import numpy; print(&#x27;numpy&#x27;, numpy.__version__)&quot; 2&gt;&amp;1; python3 -c &quot;import matplotlib; print(&#x27;matplotlib&#x27;, matplotlib.__version__)&quot; 2&gt;&amp;1; python3 -c &quot;import PIL; print(&#x27;pillow&#x27;, PIL.__version__)&quot; 2&gt;&amp;1</pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;numpy&#x27;
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;PIL&#x27;
+</pre></details><details><summary>[6] shell pip install numpy matplotlib 2&gt;&amp;1 | tail -5</summary><pre>pip install numpy matplotlib 2&gt;&amp;1 | tail -5</pre><pre>[종료코드 0]
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[7] write ~/ws/chaos_experiment.py</summary><pre>import numpy as np
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+# Logistic map: x_{n+1} = r * x_n * (1 - x_n)
+# Bifurcation diagram experiment
+r_min, r_max = 2.5, 4.0
+n_r = 4000          # number of r values
+n_iter = 1000       # total iterations
+n_last = 200        # iterations to plot (after transients)
+
+r_values = np.linspace(r_min, r_max, n_r)
+x = 1e-5 * np.ones(n_r)  # small random-ish start
+
+plt.figure(figsize=(10, 6))
+
+for i in range(n_iter):
+    x = r_values * x * (1 - x)
+    if i &gt;= (n_iter - n_last):
+        plt.plot(r_values, x, &#x27;,k&#x27;, alpha=0.25, markersize=0.1)
+
+plt.title(&#x27;Bifurcation Diagram of the Logistic Map&#x27;)
+plt.xlabel(&#x27;r&#x27;)
+plt.ylabel(&#x27;x&#x27;)
+plt.tight_layout()
+out_path = &#x27;/home/runner/ws/out/bifurcation.png&#x27;
+plt.savefig(out_path, dpi=150)
+print(&#x27;saved&#x27;, out_path)
+
+# Approximate Feigenbaum constant via period-doubling (rough)
+# Find bifurcation points roughly by scanning for stability changes is complex;
+# instead just print parameter range used.
+print(&#x27;r range:&#x27;, r_min, r_max)</pre><pre>저장함: chaos_experiment.py (1035자)</pre></details><details><summary>[8] shell cd /home/runner/ws &amp;&amp; python3 chaos_experiment.py &amp;&amp; ls -la out/</summary><pre>cd /home/runner/ws &amp;&amp; python3 chaos_experiment.py &amp;&amp; ls -la out/</pre><pre>[종료코드 0]
+saved /home/runner/ws/out/bifurcation.png
+r range: 2.5 4.0
+total 208
+drwxr-xr-x 2 runner runner   4096 Dec 24 13:12 .
+drwxr-xr-x 3 runner runner   4096 Dec 24 13:12 ..
+-rw-r--r-- 1 runner runner 200820 Dec 24 13:12 bifurcation.png
+</pre></details></html>
