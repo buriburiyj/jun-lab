@@ -1,0 +1,158 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>콘웨이의 라이프 게임 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>콘웨이의 라이프 게임 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 6번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 콘웨이의 라이프 게임(세포 자동머신)을 주제로 찾아 위키피디아에서 규칙을 확인하고, 우분투에서 파이썬과 매트플롯립을 설치해 직접 시뮬레이션을 실행했습니다. 글라이더, 블링커, 블록, 비콘 패턴과 무작위 소스를 60x60 격자에 배치해 100세대 동안 진행했습니다. 초기 개체수 51, 최종 개체수 46, 최소 개체수 33, 최대 개체수 80이며, 마지막 10세대는 안정화되지 않았습니다. 결과 이미지는 ~/ws/out/game_of_life.png에 저장했습니다. 간단한 규칙만으로도 패턴이 이동하고 진동하며 소멸하는 복잡한 행동을 보이는 것을 확인했습니다. 다음에는 고스퍼 글라이더 건 같은 무한 증식 패턴을 테스트하거나, 다른 세포 자동머신 규칙(B3/S23 외 변형)을 비교해 볼 수 있습니다.</p><img src="out/game_of_life.png">
+<h2>결과 파일</h2><ul><li><a href="out/game_of_life.png">game_of_life.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting computer experiments to try on ubuntu linux terminal python</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell prepare workspace and check python</summary><pre>mkdir -p ~/ws/out
+python3 --version
+python3 -c &quot;import matplotlib; print(&#x27;matplotlib&#x27;, matplotlib.__version__)&quot;</pre><pre>[종료코드 1]
+Python 3.12.16
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[3] shell install matplotlib for visualization</summary><pre>pip3 install matplotlib</pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 146.2 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 269.2 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 242.6 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 283.3 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 234.9 MB/s  0:00:00
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[4] fetch https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life</summary><pre></pre><pre>Conway&#x27;s Game of Life - Wikipedia Jump to content Main menu Main menu move to sidebar hide Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents move to sidebar hide (Top) 1 Rules 2 History 3 Analysis Toggle Analysis subsection 3.1 Pattern taxonomy 3.1.1 Oblique spaceships 3.1.2 Self-replication 3.2 Computability theory 3.3 Other disciplines 4 Simulation Toggle Simulation subsection 4.1 History 4.2 Algorithms 4.3 Modern programs 5 Variations 6 In popular culture 7 See also 8 Notes 9 References 10 External links Toggle the table of contents Conway&#x27;s Game of Life 39 languages العربية Azərbaycanca تۆرکجه Български Català Čeština Cymraeg Deutsch Ελληνικά Esperanto Español Euskara فارسی Suomi Français עברית Magyar Interlingua Italiano 日本語 한국어 Latina Lietuvių Latviešu Nederlands Norsk bokmål Polski Português Română Русский Simple English Slovenčina Svenska Türkçe Українська Tiếng Việt Volapük 粵語 中文 Edit links Article Talk English Read Edit View history Save Tools Tools move to sidebar hide Actions Read Edit View history Save General What links here Related changes Upload file Permanent link Page information Cite this page Get shortened URL Switch to legacy parser Print/export Download as PDF Printable version In other projects Abstract Wikipedia Wikimedia Commons Wikidata item Appearance move to sidebar hide From Wikipedia, the free encyclopedia Two-dimensional cellular automaton &quot;Conway game&quot; redirects here. For Conway&#x27;s surreal number game theory, see Surreal number . A single Gosper glider gun creating gliders A screenshot of a puffer-type breeder (red) that leaves glider guns (green) in its wake, which in turn create gliders (blue) ( animation ) The Game of Life , also known as Conway&#x27;s Game of Life (sometimes abbreviated as CGoL ) or simply Li
+...(중략)...
+r diagonally adjacent. At each step in time, the following transitions occur: Any live cell with fewer than two live neighbours dies, as if by underpopulation. Any live cell with two or three live neighbours lives on to the next generation. Any live cell with more than three live neighbours dies, as if by overpopulation. Any dead cell with exactly three live neighbours becomes a live cell, as if by reproduction. [ 4 ] [ 5 ] : 3 This makes it described by the rulestring B3/S23, [ nb 1 ] where the numbers before the slash signify conditions for dead cells becoming alive, and the ones after it signifying survival conditions for cells that are already alive. [ 5 ] : 5 The initial pattern constitutes the seed of the system. The first generation is created by applying the above rules simultaneously to every cell in the seed, live or dead; births and deaths occur simultaneously, and the discrete moment at which this happens is sometimes called a tick . {{cite web|title=NaiveLife Emulated: A reading-order simulation of Life|url=https://conwaylife.com/forums/viewtopic.php?f=11&amp;t=4523&amp;p=128919|website=ConwayLife.com|access-date=29 November 2021|language=en|date=24 May 2020}}&lt;/ref&gt;&lt;ref&gt;{{cite web|last1=Goucher|first1=Adam|title=Re: Thread For Your Accidental Discoveries|url=https://conwaylife.com/forums/viewtopic.php?f=2&amp;t=279&amp;p=13168#p13168|website=ConwayLife.com|access-date=29 November 2021|language=en|archive-date=29 November 2021|archive-url=https://web.archive.org/web/20211129154301/https://www.conwaylife.com/forums/viewtopic.php?f=2&amp;t=279&amp;p=13168#p13168|url-status=live}}&lt;/ref&gt; because it is a common beginners&#x27; mistake among people attempting to program Conway&#x27;s Game of Life.&lt;ref&gt;{{cite web|author1=((Ian07))|title=Re: Strange spaceship that is supposed to be impossible and infinite cell spread|url=https://conwaylife.com/forums/viewtopic.php?f=9&amp;t=4288&amp;p=88701#p88701|archive-date=29 November 2021|archive-url=https://web.archive.org/web/20211129164454/https://conwaylife.com</pre></details><details><summary>[5] write ~/ws/game_of_life.py</summary><pre>import numpy as np
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import os
+
+def make_grid(h, w):
+    return np.zeros((h, w), dtype=int)
+
+def add_pattern(grid, pattern, r0, c0):
+    for r, c in pattern:
+        grid[r0 + r, c0 + c] = 1
+
+def neighbors(grid):
+    n = np.zeros_like(grid)
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
+            if dr == 0 and dc == 0:
+                continue
+            n += np.roll(np.roll(grid, dr, axis=0), dc, axis=1)
+    return n
+
+def step(grid):
+    n = neighbors(grid)
+    return ((grid == 1) &amp; ((n == 2) | (n == 3))) | ((grid == 0) &amp; (n == 3))
+
+GLIDER = [(0,1),(1,2),(2,0),(2,1),(2,2)]
+BLINKER = [(0,0),(0,1),(0,2)]
+BLOCK = [(0,0),(0,1),(1,0),(1,1)]
+BEACON = [(0,0),(0,1),(1,0),(2,3),(3,2),(3,3)]
+
+def run_experiment():
+    H, W = 60, 60
+    GENS = 100
+    grid = make_grid(H, W)
+
+    add_pattern(grid, GLIDER, 5, 5)
+    add_pattern(grid, BLINKER, 5, 20)
+    add_pattern(grid, BLOCK, 20, 10)
+    add_pattern(grid, BEACON, 20, 30)
+    # random soup
+    rng = np.random.default_rng(42)
+    soup = (rng.random((10, 10)) &lt; 0.35).astype(int)
+    grid[35:45, 35:45] = soup
+
+    frames = [grid.copy()]
+    pops = [int(grid.sum())]
+    for _ in range(GENS):
+        grid = step(grid).astype(int)
+        frames.append(grid.copy())
+        pops.append(int(grid.sum()))
+
+    os.makedirs(&quot;~/ws/out&quot;.replace(&quot;~&quot;, os.path.expanduser(&quot;~&quot;)), exist_ok=True)
+    out_dir = os.path.expanduser(&quot;~/ws/out&quot;)
+
+    fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+    ax0, ax1, ax2, ax3 = axes.flat
+
+    im0 = ax0.imshow(frames[0], cmap=&quot;Greens&quot;, interpolation=&quot;nearest&quot;)
+    ax0.set_title(&quot;Generation 0&quot;)
+    ax0.axis(&quot;off&quot;)
+
+    im1 = ax1.imshow(frames[GENS // 2], cmap=&quot;Greens&quot;, interpolation=&quot;nearest&quot;)
+    ax1.set_title(f&quot;Generation {GENS // 2}&quot;)
+    ax1.axis(&quot;off&quot;)
+
+    im2 = ax2.imshow(frames[GENS], cmap=&quot;Greens&quot;, interpolation=&quot;nearest&quot;)
+    ax2.set_title(f&quot;Generation {GENS}&quot;)
+    ax2.axis(&quot;off&quot;)
+
+    ax3.plot(pops, color=&quot;blue&quot;)
+    ax3.set_title(&quot;Live cell population over generations&quot;)
+    ax3.set_xlabel(&quot;Generation&quot;)
+    ax3.set_ylabel(&quot;Live cells&quot;)
+    ax3.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    png_path = os.path.join(out_dir, &quot;game_of_life.png&quot;)
+    plt.savefig(png_path, dpi=150)
+    plt.close()
+
+    print(&quot;Generations simulated:&quot;, GENS)
+    print(&quot;Initial population:&quot;, pops[0])
+    print(&quot;Final population:&quot;, pops[-1])
+    print(&quot;Min population:&quot;, min(pops))
+    print(&quot;Max population:&quot;, max(pops))
+    print(&quot;Stable final (last 10 equal):&quot;, len(set(pops[-10:])) == 1)
+    print(&quot;Saved:&quot;, png_path)
+
+if __name__ == &quot;__main__&quot;:
+    run_experiment()</pre><pre>저장함: game_of_life.py (2637자)</pre></details><details><summary>[6] shell run game of life simulation</summary><pre>cd ~/ws &amp;&amp; python3 game_of_life.py</pre><pre>[종료코드 0]
+Generations simulated: 100
+Initial population: 51
+Final population: 46
+Min population: 33
+Max population: 80
+Stable final (last 10 equal): False
+Saved: /home/runner/ws/out/game_of_life.png
+</pre></details></html>
