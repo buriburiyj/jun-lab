@@ -1,0 +1,66 @@
+[
+  {
+    "login": "torvalds",
+    "name": "Linus Torvalds",
+    "followers": 335412,
+    "public_repos": 13,
+    "public_gists": 1,
+    "created_at": "2011-09-03T15:26:22Z"
+  },
+  {
+    "login": "gvanrossum",
+    "name": "Guido van Rossum",
+    "followers": 27619,
+    "public_repos": 29,
+    "public_gists": 12,
+    "created_at": "2012-11-26T18:46:40Z"
+  },
+  {
+    "login": "octocat",
+    "name": "The Octocat",
+    "followers": 25891,
+    "public_repos": 8,
+    "public_gists": 8,
+    "created_at": "2011-01-25T18:44:36Z"
+  },
+  {
+    "login": "sindresorhus",
+    "name": "Sindre Sorhus",
+    "followers": 85274,
+    "public_repos": 1149,
+    "public_gists": 99,
+    "created_at": "2009-12-20T22:57:02Z"
+  },
+  {
+    "login": "tj",
+    "name": "TJ",
+    "followers": 53571,
+    "public_repos": 295,
+    "public_gists": 551,
+    "created_at": "2008-09-18T22:37:28Z"
+  },
+  {
+    "login": "defunkt",
+    "name": "Chris Wanstrath",
+    "followers": 23397,
+    "public_repos": 107,
+    "public_gists": 274,
+    "created_at": "2007-10-20T05:24:19Z"
+  },
+  {
+    "login": "dhh",
+    "name": "David Heinemeier Hansson",
+    "followers": 30086,
+    "public_repos": 20,
+    "public_gists": 56,
+    "created_at": "2008-03-10T17:53:51Z"
+  },
+  {
+    "login": "karpathy",
+    "name": "Andrej",
+    "followers": 239836,
+    "public_repos": 63,
+    "public_gists": 13,
+    "created_at": "2010-04-10T17:55:32Z"
+  }
+]

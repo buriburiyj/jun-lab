@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 공개 API로 유명 개발자 팔로워와 저장소 비교 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>GitHub 공개 API로 유명 개발자 팔로워와 저장소 비교 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 9번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 흥미로운 주제로 GitHub 공개 API를 선택했고 인증 없이 공개 사용자 정보를 조회할 수 있음을 확인했다. 리눅스 창시자 토발즈, 파이썬 창시자 기 반 로섬, 오픈캣, 신드레소루스, 티제이, 데푸ंक트, 디에이치, 카르파시 등 8명의 공개 프로필 데이터를 수집하고 팔로워 수와 공개 저장소 수를 비교 그래프로 만들었다. 결과는 ~/ws/out/github_users.json에 저장했고 그래프는 followers.png와 repos.png로 저장했다.<br><br>결과 숫자: 토발즈 팔로워 335412명 저장소 13개, 카르파시 팔로워 239836명 저장소 63개, 신드레소루스 팔로워 85274명 저장소 1149개, 기 반 로섬 팔로워 27619명 저장소 29개, 티제이 팔로워 53571명 저장소 295개, 오픈캣 팔로워 25891명 저장소 8개, 데푸unkt 팔로워 23397명 저장소 107개, 디에이치 팔로워 30086명 저장소 20개.<br><br>알게 된 점: 팔로워 수가 많다고 공개 저장소 수가 많은 것은 아니다. 토발즈는 팔로워가 압도적으로 많지만 저장소는 13개에 불과하고, 신드레소루스는 팔로워는 상대적으로 적지만 저장소가 1149개로 가장 많다. GitHub API는 User-Agent 헤더를 보내야 정상 응답을 받을 수 있다.<br><br>다음에 해 볼 것: 개별 저장소의 스타 수, 언어 분포, 최근 커밋 활동 등을 수집해 영향력 지표를 다각도로 분석해 볼 수 있다.</p><img src="out/followers.png"><img src="out/repos.png">
+<h2>결과 파일</h2><ul><li><a href="out/followers.png">followers.png</a></li><li><a href="out/github_users.json">github_users.json</a></li><li><a href="out/repos.png">repos.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting free public API no authentication Python example dataset</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://api.github.com/users/octocat</summary><pre></pre><pre>{&quot;login&quot;:&quot;octocat&quot;,&quot;id&quot;:583231,&quot;node_id&quot;:&quot;MDQ6VXNlcjU4MzIzMQ==&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/583231?v=4&quot;,&quot;gravatar_id&quot;:&quot;&quot;,&quot;url&quot;:&quot;https://api.github.com/users/octocat&quot;,&quot;html_url&quot;:&quot;https://github.com/octocat&quot;,&quot;followers_url&quot;:&quot;https://api.github.com/users/octocat/followers&quot;,&quot;following_url&quot;:&quot;https://api.github.com/users/octocat/following{/other_user}&quot;,&quot;gists_url&quot;:&quot;https://api.github.com/users/octocat/gists{/gist_id}&quot;,&quot;starred_url&quot;:&quot;https://api.github.com/users/octocat/starred{/owner}{/repo}&quot;,&quot;subscriptions_url&quot;:&quot;https://api.github.com/users/octocat/subscriptions&quot;,&quot;organizations_url&quot;:&quot;https://api.github.com/users/octocat/orgs&quot;,&quot;repos_url&quot;:&quot;https://api.github.com/users/octocat/repos&quot;,&quot;events_url&quot;:&quot;https://api.github.com/users/octocat/events{/privacy}&quot;,&quot;received_events_url&quot;:&quot;https://api.github.com/users/octocat/received_events&quot;,&quot;type&quot;:&quot;User&quot;,&quot;user_view_type&quot;:&quot;public&quot;,&quot;site_admin&quot;:false,&quot;name&quot;:&quot;The Octocat&quot;,&quot;company&quot;:&quot;@github&quot;,&quot;blog&quot;:&quot;https://github.blog&quot;,&quot;location&quot;:&quot;San Francisco&quot;,&quot;email&quot;:null,&quot;hireable&quot;:null,&quot;bio&quot;:null,&quot;twitter_username&quot;:null,&quot;public_repos&quot;:8,&quot;public_gists&quot;:8,&quot;followers&quot;:25891,&quot;following&quot;:9,&quot;created_at&quot;:&quot;2011-01-25T18:44:36Z&quot;,&quot;updated_at&quot;:&quot;2026-12-22T12:43:17Z&quot;}</pre></details><details><summary>[3] fetch https://api.github.com/users/torvalds</summary><pre></pre><pre>{ &quot;login&quot;: &quot;torvalds&quot;, &quot;id&quot;: 1024025, &quot;node_id&quot;: &quot;MDQ6VXNlcjEwMjQwMjU=&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/1024025?v=4&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/torvalds&quot;, &quot;html_url&quot;: &quot;https://github.com/torvalds&quot;, &quot;followers_url&quot;: &quot;https://api.github.com/users/torvalds/followers&quot;, &quot;following_url&quot;: &quot;https://api.github.com/users/torvalds/following{/other_user}&quot;, &quot;gists_url&quot;: &quot;https://api.github.com/users/torvalds/gists{/gist_id}&quot;, &quot;starred_url&quot;: &quot;https://api.github.com/users/torvalds/starred{/owner}{/repo}&quot;, &quot;subscriptions_url&quot;: &quot;https://api.github.com/users/torvalds/subscriptions&quot;, &quot;organizations_url&quot;: &quot;https://api.github.com/users/torvalds/orgs&quot;, &quot;repos_url&quot;: &quot;https://api.github.com/users/torvalds/repos&quot;, &quot;events_url&quot;: &quot;https://api.github.com/users/torvalds/events{/privacy}&quot;, &quot;received_events_url&quot;: &quot;https://api.github.com/users/torvalds/received_events&quot;, &quot;type&quot;: &quot;User&quot;, &quot;user_view_type&quot;: &quot;public&quot;, &quot;site_admin&quot;: false, &quot;name&quot;: &quot;Linus Torvalds&quot;, &quot;company&quot;: &quot;Linux Foundation&quot;, &quot;blog&quot;: &quot;&quot;, &quot;location&quot;: &quot;Portland, OR&quot;, &quot;email&quot;: null, &quot;hireable&quot;: null, &quot;bio&quot;: null, &quot;twitter_username&quot;: null, &quot;public_repos&quot;: 13, &quot;public_gists&quot;: 1, &quot;followers&quot;: 335412, &quot;following&quot;: 0, &quot;created_at&quot;: &quot;2011-09-03T15:26:22Z&quot;, &quot;updated_at&quot;: &quot;2026-11-01T20:12:14Z&quot; }</pre></details><details><summary>[4] fetch https://api.github.com/users/gvanrossum</summary><pre></pre><pre>{ &quot;login&quot;: &quot;gvanrossum&quot;, &quot;id&quot;: 2894642, &quot;node_id&quot;: &quot;MDQ6VXNlcjI4OTQ2NDI=&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/2894642?v=4&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/gvanrossum&quot;, &quot;html_url&quot;: &quot;https://github.com/gvanrossum&quot;, &quot;followers_url&quot;: &quot;https://api.github.com/users/gvanrossum/followers&quot;, &quot;following_url&quot;: &quot;https://api.github.com/users/gvanrossum/following{/other_user}&quot;, &quot;gists_url&quot;: &quot;https://api.github.com/users/gvanrossum/gists{/gist_id}&quot;, &quot;starred_url&quot;: &quot;https://api.github.com/users/gvanrossum/starred{/owner}{/repo}&quot;, &quot;subscriptions_url&quot;: &quot;https://api.github.com/users/gvanrossum/subscriptions&quot;, &quot;organizations_url&quot;: &quot;https://api.github.com/users/gvanrossum/orgs&quot;, &quot;repos_url&quot;: &quot;https://api.github.com/users/gvanrossum/repos&quot;, &quot;events_url&quot;: &quot;https://api.github.com/users/gvanrossum/events{/privacy}&quot;, &quot;received_events_url&quot;: &quot;https://api.github.com/users/gvanrossum/received_events&quot;, &quot;type&quot;: &quot;User&quot;, &quot;user_view_type&quot;: &quot;public&quot;, &quot;site_admin&quot;: false, &quot;name&quot;: &quot;Guido van Rossum&quot;, &quot;company&quot;: &quot;Microsoft&quot;, &quot;blog&quot;: &quot;https://python.org/~guido/&quot;, &quot;location&quot;: &quot;San Francisco Bay Area&quot;, &quot;email&quot;: null, &quot;hireable&quot;: null, &quot;bio&quot;: null, &quot;twitter_username&quot;: &quot;gvanrossum&quot;, &quot;public_repos&quot;: 29, &quot;public_gists&quot;: 12, &quot;followers&quot;: 27619, &quot;following&quot;: 4, &quot;created_at&quot;: &quot;2012-11-26T18:46:40Z&quot;, &quot;updated_at&quot;: &quot;2026-12-01T02:05:04Z&quot; }</pre></details><details><summary>[5] write ~/ws/github_analysis.py</summary><pre>import json
+import urllib.request
+import os
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+users = [&#x27;torvalds&#x27;, &#x27;gvanrossum&#x27;, &#x27;octocat&#x27;, &#x27;sindresorhus&#x27;, &#x27;tj&#x27;, &#x27;defunkt&#x27;, &#x27;dhh&#x27;, &#x27;karpathy&#x27;]
+out_dir = os.path.expanduser(&#x27;~/ws/out&#x27;)
+os.makedirs(out_dir, exist_ok=True)
+
+data = []
+for u in users:
+    url = f&#x27;https://api.github.com/users/{u}&#x27;
+    req = urllib.request.Request(url, headers={&#x27;User-Agent&#x27;: &#x27;research-script&#x27;})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            obj = json.loads(resp.read().decode())
+        data.append({
+            &#x27;login&#x27;: obj.get(&#x27;login&#x27;, u),
+            &#x27;name&#x27;: obj.get(&#x27;name&#x27;) or u,
+            &#x27;followers&#x27;: obj.get(&#x27;followers&#x27;, 0),
+            &#x27;public_repos&#x27;: obj.get(&#x27;public_repos&#x27;, 0),
+            &#x27;public_gists&#x27;: obj.get(&#x27;public_gists&#x27;, 0),
+            &#x27;created_at&#x27;: obj.get(&#x27;created_at&#x27;, &#x27;&#x27;)
+        })
+        print(f&quot;OK {u}: followers={data[-1][&#x27;followers&#x27;]}, repos={data[-1][&#x27;public_repos&#x27;]}&quot;)
+    except Exception as e:
+        print(f&quot;FAIL {u}: {e}&quot;)
+
+# 저장
+with open(os.path.join(out_dir, &#x27;github_users.json&#x27;), &#x27;w&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+
+# 그래프 1: 팔로워 수
+logins = [d[&#x27;login&#x27;] for d in data]
+followers = [d[&#x27;followers&#x27;] for d in data]
+plt.figure(figsize=(10, 6))
+plt.bar(logins, followers, color=&#x27;steelblue&#x27;)
+plt.title(&#x27;GitHub Followers Count&#x27;)
+plt.xlabel(&#x27;User&#x27;)
+plt.ylabel(&#x27;Followers&#x27;)
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;followers.png&#x27;), dpi=150)
+plt.close()
+
+# 그래프 2: 공개 저장소 수
+repos = [d[&#x27;public_repos&#x27;] for d in data]
+plt.figure(figsize=(10, 6))
+plt.bar(logins, repos, color=&#x27;darkorange&#x27;)
+plt.title(&#x27;GitHub Public Repositories Count&#x27;)
+plt.xlabel(&#x27;User&#x27;)
+plt.ylabel(&#x27;Public Repos&#x27;)
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, &#x27;repos.png&#x27;), dpi=150)
+plt.close()
+
+print(&quot;Done. Files saved in&quot;, out_dir)</pre><pre>저장함: github_analysis.py (1933자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 github_analysis.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/github_analysis.py&quot;, line 4, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[7] shell cd ~/ws &amp;&amp; pip install matplotlib --quiet</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; python3 github_analysis.py</summary><pre></pre><pre>[종료코드 0]
+OK torvalds: followers=335412, repos=13
+OK gvanrossum: followers=27619, repos=29
+OK octocat: followers=25891, repos=8
+OK sindresorhus: followers=85274, repos=1149
+OK tj: followers=53571, repos=295
+OK defunkt: followers=23397, repos=107
+OK dhh: followers=30086, repos=20
+OK karpathy: followers=239836, repos=63
+Done. Files saved in /home/runner/ws/out
+</pre></details><details><summary>[9] shell ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+total 100
+drwxr-xr-x 2 runner runner  4096 Dec 25 04:32 .
+drwxr-xr-x 3 runner runner  4096 Dec 25 04:32 ..
+-rw-r--r-- 1 runner runner 43893 Dec 25 04:32 followers.png
+-rw-r--r-- 1 runner runner  1405 Dec 25 04:32 github_users.json
+-rw-r--r-- 1 runner runner 44393 Dec 25 04:32 repos.png
+</pre></details></html>
