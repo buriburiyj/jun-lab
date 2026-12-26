@@ -1,0 +1,123 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>수학적 곡선 시각화 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>수학적 곡선 시각화 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 6번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 matplotlib 예시 갤러리를 참고해 흥미로운 수학적 곡선 시각화를 직접 실험했습니다. pip로 matplotlib 3.11.2를 설치한 뒤, 파이썬 스크립트 experiment1.py를 작성해 심장 곡선, 리사주 곡선, 나비 곡선 세 가지를 파라메트릭 방정식으로 그렸습니다. Agg 백엔드를 사용해 화면 출력 없이 이미지 파일로 저장했습니다. 결과로 ~/ws/out 폴더에 heart_curve.png(53KB), lissajous_curve.png(122KB), butterfly_curve.png(200KB) 총 3개 PNG 파일을 생성했습니다. 알게 된 점은 수학 방정식만으로도 아름답고 복잡한 도형을 그릴 수 있으며, 리눅스 서버 환경에서도 matplotlib을 이용해 고품질 정적 시각화를 쉽게 만들 수 있다는 점입니다. 다음에는 3D 곡선이나 시간에 따라 변하는 애니메이션 시각화를 시도해 보고 싶습니다.</p><img src="out/butterfly_curve.png"><img src="out/heart_curve.png"><img src="out/lissajous_curve.png">
+<h2>결과 파일</h2><ul><li><a href="out/butterfly_curve.png">butterfly_curve.png</a></li><li><a href="out/heart_curve.png">heart_curve.png</a></li><li><a href="out/lissajous_curve.png">lissajous_curve.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting Python data visualization project matplotlib Ubuntu experiment</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://matplotlib.org/stable/gallery/index.html</summary><pre></pre><pre>Examples — Matplotlib 3.11.2 documentation Skip to main content Back to top Ctrl + K Plot types User guide Tutorials Examples Reference Contribute Releases Choose version Gitter Discourse GitHub Plot types User guide Tutorials Examples Reference Contribute Releases Choose version Gitter Discourse GitHub Section Navigation Lines, bars and markers Line plot Linestyles Dashed line style configuration Markevery Demo JoinStyle CapStyle Marker reference Infinite lines Multicolored lines Lines with a ticked patheffect Grouped bar chart with labels Bar chart with labels Stacked bar chart Bar chart with individual bar colors Hat graph Bar chart with gradients Horizontal bar chart Discrete distribution as horizontal bar chart Broken horizontal bars Scatter Demo2 Mapping marker properties to multivariate data Marker examples Scatter plot with a legend Scatter plot with masked values Scatter plot with histograms Stairs Demo Step Demo Filled polygon fill_between with transparency Fill the area between two lines Fill the area between two vertical lines Stackplots and streamgraphs EventCollection Demo Eventplot demo Timeline with lines, dates, and text hlines and vlines Shade regions defined by a logical mask using fill_between Stem plot Plotting categorical variables Plotting masked and NaN values Spectrum representations Images, contours and fields Many ways to plot images Image with masked values Multiple images with one colorbar Modifying the coordinate formatter Image resampling Interpolations for imshow Layer images with alpha blending Blend transparency with color in 2D images Shading example Clipping images with patches Placing images, preserving relative sizes pcolor images pcolormesh pcolormesh grids and shading Image nonuniform QuadMesh Demo Triplot Demo Tripcolor Demo Tricontour Demo Tricontour Smooth User Tricontour Smooth Delaunay Trigradient Demo Triinterp Demo Contour plot of irregularly spaced data Contour Demo Contour Label Demo Contourf demo Contour image Contou
+...(중략)...
+its using margins and sticky_edges Axes box aspect Equal axis aspect ratio Manage multiple figures in pyplot Figure size in different units Figure subfigures Custom Figure subclasses Shared axis Inverted axis Plots with different scales Different scales on the same Axes Multiple y-axis with Spines Twin Axes with delta_zorder Secondary Axis Align labels and titles Axis label position Axes properties Figure labels: suptitle, supxlabel, supylabel Axes zoom effect Zoom region inset Axes Broken axis Geographic Projections Draw regions that span an Axes Ticks Automatically setting tick positions Tick locators Major and minor ticks Align tick labels Move x/y-axis ticks and labels on top and right Center labels between ticks Rotated tick labels Multilevel (nested) ticks The default tick formatter Tick formatters Custom Ticker Dollar ticks Format ticks using engineering notation SI prefixed offsets and natural order of magnitudes Setting tick labels from a list of values Date tick labels Date tick locators and formatters Format date ticks using ConciseDateFormatter Date converter demo Placing date ticks using recurrence rules Custom tick formatter for time series Date precision and epochs Colorbar Tick labelling Customizing figure and axes appearance Fixing too many ticks Scales Scales overview Asinh scale Loglog aspect Custom scale Log scale Logit scale Exploring normalizations Symlog scale Spines Spines Spine placement Dropped spines Centered spines with arrows Text, labels and annotations Text properties Controlling style of text and labels using a dictionary Text alignment Multiline text Auto-wrap text Text rotation mode Text rotation angle in data coordinates Concatenate text objects with different properties Using a text as a Path Annotating a plot Annotate plots Annotate polar plots Angle annotations on bracket arrows Annotation arrow style reference Styling text boxes Placing text boxes Labelling subplots Artists as annotations Arrow Demo Scale invariant angle label </pre></details><details><summary>[3] shell cd ~/ws &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot; &amp;&amp; ls -la</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[4] shell pip3 install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 95.1 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 163.9 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 236.9 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 123.7 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 99.9 MB/s  0:00:00
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[5] write experiment1.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import numpy as np
+import os
+
+os.makedirs(&#x27;out&#x27;, exist_ok=True)
+
+# 1. 심장 곡선 (심장 모양 파라메트릭 곡선)
+t = np.linspace(0, 2*np.pi, 1000)
+x = 16 * np.sin(t)**3
+y = 13 * np.cos(t) - 5 * np.cos(2*t) - 2 * np.cos(3*t) - np.cos(4*t)
+
+plt.figure(figsize=(8, 8))
+plt.plot(x, y, color=&#x27;crimson&#x27;, linewidth=3)
+plt.fill(x, y, color=&#x27;crimson&#x27;, alpha=0.3)
+plt.title(&#x27;Heart Curve (Parametric Equation)&#x27;)
+plt.axis(&#x27;equal&#x27;)
+plt.axis(&#x27;off&#x27;)
+plt.savefig(&#x27;out/heart_curve.png&#x27;, dpi=150, bbox_inches=&#x27;tight&#x27;)
+plt.close()
+
+# 2. 리사주 곡선 (Lissajous 곡선)
+t = np.linspace(0, 2*np.pi, 2000)
+a, b, delta = 3, 2, np.pi/2
+x = np.sin(a * t + delta)
+y = np.sin(b * t)
+
+plt.figure(figsize=(8, 8))
+plt.plot(x, y, color=&#x27;royalblue&#x27;, linewidth=2)
+plt.title(&#x27;Lissajous Curve (a=3, b=2, delta=pi/2)&#x27;)
+plt.axis(&#x27;equal&#x27;)
+plt.grid(True, alpha=0.3)
+plt.savefig(&#x27;out/lissajous_curve.png&#x27;, dpi=150, bbox_inches=&#x27;tight&#x27;)
+plt.close()
+
+# 3. 나비 곡선 (Butterfly Curve)
+t = np.linspace(0, 12*np.pi, 2000)
+r = np.exp(np.cos(t)) - 2*np.cos(4*t) - np.sin(t/12)**5
+x = r * np.cos(t)
+y = r * np.sin(t)
+
+plt.figure(figsize=(8, 8))
+plt.plot(x, y, color=&#x27;darkviolet&#x27;, linewidth=1.5)
+plt.title(&#x27;Butterfly Curve (Polar Transcendental)&#x27;)
+plt.axis(&#x27;equal&#x27;)
+plt.axis(&#x27;off&#x27;)
+plt.savefig(&#x27;out/butterfly_curve.png&#x27;, dpi=150, bbox_inches=&#x27;tight&#x27;)
+plt.close()
+
+print(&quot;수학적 곡선 시각화 3개 완료&quot;)
+print(&quot;파일 목록:&quot;)
+for f in sorted(os.listdir(&#x27;out&#x27;)):
+    print(f&quot;  out/{f}&quot;)
+</pre><pre>저장함: experiment1.py (1455자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 experiment1.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 0]
+수학적 곡선 시각화 3개 완료
+파일 목록:
+  out/butterfly_curve.png
+  out/heart_curve.png
+  out/lissajous_curve.png
+total 384
+drwxr-xr-x 2 runner runner   4096 Dec 26 12:24 .
+drwxr-xr-x 3 runner runner   4096 Dec 26 12:24 ..
+-rw-r--r-- 1 runner runner 200881 Dec 26 12:24 butterfly_curve.png
+-rw-r--r-- 1 runner runner  53283 Dec 26 12:24 heart_curve.png
+-rw-r--r-- 1 runner runner 122148 Dec 26 12:24 lissajous_curve.png
+</pre></details></html>
