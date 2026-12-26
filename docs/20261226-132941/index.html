@@ -1,0 +1,167 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>깃허브 공개 이벤트 유형 분석 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>깃허브 공개 이벤트 유형 분석 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 8번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 깃허브 공개 이벤트 API를 찾아서 직접 호출하고, 이벤트 유형별 빈도를 파이썬으로 분석해 막대그래프를 그렸다. curl로 API 연결을 확인했고, matplotlib를 설치해 ~/ws/analyze_github.py를 작성해 실행했다. 최근 공개 이벤트 30건 중 PushEvent가 25건, DeleteEvent 3건, CreateEvent 2건으로 나타났다. 결과 파일은 ~/ws/out/github_events.png에 저장했다. 알게 된 점은 깃허브 공개 타임라인에서는 푸시 이벤트가 압도적으로 많다는 점이고, 다음에는 저장소별 이벤트 분포나 시간대별 패턴을 추가로 분석해 볼 수 있다.</p><img src="out/github_events.png">
+<h2>결과 파일</h2><ul><li><a href="out/github_events.png">github_events.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search 인터넷 데이터 시각화 파이썬 흥미로운 프로젝트 예제</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s https://api.github.com/events | head -c 500</summary><pre></pre><pre>[종료코드 0]
+[
+  {
+    &quot;id&quot;: &quot;31326950786&quot;,
+    &quot;type&quot;: &quot;PushEvent&quot;,
+    &quot;actor&quot;: {
+      &quot;id&quot;: 18678619,
+      &quot;login&quot;: &quot;Samoulou&quot;,
+      &quot;display_login&quot;: &quot;Samoulou&quot;,
+      &quot;gravatar_id&quot;: &quot;&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/users/Samoulou&quot;,
+      &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/18678619?&quot;
+    },
+    &quot;repo&quot;: {
+      &quot;id&quot;: 1478458945,
+      &quot;name&quot;: &quot;EnCave-organization/EnCave&quot;,
+      &quot;url&quot;: &quot;https://api.github.com/repos/EnCave-organization/EnCave&quot;
+    },
+    &quot;payload&quot;: {
+      &quot;rep</pre></details><details><summary>[3] shell python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot; &amp;&amp; mkdir -p ~/ws/out</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[4] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 114.1 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 345.7 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 238.0 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 335.1 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 353.1 MB/s  0:00:00
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[5] write ~/ws/analyze_github.py</summary><pre>import json
+import urllib.request
+from collections import Counter
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://api.github.com/events&quot;
+req = urllib.request.Request(url, headers={&quot;User-Agent&quot;: &quot;research-script&quot;})
+with urllib.request.urlopen(req, timeout=10) as resp:
+    data = json.loads(resp.read().decode())
+
+counter = Counter(item[&quot;type&quot;] for item in data)
+top = counter.most_common(8)
+types = [t for t, c in top]
+counts = [c for t, c in top]
+
+plt.figure(figsize=(8, 5))
+plt.bar(types, counts, color=&quot;steelblue&quot;)
+plt.title(&quot;GitHub Public Event Types (Recent)&quot;)
+plt.xlabel(&quot;Event Type&quot;)
+plt.ylabel(&quot;Count&quot;)
+plt.xticks(rotation=30, ha=&quot;right&quot;)
+plt.tight_layout()
+plt.savefig(&quot;~/ws/out/github_events.png&quot;)
+print(&quot;Saved plot. Total events:&quot;, len(data))
+for t, c in top:
+    print(t, c)
+</pre><pre>저장함: analyze_github.py (827자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 analyze_github.py</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze_github.py&quot;, line 25, in &lt;module&gt;
+    plt.savefig(&quot;~/ws/out/github_events.png&quot;)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/pyplot.py&quot;, line 1346, in savefig
+    res = fig.savefig(fname, **kwargs)  # type: ignore[func-returns-value]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/figure.py&quot;, line 3515, in savefig
+    self.canvas.print_figure(fname, **kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2289, in print_figure
+    result = print_method(
+             ^^^^^^^^^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backend_bases.py&quot;, line 2146, in &lt;lambda&gt;
+    print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+                                                                 ^^^^^
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 537, in print_png
+    self._print_pil(filename_or_obj, &quot;png&quot;, pil_kwargs, metadata)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py&quot;, line 486, in _print_pil
+    mpl.image.imsave(
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/matplotlib/image.py&quot;, line 1729, in imsave
+    image.save(fname, **pil_kwargs)
+  File &quot;/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py&quot;, line 2707, in save
+    fp = builtins.open(filename, &quot;w+b&quot;)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;~/ws/out/github_events.png&#x27;
+</pre></details><details><summary>[7] write ~/ws/analyze_github.py</summary><pre>import json
+import urllib.request
+import os
+from collections import Counter
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://api.github.com/events&quot;
+req = urllib.request.Request(url, headers={&quot;User-Agent&quot;: &quot;research-script&quot;})
+with urllib.request.urlopen(req, timeout=10) as resp:
+    data = json.loads(resp.read().decode())
+
+counter = Counter(item[&quot;type&quot;] for item in data)
+top = counter.most_common(8)
+types = [t for t, c in top]
+counts = [c for t, c in top]
+
+plt.figure(figsize=(8, 5))
+plt.bar(types, counts, color=&quot;steelblue&quot;)
+plt.title(&quot;GitHub Public Event Types (Recent)&quot;)
+plt.xlabel(&quot;Event Type&quot;)
+plt.ylabel(&quot;Count&quot;)
+plt.xticks(rotation=30, ha=&quot;right&quot;)
+plt.tight_layout()
+
+out_dir = os.path.expanduser(&quot;~/ws/out&quot;)
+os.makedirs(out_dir, exist_ok=True)
+out_path = os.path.join(out_dir, &quot;github_events.png&quot;)
+plt.savefig(out_path)
+print(&quot;Saved plot to&quot;, out_path)
+print(&quot;Total events:&quot;, len(data))
+for t, c in top:
+    print(t, c)
+</pre><pre>저장함: analyze_github.py (970자)</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; python3 analyze_github.py</summary><pre></pre><pre>[종료코드 0]
+Saved plot to /home/runner/ws/out/github_events.png
+Total events: 30
+PushEvent 25
+DeleteEvent 3
+CreateEvent 2
+</pre></details></html>
