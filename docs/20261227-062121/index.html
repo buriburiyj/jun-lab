@@ -1,0 +1,95 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>로런즈 계통 나비 효과 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>로런즈 계통 나비 효과 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 7번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>위키백과 접속이 429 오류로 막혀 검색 대신 직접 로런즈 시스템(혼돈 이론의 대표 예시)을 파이썬으로 시뮬레이션했다. 초기 조건 z=1.05와 z=1.050001(차이 0.000001) 두 궤적을 4차 룩게-쿠타법으로 50시간 동안 추적했다. 결과 최대 궤적 간 거리 48.47, 최종 거리 35.63으로 미미한 초기 차이가 급격히 증폭되는 나비 효과를 확인했다. 3차원 인상도와 z-시간 그래프를 ~/ws/out/lorenz_attractor.png에 저장했다. 다음에는 로런즈 외에도 로지스틱 맵이나 혼돈의 분기도 같은 다른 혼돈 시스템을 실험해 볼 수 있다.</p><img src="out/lorenz_attractor.png">
+<h2>결과 파일</h2><ul><li><a href="out/lorenz_attractor.png">lorenz_attractor.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting python experiment ubuntu linux data visualization</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s -o /dev/null -w &quot;%{http_code}&quot; https://www.google.com</summary><pre></pre><pre>[종료코드 0]
+200</pre></details><details><summary>[3] fetch https://en.wikipedia.org/wiki/Lorenz_system</summary><pre></pre><pre>오류: HTTP Error 429: We suspect this request is automated: if so, please respect our robot policy (https://w.wiki/4wJS). If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)</pre></details><details><summary>[4] shell python3 --version &amp;&amp; python3 -c &quot;import matplotlib; print(&#x27;matplotlib&#x27;, matplotlib.__version__)&quot;</summary><pre></pre><pre>[종료코드 1]
+Python 3.12.16
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[5] shell pip install matplotlib --quiet</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[6] write ~/ws/lorenz_sim.py</summary><pre>import numpy as np
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+import os
+
+# Lorenz system parameters
+sigma = 10.0
+rho = 28.0
+beta = 8.0 / 3.0
+
+def lorenz_deriv(state, t):
+    x, y, z = state
+    dx = sigma * (y - x)
+    dy = x * (rho - z) - y
+    dz = x * y - beta * z
+    return np.array([dx, dy, dz])
+
+def rk4_step(f, state, t, dt):
+    k1 = f(state, t)
+    k2 = f(state + 0.5 * dt * k1, t + 0.5 * dt)
+    k3 = f(state + 0.5 * dt * k2, t + 0.5 * dt)
+    k4 = f(state + dt * k3, t + dt)
+    return state + (dt / 6.0) * (k1 + 2*k2 + 2*k3 + k4)
+
+# Simulation settings
+dt = 0.01
+T = 50.0
+n_steps = int(T / dt)
+
+# Two nearly identical initial conditions (butterfly effect demo)
+state1 = np.array([0.0, 1.0, 1.05])
+state2 = np.array([0.0, 1.0, 1.050001])
+
+traj1 = np.zeros((n_steps, 3))
+traj2 = np.zeros((n_steps, 3))
+times = np.zeros(n_steps)
+
+s1 = state1.copy()
+s2 = state2.copy()
+for i in range(n_steps):
+    traj1[i] = s1
+    traj2[i] = s2
+    times[i] = i * dt
+    s1 = rk4_step(lorenz_deriv, s1, times[i], dt)
+    s2 = rk4_step(lorenz_deriv, s2, times[i], dt)
+
+# Plot
+os.makedirs(&quot;out&quot;, exist_ok=True)
+
+fig = plt.figure(figsize=(12, 5))
+
+ax1 = fig.add_subplot(121, projection=&#x27;3d&#x27;)
+ax1.plot(traj1[:,0], traj1[:,1], traj1[:,2], lw=0.6, color=&#x27;tab:blue&#x27;, label=&#x27;IC z=1.05&#x27;)
+ax1.plot(traj2[:,0], traj2[:,1], traj2[:,2], lw=0.6, color=&#x27;tab:red&#x27;, label=&#x27;IC z=1.050001&#x27;)
+ax1.set_title(&quot;Lorenz Attractor (3D)&quot;)
+ax1.set_xlabel(&quot;X&quot;)
+ax1.set_ylabel(&quot;Y&quot;)
+ax1.set_zlabel(&quot;Z&quot;)
+ax1.legend(loc=&#x27;upper right&#x27;, fontsize=8)
+
+ax2 = fig.add_subplot(122)
+ax2.plot(times, traj1[:,2], lw=0.8, color=&#x27;tab:blue&#x27;, label=&#x27;z (IC 1.05)&#x27;)
+ax2.plot(times, traj2[:,2], lw=0.8, color=&#x27;tab:red&#x27;, label=&#x27;z (IC 1.050001)&#x27;)
+ax2.set_title(&quot;Z vs Time: Butterfly Effect&quot;)
+ax2.set_xlabel(&quot;Time&quot;)
+ax2.set_ylabel(&quot;Z&quot;)
+ax2.legend(fontsize=8)
+
+plt.tight_layout()
+plt.savefig(&quot;out/lorenz_attractor.png&quot;, dpi=150)
+print(&quot;Saved to out/lorenz_attractor.png&quot;)
+
+# Print divergence metric
+diff = np.linalg.norm(traj1 - traj2, axis=1)
+print(f&quot;Max trajectory separation: {diff.max():.6f}&quot;)
+print(f&quot;Final separation: {diff[-1]:.6f}&quot;)</pre><pre>저장함: lorenz_sim.py (2108자)</pre></details><details><summary>[7] shell cd ~/ws &amp;&amp; python3 lorenz_sim.py</summary><pre></pre><pre>[종료코드 0]
+Saved to out/lorenz_attractor.png
+Max trajectory separation: 48.472782
+Final separation: 35.628725
+</pre></details></html>
