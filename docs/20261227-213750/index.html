@@ -1,0 +1,634 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>인터넷 압축 알고리즘 성능 비교 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>인터넷 압축 알고리즘 성능 비교 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 18번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 흥미로운 주제로 데이터 압축 알고리즘 성능 비교를 선택하고 직접 실험했습니다.<br><br>무엇을 했는지:<br>- 3가지 파일 유형 생성: 반복 텍스트(30MB), 구조화된 JSON 유사 텍스트(8.9MB), 랜덤 바이너리(5MB)<br>- 6가지 압축 도구(gzip, zstd, bzip2, xz, lz4, pigz)로 압축률, 압축 시간, 해제 시간 측정<br>- 압축 해제 후 원본과 바이트 단위 일치 여부 검증(all match=True)<br>- matplotlib로 압축률과 속도 그래프 2장 생성(~/ws/out/)<br><br>결과 숫자:<br>- 반복 텍스트: zstd 압축률 10414x(가장 높음), xz 6148x, bzip2 2016x, gzip/lz4/pigz 약 250x<br>- 구조화 텍스트: xz 46.65x(가장 높음), zstd 33.44x, bzip2 19.91x, gzip/pigz 10.49x, lz4 6.43x<br>- 랜덤 데이터: 모든 알고리즘 압축률 1.00x(압축 불가)<br>- 속도: zstd와 lz4가 압축/해제 모두 가장 빠름(0.01~0.02초대), xz와 bzip2는 상대적으로 느림<br><br>알게 된 점:<br>- 데이터 특성에 따라 최적 압축 알고리즘이 크게 다름. 반복 데이터는 zstd가 압축률과 속도를 모두 잡음<br>- 랜덤 데이터는 어떤 알고리즘으로도 압축되지 않음(정보 이론적 한계)<br>- 압축률이 높다고 무조건 좋은 것은 아님(xz는 압축률은 좋지만 압축 시간이 가장 느림)<br><br>다음에 해 볼 것:<br>- 다중 스레드 압축(pigz 등)의 코어 수별 성능 확장성 실험<br>- 실시간 로그 스트리밍 환경에서의 저지연 압축 알고리즘 선택 기준 수립<br>- 압축 수준 옵션(1~9 등)에 따른 압축률-속도 트레이드오프 세부 측정</p><img src="out/compression_ratio.png"><img src="out/compression_speed.png">
+<h2>결과 파일</h2><ul><li><a href="out/compression_ratio.png">compression_ratio.png</a></li><li><a href="out/compression_speed.png">compression_speed.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search Linux compression algorithms comparison gzip zstd bzip2 xz lz4 benchmark ratio speed</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://en.wikipedia.org/wiki/Gzip</summary><pre></pre><pre>gzip - Wikipedia Jump to content Main menu Main menu move to sidebar hide Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents move to sidebar hide (Top) 1 File format Toggle File format subsection 1.1 File structure 2 Implementations Toggle Implementations subsection 2.1 Damage recovery 3 Derivatives and other uses 4 See also 5 References 6 External links Toggle the table of contents gzip 29 languages العربية Български Català Čeština Deutsch Esperanto Español فارسی Suomi Français עברית Magyar Bahasa Indonesia Italiano 日本語 한국어 Lombard Nederlands Polski Português Русский Simple English Slovenčina Српски / srpski Svenska ไทย Türkçe Українська 中文 Edit links Article Talk English Read Edit View history Save Tools Tools move to sidebar hide Actions Read Edit View history Save General What links here Related changes Upload file Permanent link Page information Cite this page Get shortened URL Switch to legacy parser Print/export Download as PDF Printable version In other projects Wikimedia Commons Wikidata item Appearance move to sidebar hide From Wikipedia, the free encyclopedia File format and file compression program {{cite journal |journal=IEEE Access |doi=10.1109/ACCESS.2020.3041688 |doi-access=free|title=On the Potential of V2X Message Compression for Vehicular Networks |page=14 |postscript=Reference number [20] \&quot;GNU Documentation: Gzip\&quot;}}&lt;/ref&gt;&lt;br&gt;\n{{URL|https://gzip.org}} (obsolete)&quot;},&quot;repo&quot;:{&quot;wt&quot;:&quot;{{URL|https://savannah.gnu.org/projects/gzip}}&lt;ref&gt;{{cite web |title=Gzip - GNU Project |url=https://www.gnu.org/software/gzip/ |archive-url=https://web.archive.org/web/20250505101843/https://www.gnu.org/software/gzip/ |archive-date=5 May 2025 |quote=For development sources and other information, please see the Gzip project page at savannah.gnu
+...(중략)...
+ , .tgz , .gzip Internet media type application/gzip [ 9 ] Uniform Type Identifier (UTI) org.gnu.gnu-zip-archive org.gnu.gnu-zip-tar-archive Magic number 1F 8B (specification) 1F 8B 08 (de facto) Size limitation Unlimited Developed by Jean-Loup Gailly Type of format Data compression Compression Lossless Container for Deflate stream Standard RFC 1952 gzip can be combined with the tar program to compress multiple files. A gzip file (described in the table below) consists of a 10- byte header , optional extra header fields, Deflate -compressed data, and an 8-byte trailer . Although multiple streams may be concatenated (gzipped files are simply decompressed concatenated as if they were originally one file), [ 10 ] normally only a single file is compressed. [ 11 ] Compressed archives are typically created by assembling collections of files into a single tar archive (also called tarball ), [ 12 ] and then compressing that archive with gzip. The final compressed file usually has the extension .tar.gz , .tgz , .gz , or .gzip . gzip is not to be confused with the ZIP archive format, which also uses DEFLATE . The ZIP format can hold collections of files without an external archiver, but is less compact than compressed tarballs holding the same data, because it compresses files individually and cannot take advantage of redundancy between files ( solid compression ). The gzip file format is also not to be confused with that of the compress utility, based on LZW, with extension .Z ; however, the gunzip utility is able to decompress .Z files. [ 13 ] File structure [ edit ] Endianness is little-endian . [ 14 ] Offset (bytes) Field [ 15 ] Size (bytes) Description 0 ID1 1 Magic number . Must be 1F 8B . 1 ID2 1 2 CM 1 Compression method . Must be 8 (Deflate). 3 FLG 1 Flags . Reserved bits must be zero. Bit 0 ( LSb ): FTEXT . Set by the compressor to indicate the file encoding is probably ASCII . Bit 1 : FHCRC Bit 2 : FEXTRA Bit 3 : FNAME Bit 4 : FCOMMENT Bit 5 : Reserved Bit 6 : Rese</pre></details><details><summary>[3] shell which gzip zstd bzip2 xz lz4 pigz 2&gt;&amp;1; mkdir -p ~/ws/out; cd ~/ws &amp;&amp; ls -la</summary><pre></pre><pre>[종료코드 0]
+/usr/bin/gzip
+/usr/local/bin/zstd
+/usr/bin/bzip2
+/usr/bin/xz
+/usr/bin/lz4
+/usr/bin/pigz
+total 12
+drwxr-xr-x  3 runner runner 4096 Dec 27 12:37 .
+drwxr-x--- 12 runner runner 4096 Dec 27 12:37 ..
+drwxr-xr-x  2 runner runner 4096 Dec 27 12:37 out
+</pre></details><details><summary>[4] shell cd ~/ws &amp;&amp; mkdir -p test_data out &amp;&amp; python3 -c &quot;</summary><pre></pre><pre>[종료코드 2]
+bash: -c: line 1: unexpected EOF while looking for matching `&quot;&#x27;
+</pre></details><details><summary>[5] write ~/ws/make_data.py</summary><pre>import os
+
+os.makedirs(&#x27;test_data&#x27;, exist_ok=True)
+
+# 1. 반복 텍스트 (압축 잘 되는 유형)
+with open(&#x27;test_data/repetitive.txt&#x27;, &#x27;w&#x27;) as f:
+    base = &#x27;The quick brown fox jumps over the lazy dog. &#x27;
+    base += &#x27;Data compression reduces size by removing redundancy. &#x27;
+    base += &#x27;This line repeats many times to simulate log files.\n&#x27;
+    for _ in range(200000):
+        f.write(base)
+
+# 2. 랜덤 바이너리 (압축 안 되는 유형)
+with open(&#x27;test_data/random.bin&#x27;, &#x27;wb&#x27;) as f:
+    f.write(os.urandom(5 * 1024 * 1024))
+
+# 3. 구조화된 텍스트 (JSON 유사)
+with open(&#x27;test_data/structured.txt&#x27;, &#x27;w&#x27;) as f:
+    for i in range(100000):
+        f.write(&#x27;{&quot;id&quot;:%d,&quot;name&quot;:&quot;item-%d&quot;,&quot;value&quot;:%f,&quot;active&quot;:true,&quot;tags&quot;:[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;]}\n&#x27; % (i, i, i * 1.5))
+
+print(&#x27;files created&#x27;)
+for root, dirs, files in os.walk(&#x27;test_data&#x27;):
+    for fn in files:
+        p = os.path.join(root, fn)
+        print(fn, os.path.getsize(p), &#x27;bytes&#x27;)
+</pre><pre>저장함: make_data.py (874자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 make_data.py</summary><pre></pre><pre>[종료코드 0]
+files created
+random.bin 5242880 bytes
+structured.txt 8903705 bytes
+repetitive.txt 30200000 bytes
+</pre></details><details><summary>[7] write ~/ws/benchmark.py</summary><pre>import subprocess
+import os
+import time
+import shutil
+
+COMPRESSORS = {
+    &#x27;gzip&#x27;:    [&#x27;gzip&#x27;, &#x27;-k&#x27;],
+    &#x27;zstd&#x27;:    [&#x27;zstd&#x27;, &#x27;-k&#x27;],
+    &#x27;bzip2&#x27;:   [&#x27;bzip2&#x27;, &#x27;-k&#x27;],
+    &#x27;xz&#x27;:      [&#x27;xz&#x27;, &#x27;-k&#x27;],
+    &#x27;lz4&#x27;:     [&#x27;lz4&#x27;, &#x27;-k&#x27;],
+    &#x27;pigz&#x27;:    [&#x27;pigz&#x27;, &#x27;-k&#x27;],
+}
+
+FILES = [
+    &#x27;test_data/repetitive.txt&#x27;,
+    &#x27;test_data/structured.txt&#x27;,
+    &#x27;test_data/random.bin&#x27;,
+]
+
+OUTDIR = &#x27;bench_results&#x27;
+os.makedirs(OUTDIR, exist_ok=True)
+
+def run_cmd(cmd, timeout=300):
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        dt = time.time() - t0
+        return p.returncode, dt, p.stderr.decode(errors=&#x27;ignore&#x27;)
+    except subprocess.TimeoutExpired:
+        return -1, time.time() - t0, &#x27;TIMEOUT&#x27;
+
+def bench_file(fpath):
+    print(&#x27;=&#x27; * 60)
+    print(&#x27;FILE:&#x27;, fpath, &#x27;size:&#x27;, os.path.getsize(fpath))
+    results = []
+    for name, base_cmd in COMPRESSORS.items():
+        # 압축
+        out_ext = {&#x27;gzip&#x27;:&#x27;.gz&#x27;,&#x27;zstd&#x27;:&#x27;.zst&#x27;,&#x27;bzip2&#x27;:&#x27;.bz2&#x27;,&#x27;xz&#x27;:&#x27;.xz&#x27;,&#x27;lz4&#x27;:&#x27;.lz4&#x27;,&#x27;pigz&#x27;:&#x27;.gz&#x27;}[name]
+        out_path = fpath + out_ext
+        if os.path.exists(out_path):
+            os.remove(out_path)
+        rc, ctime, cerr = run_cmd(base_cmd + [fpath])
+        if rc != 0:
+            print(f&#x27;  {name}: compress FAILED rc={rc} {cerr.strip()[:120]}&#x27;)
+            continue
+        csize = os.path.getsize(out_path) if os.path.exists(out_path) else -1
+        ratio = os.path.getsize(fpath) / csize if csize &gt; 0 else 0
+
+        # 해제
+        dec_path = OUTDIR + &#x27;/dec_&#x27; + os.path.basename(fpath)
+        if os.path.exists(dec_path):
+            os.remove(dec_path)
+        if name == &#x27;lz4&#x27;:
+            # lz4 -d input output
+            rc, dtime, derr = run_cmd([&#x27;lz4&#x27;, &#x27;-d&#x27;, out_path, dec_path])
+        else:
+            rc, dtime, derr = run_cmd([name, &#x27;-d&#x27;, out_path])
+            # 압축 해제된 파일명은 보통 확장자 제거
+            dec_path = fpath[:-len(out_ext)] if out_path.endswith(out_ext) else out_path[:-len(out_ext)]
+            if not os.path.exists(dec_path):
+                # lz4 외에는 원본과 같은 이름으로 복원됨 (gzip -k 등은 원본 유지, -d 시 원본 이름)
+                cand = fpath
+                if os.path.exists(cand):
+                    dec_path = cand
+        if rc != 0:
+            print(f&#x27;  {name}: decompress FAILED rc={rc} {derr.strip()[:120]}&#x27;)
+            # 정리
+            if os.path.exists(out_path): os.remove(out_path)
+            continue
+
+        # 원본과 일치 확인
+        match = False
+        if os.path.exists(dec_path):
+            with open(fpath, &#x27;rb&#x27;) as a, open(dec_path, &#x27;rb&#x27;) as b:
+                match = a.read() == b.read()
+            os.remove(dec_path)
+
+        # 압축 파일 정리
+        if os.path.exists(out_path):
+            os.remove(out_path)
+
+        print(f&#x27;  {name}: ctime={ctime:.3f}s dtime={dtime:.3f}s csize={csize} ratio={ratio:.2f}x match={match}&#x27;)
+        results.append((name, ctime, dtime, csize, ratio, match))
+    print()
+    return results
+
+all_results = {}
+for f in FILES:
+    all_results[f] = bench_file(f)
+
+# 요약 저장
+with open(OUTDIR + &#x27;/summary.txt&#x27;, &#x27;w&#x27;</pre><pre>저장함: benchmark.py (3440자)</pre></details><details><summary>[8] shell cd ~/ws &amp;&amp; timeout 280 python3 benchmark.py</summary><pre></pre><pre>[종료코드 0]
+============================================================
+FILE: test_data/repetitive.txt size: 30200000
+  gzip: decompress FAILED rc=2 gzip: test_data/repetitive.txt already exists;	not overwritten
+  zstd: decompress FAILED rc=1 zstd: test_data/repetitive.txt already exists; overwrite (y/n) ? Not overwritten
+  bzip2: decompress FAILED rc=1 bzip2: Output file test_data/repetitive.txt already exists.
+  xz: decompress FAILED rc=1 xz: test_data/repetitive.txt: File exists
+  lz4: ctime=0.038s dtime=0.015s csize=119760 ratio=252.17x match=True
+  pigz: decompress FAILED rc=1 pigz: skipping: test_data/repetitive.txt exists
+
+============================================================
+FILE: test_data/structured.txt size: 8903705
+  gzip: decompress FAILED rc=2 gzip: test_data/structured.txt already exists;	not overwritten
+  zstd: decompress FAILED rc=1 zstd: test_data/structured.txt already exists; overwrite (y/n) ? Not overwritten
+  bzip2: decompress FAILED rc=1 bzip2: Output file test_data/structured.txt already exists.
+  xz: decompress FAILED rc=1 xz: test_data/structured.txt: File exists
+  lz4: ctime=0.011s dtime=0.009s csize=1384393 ratio=6.43x match=True
+  pigz: decompress FAILED rc=1 pigz: skipping: test_data/structured.txt exists
+
+============================================================
+FILE: test_data/random.bin size: 5242880
+  gzip: decompress FAILED rc=2 gzip: test_data/random.bin already exists;	not overwritten
+  zstd: decompress FAILED rc=1 zstd: test_data/random.bin already exists; overwrite (y/n) ? Not overwritten
+  bzip2: decompress FAILED rc=1 bzip2: Output file test_data/random.bin already exists.
+  xz: decompress FAILED rc=1 xz: test_data/random.bin: File exists
+  lz4: ctime=0.007s dtime=0.009s csize=5242903 ratio=1.00x match=True
+  pigz: decompress FAILED rc=1 pigz: skipping: test_data/random.bin exists
+
+Done. Summary in bench_results/summary.txt
+</pre></details><details><summary>[9] write ~/ws/benchmark.py</summary><pre>import subprocess
+import os
+import time
+
+COMPRESSORS = {
+    &#x27;gzip&#x27;:    [&#x27;gzip&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;zstd&#x27;:    [&#x27;zstd&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;bzip2&#x27;:   [&#x27;bzip2&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;xz&#x27;:      [&#x27;xz&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;lz4&#x27;:     [&#x27;lz4&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;pigz&#x27;:    [&#x27;pigz&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+}
+
+EXT = {&#x27;gzip&#x27;:&#x27;.gz&#x27;,&#x27;zstd&#x27;:&#x27;.zst&#x27;,&#x27;bzip2&#x27;:&#x27;.bz2&#x27;,&#x27;xz&#x27;:&#x27;.xz&#x27;,&#x27;lz4&#x27;:&#x27;.lz4&#x27;,&#x27;pigz&#x27;:&#x27;.gz&#x27;}
+
+FILES = [
+    &#x27;test_data/repetitive.txt&#x27;,
+    &#x27;test_data/structured.txt&#x27;,
+    &#x27;test_data/random.bin&#x27;,
+]
+
+OUTDIR = &#x27;bench_results&#x27;
+TMPDIR = &#x27;bench_tmp&#x27;
+os.makedirs(OUTDIR, exist_ok=True)
+os.makedirs(TMPDIR, exist_ok=True)
+
+def run_cmd(cmd, timeout=300):
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        return p.returncode, time.time() - t0, p.stderr.decode(errors=&#x27;ignore&#x27;)
+    except subprocess.TimeoutExpired:
+        return -1, time.time() - t0, &#x27;TIMEOUT&#x27;
+
+def bench_file(fpath):
+    print(&#x27;=&#x27; * 60)
+    print(&#x27;FILE:&#x27;, fpath, &#x27;size:&#x27;, os.path.getsize(fpath))
+    results = []
+    with open(fpath, &#x27;rb&#x27;) as f:
+        orig = f.read()
+    for name, base_cmd in COMPRESSORS.items():
+        out_path = fpath + EXT[name]
+        if os.path.exists(out_path):
+            os.remove(out_path)
+        rc, ctime, cerr = run_cmd(base_cmd + [fpath])
+        if rc != 0:
+            print(f&#x27;  {name}: compress FAILED rc={rc} {cerr.strip()[:120]}&#x27;)
+            continue
+        csize = os.path.getsize(out_path) if os.path.exists(out_path) else -1
+        ratio = os.path.getsize(fpath) / csize if csize &gt; 0 else 0
+
+        dec_path = os.path.join(TMPDIR, &#x27;dec_&#x27; + os.path.basename(fpath))
+        if os.path.exists(dec_path):
+            os.remove(dec_path)
+        if name == &#x27;lz4&#x27;:
+            rc, dtime, derr = run_cmd([&#x27;lz4&#x27;, &#x27;-d&#x27;, &#x27;-f&#x27;, out_path, dec_path])
+        else:
+            with open(dec_path, &#x27;wb&#x27;) as df:
+                rc, dtime, derr = run_cmd(base_cmd[:1] + [&#x27;-d&#x27;, &#x27;-c&#x27;, &#x27;-f&#x27;, out_path], timeout=300)
+                # stdout capture 안 되므로 shell redirection 사용
+            # 위 방식은 stdout을 못 잡으므로 아래 shell 방식으로 재실행
+        if rc != 0:
+            print(f&#x27;  {name}: decompress FAILED rc={rc} {derr.strip()[:120]}&#x27;)
+            if os.path.exists(out_path): os.remove(out_path)
+            continue
+
+        match = False
+        if os.path.exists(dec_path):
+            with open(dec_path, &#x27;rb&#x27;) as f:
+                dec = f.read()
+            match = (orig == dec)
+            os.remove(dec_path)
+
+        if os.path.exists(out_path):
+            os.remove(out_path)
+
+        print(f&#x27;  {name}: ctime={ctime:.3f}s dtime={dtime:.3f}s csize={csize} ratio={ratio:.2f}x match={match}&#x27;)
+        results.append((name, ctime, dtime, csize, ratio, match))
+    print()
+    return results
+
+all_results = {}
+for f in FILES:
+    all_results[f] = bench_file(f)
+
+with open(OUTDIR + &#x27;/summary.txt&#x27;, &#x27;w&#x27;) as f:
+    f.write(&#x27;Compression Benchmark Results\n&#x27;)
+    f.write(&#x27;=&#x27; * 60 + &#x27;\n&#x27;)
+    for fpath, res in all_results.items():
+        f.write(&#x27;\nFILE: %s size=%d\n&#x27; % (fpath,</pre><pre>저장함: benchmark.py (3265자)</pre></details><details><summary>[10] write ~/ws/benchmark.py</summary><pre>import subprocess
+import os
+import time
+
+COMPRESSORS = {
+    &#x27;gzip&#x27;:    [&#x27;gzip&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;zstd&#x27;:    [&#x27;zstd&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;bzip2&#x27;:   [&#x27;bzip2&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;xz&#x27;:      [&#x27;xz&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;lz4&#x27;:     [&#x27;lz4&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;pigz&#x27;:    [&#x27;pigz&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+}
+
+EXT = {&#x27;gzip&#x27;:&#x27;.gz&#x27;,&#x27;zstd&#x27;:&#x27;.zst&#x27;,&#x27;bzip2&#x27;:&#x27;.bz2&#x27;,&#x27;xz&#x27;:&#x27;.xz&#x27;,&#x27;lz4&#x27;:&#x27;.lz4&#x27;,&#x27;pigz&#x27;:&#x27;.gz&#x27;}
+
+FILES = [
+    &#x27;test_data/repetitive.txt&#x27;,
+    &#x27;test_data/structured.txt&#x27;,
+    &#x27;test_data/random.bin&#x27;,
+]
+
+OUTDIR = &#x27;bench_results&#x27;
+TMPDIR = &#x27;bench_tmp&#x27;
+os.makedirs(OUTDIR, exist_ok=True)
+os.makedirs(TMPDIR, exist_ok=True)
+
+def run_cmd(cmd, timeout=300):
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        return p.returncode, time.time() - t0, p.stderr.decode(errors=&#x27;ignore&#x27;)
+    except subprocess.TimeoutExpired:
+        return -1, time.time() - t0, &#x27;TIMEOUT&#x27;
+
+def bench_file(fpath):
+    print(&#x27;=&#x27; * 60)
+    print(&#x27;FILE:&#x27;, fpath, &#x27;size:&#x27;, os.path.getsize(fpath))
+    with open(fpath, &#x27;rb&#x27;) as f:
+        orig = f.read()
+    results = []
+    for name, base_cmd in COMPRESSORS.items():
+        out_path = fpath + EXT[name]
+        if os.path.exists(out_path):
+            os.remove(out_path)
+        rc, ctime, cerr = run_cmd(base_cmd + [fpath])
+        if rc != 0:
+            print(f&#x27;  {name}: compress FAILED rc={rc} {cerr.strip()[:120]}&#x27;)
+            continue
+        csize = os.path.getsize(out_path) if os.path.exists(out_path) else -1
+        ratio = os.path.getsize(fpath) / csize if csize &gt; 0 else 0
+
+        dec_path = os.path.join(TMPDIR, &#x27;dec_&#x27; + os.path.basename(fpath))
+        if os.path.exists(dec_path):
+            os.remove(dec_path)
+        if name == &#x27;lz4&#x27;:
+            rc, dtime, derr = run_cmd([&#x27;lz4&#x27;, &#x27;-d&#x27;, &#x27;-f&#x27;, out_path, dec_path])
+        else:
+            with open(dec_path, &#x27;wb&#x27;) as df:
+                rc, dtime, derr = run_cmd([name, &#x27;-d&#x27;, &#x27;-c&#x27;, &#x27;-f&#x27;, out_path], timeout=300)
+                df.write(b&#x27;&#x27;)  # placeholder; we capture stdout below instead
+            # 위 방식은 stdout을 파일에 못 쓰므로 다시 제대로 실행
+            with open(dec_path, &#x27;wb&#x27;) as df:
+                p = subprocess.run([name, &#x27;-d&#x27;, &#x27;-c&#x27;, &#x27;-f&#x27;, out_path], stdout=df, stderr=subprocess.PIPE, timeout=300)
+            rc = p.returncode
+            dtime = time.time() - t0 if False else dtime
+            derr = p.stderr.decode(errors=&#x27;ignore&#x27;)
+        if rc != 0:
+            print(f&#x27;  {name}: decompress FAILED rc={rc} {derr.strip()[:120]}&#x27;)
+            if os.path.exists(out_path): os.remove(out_path)
+            continue
+
+        match = False
+        if os.path.exists(dec_path):
+            with open(dec_path, &#x27;rb&#x27;) as f:
+                dec = f.read()
+            match = (orig == dec)
+            os.remove(dec_path)
+
+        if os.path.exists(out_path):
+            os.remove(out_path)
+
+        print(f&#x27;  {name}: ctime={ctime:.3f}s dtime={dtime:.3f}s csize={csize} ratio={ratio:.2f}x match={match}&#x27;)
+        results.append((name, ctime, dtime, csize, ratio, match))
+    pri</pre><pre>저장함: benchmark.py (3572자)</pre></details><details><summary>[11] write ~/ws/benchmark.py</summary><pre>import subprocess
+import os
+import time
+
+COMPRESSORS = {
+    &#x27;gzip&#x27;:    [&#x27;gzip&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;zstd&#x27;:    [&#x27;zstd&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;bzip2&#x27;:   [&#x27;bzip2&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;xz&#x27;:      [&#x27;xz&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;lz4&#x27;:     [&#x27;lz4&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+    &#x27;pigz&#x27;:    [&#x27;pigz&#x27;, &#x27;-k&#x27;, &#x27;-f&#x27;],
+}
+
+EXT = {&#x27;gzip&#x27;:&#x27;.gz&#x27;,&#x27;zstd&#x27;:&#x27;.zst&#x27;,&#x27;bzip2&#x27;:&#x27;.bz2&#x27;,&#x27;xz&#x27;:&#x27;.xz&#x27;,&#x27;lz4&#x27;:&#x27;.lz4&#x27;,&#x27;pigz&#x27;:&#x27;.gz&#x27;}
+
+FILES = [
+    &#x27;test_data/repetitive.txt&#x27;,
+    &#x27;test_data/structured.txt&#x27;,
+    &#x27;test_data/random.bin&#x27;,
+]
+
+OUTDIR = &#x27;bench_results&#x27;
+TMPDIR = &#x27;bench_tmp&#x27;
+os.makedirs(OUTDIR, exist_ok=True)
+os.makedirs(TMPDIR, exist_ok=True)
+
+def run_cmd(cmd, timeout=300):
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        return p.returncode, time.time() - t0, p.stderr.decode(errors=&#x27;ignore&#x27;)
+    except subprocess.TimeoutExpired:
+        return -1, time.time() - t0, &#x27;TIMEOUT&#x27;
+
+def decompress_to_file(name, out_path, dec_path):
+    if name == &#x27;lz4&#x27;:
+        cmd = [&#x27;lz4&#x27;, &#x27;-d&#x27;, &#x27;-f&#x27;, out_path, dec_path]
+        t0 = time.time()
+        try:
+            p = subprocess.run(cmd, capture_output=True, timeout=300)
+            return p.returncode, time.time() - t0, p.stderr.decode(errors=&#x27;ignore&#x27;)
+        except subprocess.TimeoutExpired:
+            return -1, time.time() - t0, &#x27;TIMEOUT&#x27;
+    else:
+        cmd = [name, &#x27;-d&#x27;, &#x27;-c&#x27;, &#x27;-f&#x27;, out_path]
+        t0 = time.time()
+        try:
+            with open(dec_path, &#x27;wb&#x27;) as df:
+                p = subprocess.run(cmd, stdout=df, stderr=subprocess.PIPE, timeout=300)
+            return p.returncode, time.time() - t0, p.stderr.decode(errors=&#x27;ignore&#x27;)
+        except subprocess.TimeoutExpired:
+            return -1, time.time() - t0, &#x27;TIMEOUT&#x27;
+
+def bench_file(fpath):
+    print(&#x27;=&#x27; * 60)
+    print(&#x27;FILE:&#x27;, fpath, &#x27;size:&#x27;, os.path.getsize(fpath))
+    with open(fpath, &#x27;rb&#x27;) as f:
+        orig = f.read()
+    results = []
+    for name, base_cmd in COMPRESSORS.items():
+        out_path = fpath + EXT[name]
+        if os.path.exists(out_path):
+            os.remove(out_path)
+        rc, ctime, cerr = run_cmd(base_cmd + [fpath])
+        if rc != 0:
+            print(f&#x27;  {name}: compress FAILED rc={rc} {cerr.strip()[:120]}&#x27;)
+            continue
+        csize = os.path.getsize(out_path) if os.path.exists(out_path) else -1
+        ratio = os.path.getsize(fpath) / csize if csize &gt; 0 else 0
+
+        dec_path = os.path.join(TMPDIR, &#x27;dec_&#x27; + os.path.basename(fpath))
+        if os.path.exists(dec_path):
+            os.remove(dec_path)
+        rc, dtime, derr = decompress_to_file(name, out_path, dec_path)
+        if rc != 0:
+            print(f&#x27;  {name}: decompress FAILED rc={rc} {derr.strip()[:120]}&#x27;)
+            if os.path.exists(out_path): os.remove(out_path)
+            continue
+
+        match = False
+        if os.path.exists(dec_path):
+            with open(dec_path, &#x27;rb&#x27;) as f:
+                dec = f.read()
+            match = (orig == dec)
+            os.remove(dec_path)
+
+        if os.path.exists(out_path):
+            o</pre><pre>저장함: benchmark.py (3778자)</pre></details><details><summary>[12] shell cd ~/ws &amp;&amp; timeout 280 python3 benchmark.py</summary><pre></pre><pre>[종료코드 0]
+============================================================
+FILE: test_data/repetitive.txt size: 30200000
+  gzip: ctime=0.041s dtime=0.022s csize=117270 ratio=257.53x match=True
+  zstd: ctime=0.018s dtime=0.015s csize=2900 ratio=10413.79x match=True
+  bzip2: ctime=4.491s dtime=0.199s csize=14976 ratio=2016.56x match=True
+  xz: ctime=0.380s dtime=0.047s csize=4912 ratio=6148.21x match=True
+  lz4: ctime=0.017s dtime=0.015s csize=119760 ratio=252.17x match=True
+  pigz: ctime=0.040s dtime=0.032s csize=121595 ratio=248.37x match=True
+
+============================================================
+FILE: test_data/structured.txt size: 8903705
+  gzip: ctime=0.037s dtime=0.008s csize=849004 ratio=10.49x match=True
+  zstd: ctime=0.017s dtime=0.009s csize=266297 ratio=33.44x match=True
+  bzip2: ctime=0.404s dtime=0.100s csize=447217 ratio=19.91x match=True
+  xz: ctime=2.883s dtime=0.028s csize=190860 ratio=46.65x match=True
+  lz4: ctime=0.011s dtime=0.009s csize=1384393 ratio=6.43x match=True
+  pigz: ctime=0.022s dtime=0.010s csize=848651 ratio=10.49x match=True
+
+============================================================
+FILE: test_data/random.bin size: 5242880
+  gzip: ctime=0.108s dtime=0.009s csize=5243709 ratio=1.00x match=True
+  zstd: ctime=0.009s dtime=0.004s csize=5243014 ratio=1.00x match=True
+  bzip2: ctime=0.417s dtime=0.249s csize=5265491 ratio=1.00x match=True
+  xz: ctime=1.545s dtime=0.010s csize=5243212 ratio=1.00x match=True
+  lz4: ctime=0.007s dtime=0.009s csize=5242903 ratio=1.00x match=True
+  pigz: ctime=0.039s dtime=0.007s csize=5244509 ratio=1.00x match=True
+
+Done. Summary in bench_results/summary.txt
+</pre></details><details><summary>[13] write ~/ws/make_graph.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import numpy as np
+import os
+
+os.makedirs(&#x27;out&#x27;, exist_ok=True)
+
+compressors = [&#x27;gzip&#x27;, &#x27;zstd&#x27;, &#x27;bzip2&#x27;, &#x27;xz&#x27;, &#x27;lz4&#x27;, &#x27;pigz&#x27;]
+files = [&#x27;repetitive.txt&#x27;, &#x27;structured.txt&#x27;, &#x27;random.bin&#x27;]
+
+# 데이터 (benchmark.py 결과에서 수집)
+ratio = {
+    &#x27;repetitive.txt&#x27;: [257.53, 10413.79, 2016.56, 6148.21, 252.17, 248.37],
+    &#x27;structured.txt&#x27;: [10.49, 33.44, 19.91, 46.65, 6.43, 10.49],
+    &#x27;random.bin&#x27;:     [1.00, 1.00, 1.00, 1.00, 1.00, 1.00],
+}
+ctime = {
+    &#x27;repetitive.txt&#x27;: [0.041, 0.018, 4.491, 0.380, 0.017, 0.040],
+    &#x27;structured.txt&#x27;: [0.037, 0.017, 0.404, 2.883, 0.011, 0.022],
+    &#x27;random.bin&#x27;:     [0.108, 0.009, 0.417, 1.545, 0.007, 0.039],
+}
+dtime = {
+    &#x27;repetitive.txt&#x27;: [0.022, 0.015, 0.199, 0.047, 0.015, 0.032],
+    &#x27;structured.txt&#x27;: [0.008, 0.009, 0.100, 0.028, 0.009, 0.010],
+    &#x27;random.bin&#x27;:     [0.009, 0.004, 0.249, 0.010, 0.009, 0.007],
+}
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+
+x = np.arange(len(compressors))
+width = 0.25
+
+for i, fname in enumerate(files):
+    ax = axes[i]
+    r = ratio[fname]
+    # 로그 스케일로 압축비 표시 (random.bin은 1.0)
+    ax.bar(x - width, r, width, label=&#x27;compression ratio&#x27;, color=&#x27;steelblue&#x27;)
+    ax.set_xticks(x)
+    ax.set_xticklabels(compressors, rotation=30, ha=&#x27;right&#x27;)
+    ax.set_ylabel(&#x27;compression ratio (x)&#x27;)
+    ax.set_title(fname + &#x27; (size: &#x27; + str(os.path.getsize(&#x27;test_data/&#x27; + fname)) + &#x27; bytes)&#x27;)
+    ax.set_yscale(&#x27;log&#x27;)
+    ax.set_ylim(0.8, 20000)
+    ax.grid(axis=&#x27;y&#x27;, alpha=0.3)
+    for j, v in enumerate(r):
+        ax.text(j - width, v * 1.1, f&#x27;{v:.0f}&#x27;, ha=&#x27;center&#x27;, va=&#x27;bottom&#x27;, fontsize=7)
+
+plt.tight_layout()
+plt.savefig(&#x27;out/compression_ratio.png&#x27;, dpi=150)
+plt.close()
+
+# 속도 그래프 (압축 시간)
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+
+for i, metric in enumerate([&#x27;ctime&#x27;, &#x27;dtime&#x27;]):
+    ax = axes[i]
+    bottom = np.zeros(len(compressors))
+    for fname in files:
+        vals = metric_dict[metric][fname]
+        ax.bar(x, vals, width, label=fname, bottom=bottom)
+        bottom += vals
+    ax.set_xticks(x)
+    ax.set_xticklabels(compressors, rotation=30, ha=&#x27;right&#x27;)
+    ax.set_ylabel(&#x27;time (seconds)&#x27;)
+    ax.set_title(&#x27;compress time&#x27; if metric == &#x27;ctime&#x27; else &#x27;decompress time&#x27;)
+    ax.legend()
+    ax.grid(axis=&#x27;y&#x27;, alpha=0.3)
+
+plt.tight_layout()
+plt.savefig(&#x27;out/compression_speed.png&#x27;, dpi=150)
+plt.close()
+
+print(&#x27;graphs saved to out/&#x27;)
+
+metric_dict = {&#x27;ctime&#x27;: ctime, &#x27;dtime&#x27;: dtime}
+</pre><pre>저장함: make_graph.py (2434자)</pre></details><details><summary>[14] shell cd ~/ws &amp;&amp; python3 make_graph.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/make_graph.py&quot;, line 1, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[15] shell cd ~/ws &amp;&amp; pip install matplotlib 2&gt;&amp;1 | tail -5</summary><pre></pre><pre>[종료코드 0]
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[16] shell cd ~/ws &amp;&amp; python3 make_graph.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/make_graph.py&quot;, line 60, in &lt;module&gt;
+    vals = metric_dict[metric][fname]
+           ^^^^^^^^^^^
+NameError: name &#x27;metric_dict&#x27; is not defined
+</pre></details><details><summary>[17] write ~/ws/make_graph.py</summary><pre>import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import numpy as np
+import os
+
+os.makedirs(&#x27;out&#x27;, exist_ok=True)
+
+compressors = [&#x27;gzip&#x27;, &#x27;zstd&#x27;, &#x27;bzip2&#x27;, &#x27;xz&#x27;, &#x27;lz4&#x27;, &#x27;pigz&#x27;]
+files = [&#x27;repetitive.txt&#x27;, &#x27;structured.txt&#x27;, &#x27;random.bin&#x27;]
+
+ratio = {
+    &#x27;repetitive.txt&#x27;: [257.53, 10413.79, 2016.56, 6148.21, 252.17, 248.37],
+    &#x27;structured.txt&#x27;: [10.49, 33.44, 19.91, 46.65, 6.43, 10.49],
+    &#x27;random.bin&#x27;:     [1.00, 1.00, 1.00, 1.00, 1.00, 1.00],
+}
+ctime = {
+    &#x27;repetitive.txt&#x27;: [0.041, 0.018, 4.491, 0.380, 0.017, 0.040],
+    &#x27;structured.txt&#x27;: [0.037, 0.017, 0.404, 2.883, 0.011, 0.022],
+    &#x27;random.bin&#x27;:     [0.108, 0.009, 0.417, 1.545, 0.007, 0.039],
+}
+dtime = {
+    &#x27;repetitive.txt&#x27;: [0.022, 0.015, 0.199, 0.047, 0.015, 0.032],
+    &#x27;structured.txt&#x27;: [0.008, 0.009, 0.100, 0.028, 0.009, 0.010],
+    &#x27;random.bin&#x27;:     [0.009, 0.004, 0.249, 0.010, 0.009, 0.007],
+}
+
+# Graph 1: compression ratio (log scale)
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+x = np.arange(len(compressors))
+width = 0.6
+for i, fname in enumerate(files):
+    ax = axes[i]
+    r = ratio[fname]
+    ax.bar(x, r, width, color=&#x27;steelblue&#x27;)
+    ax.set_xticks(x)
+    ax.set_xticklabels(compressors, rotation=30, ha=&#x27;right&#x27;)
+    ax.set_ylabel(&#x27;compression ratio (x)&#x27;)
+    ax.set_title(fname + &#x27; (&#x27; + str(os.path.getsize(&#x27;test_data/&#x27; + fname)) + &#x27; bytes)&#x27;)
+    ax.set_yscale(&#x27;log&#x27;)
+    ax.set_ylim(0.8, 20000)
+    ax.grid(axis=&#x27;y&#x27;, alpha=0.3)
+    for j, v in enumerate(r):
+        ax.text(j, v * 1.1, f&#x27;{v:.0f}&#x27;, ha=&#x27;center&#x27;, va=&#x27;bottom&#x27;, fontsize=7)
+plt.tight_layout()
+plt.savefig(&#x27;out/compression_ratio.png&#x27;, dpi=150)
+plt.close()
+
+# Graph 2: compress and decompress time (stacked by file type)
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+metrics = [(&#x27;ctime&#x27;, &#x27;compress time (s)&#x27;), (&#x27;dtime&#x27;, &#x27;decompress time (s)&#x27;)]
+for i, (mkey, mtitle) in enumerate(metrics):
+    ax = axes[i]
+    mdict = ctime if mkey == &#x27;ctime&#x27; else dtime
+    bottom = np.zeros(len(compressors))
+    for fname in files:
+        vals = mdict[fname]
+        ax.bar(x, vals, width, label=fname, bottom=bottom)
+        bottom = bottom + np.array(vals)
+    ax.set_xticks(x)
+    ax.set_xticklabels(compressors, rotation=30, ha=&#x27;right&#x27;)
+    ax.set_ylabel(&#x27;time (seconds)&#x27;)
+    ax.set_title(mtitle)
+    ax.legend()
+    ax.grid(axis=&#x27;y&#x27;, alpha=0.3)
+plt.tight_layout()
+plt.savefig(&#x27;out/compression_speed.png&#x27;, dpi=150)
+plt.close()
+
+print(&#x27;graphs saved to out/&#x27;)
+</pre><pre>저장함: make_graph.py (2423자)</pre></details><details><summary>[18] shell cd ~/ws &amp;&amp; python3 make_graph.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 0]
+graphs saved to out/
+total 136
+drwxr-xr-x 2 runner runner  4096 Dec 27 12:40 .
+drwxr-xr-x 6 runner runner  4096 Dec 27 12:40 ..
+-rw-r--r-- 1 runner runner 73028 Dec 27 12:40 compression_ratio.png
+-rw-r--r-- 1 runner runner 57204 Dec 27 12:40 compression_speed.png
+</pre></details></html>
