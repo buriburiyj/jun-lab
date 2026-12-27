@@ -1,0 +1,141 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>USGS 최근 24시간 지진 데이터 시각화 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>USGS 최근 24시간 지진 데이터 시각화 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 6번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>미국 지질조사국 USGS 공개 API에서 지난 24시간 전 세계 지진 데이터를 가져와 분석하고 그래프로 시각화하는 실험을 수행했습니다. 총 197건의 지진이 기록되었으며 규모 범위는 0.11에서 5.50, 평균 규모는 1.75였습니다. 최대 규모 지진은 인도네시아 바우바우 남남동 190km 해역에서 발생한 M 5.5였습니다. 규모 분포 히스토그램, 경위도 산점도 지도, 시간 경과에 따른 magnitude 시계열 그래프 세 장을 ~/ws/out 폴더에 PNG 파일로 저장했습니다. 공개 실시간 데이터를 터미널과 파이썬만으로 수집해 시각화할 수 있음을 확인했습니다. 다음에는 일주일치 데이터를 비교하거나 특정 지역 필터링, 규모별 색상 구분 등을 추가해 볼 수 있습니다.</p><img src="out/earthquake_mag_hist.png"><img src="out/earthquake_map.png"><img src="out/earthquake_timeline.png">
+<h2>결과 파일</h2><ul><li><a href="out/earthquake_mag_hist.png">earthquake_mag_hist.png</a></li><li><a href="out/earthquake_map.png">earthquake_map.png</a></li><li><a href="out/earthquake_timeline.png">earthquake_timeline.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting command line experiment ubuntu public dataset visualization</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson</summary><pre></pre><pre>{&quot;type&quot;:&quot;FeatureCollection&quot;,&quot;metadata&quot;:{&quot;generated&quot;:1798344578000,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson&quot;,&quot;title&quot;:&quot;USGS All Earthquakes, Past Day&quot;,&quot;status&quot;:200,&quot;api&quot;:&quot;2.8.2&quot;,&quot;count&quot;:197},&quot;features&quot;:[{&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:2.48,&quot;place&quot;:&quot;3 km ENE of San Ramon, CA&quot;,&quot;time&quot;:1798344462610,&quot;updated&quot;:1798344561216,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/nc75484541&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/nc75484541.geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;automatic&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:95,&quot;net&quot;:&quot;nc&quot;,&quot;code&quot;:&quot;75484541&quot;,&quot;ids&quot;:&quot;,nc75484541,&quot;,&quot;sources&quot;:&quot;,nc,&quot;,&quot;types&quot;:&quot;,nearby-cities,origin,phase-data,&quot;,&quot;nst&quot;:60,&quot;dmin&quot;:0.01703,&quot;rms&quot;:0.08,&quot;gap&quot;:47,&quot;magType&quot;:&quot;md&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 2.5 - 3 km ENE of San Ramon, CA&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[-121.951332092285,37.7916679382324,8.27999973297119]},&quot;id&quot;:&quot;nc75484541&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:0.2,&quot;place&quot;:&quot;8 km W of Cobb, CA&quot;,&quot;time&quot;:1798344257750,&quot;updated&quot;:1798344356284,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/nc75484536&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/nc75484536.geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;automatic&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:1,&quot;net&quot;:&quot;nc&quot;,&quot;code&quot;:&quot;75484536&quot;,&quot;ids&quot;:&quot;,nc75484536,&quot;,&quot;sources&quot;:&quot;,nc,&quot;,&quot;types&quot;:&quot;,nearby-cities,origin,phase-data,&quot;,&quot;nst&quot;:7,&quot;dmin&quot;:0.01223,&quot;rms&quot;:0,&quot;gap&quot;:111,&quot;magType&quot;:&quot;md&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 0.2 - 8 km W of Cobb, CA&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[-122.81566619873,38.8348350524902,1.73000001907349]},&quot;id&quot;:&quot;nc75484536&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:1.2,&quot;place&quot;:&quot;33 km W of Tyonek, Alaska&quot;,&quot;time&quot;:1798344106848,&quot;updated&quot;:1798344201920,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpfyfy&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026zpfyfy.geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;
+...(중략)...
+z&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/ci41380935&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/ci41380935.geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;automatic&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:14,&quot;net&quot;:&quot;ci&quot;,&quot;code&quot;:&quot;41380935&quot;,&quot;ids&quot;:&quot;,ci41380935,&quot;,&quot;sources&quot;:&quot;,ci,&quot;,&quot;types&quot;:&quot;,nearby-cities,origin,phase-data,&quot;,&quot;nst&quot;:57,&quot;dmin&quot;:0.102,&quot;rms&quot;:0.18,&quot;gap&quot;:28,&quot;magType&quot;:&quot;ml&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 1.0 - 15 km ENE of Borrego Springs, CA&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[-116.21483,33.2895,10.9]},&quot;id&quot;:&quot;ci41380935&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:0.65,&quot;place&quot;:&quot;2 km SE of Cabazon, CA&quot;,&quot;time&quot;:1798342704300,&quot;updated&quot;:1798342907910,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/ci41380927&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/ci41380927.geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;automatic&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:6,&quot;net&quot;:&quot;ci&quot;,&quot;code&quot;:&quot;41380927&quot;,&quot;ids&quot;:&quot;,ci41380927,&quot;,&quot;sources&quot;:&quot;,ci,&quot;,&quot;types&quot;:&quot;,nearby-cities,origin,phase-data,&quot;,&quot;nst&quot;:27,&quot;dmin&quot;:0.0762,&quot;rms&quot;:0.16,&quot;gap&quot;:50,&quot;magType&quot;:&quot;ml&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 0.7 - 2 km SE of Cabazon, CA&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[-116.775,33.90767,15.42]},&quot;id&quot;:&quot;ci41380927&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;mag&quot;:2.1,&quot;place&quot;:&quot;10 km N of Minto, Alaska&quot;,&quot;time&quot;:1798342455553,&quot;updated&quot;:1798342582767,&quot;tz&quot;:null,&quot;url&quot;:&quot;https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpfajn&quot;,&quot;detail&quot;:&quot;https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026zpfajn.geojson&quot;,&quot;felt&quot;:null,&quot;cdi&quot;:null,&quot;mmi&quot;:null,&quot;alert&quot;:null,&quot;status&quot;:&quot;automatic&quot;,&quot;tsunami&quot;:0,&quot;sig&quot;:68,&quot;net&quot;:&quot;ak&quot;,&quot;code&quot;:&quot;a2026zpfajn&quot;,&quot;ids&quot;:&quot;,aka2026zpfajn,&quot;,&quot;sources&quot;:&quot;,ak,&quot;,&quot;types&quot;:&quot;,origin,phase-data,&quot;,&quot;nst&quot;:21,&quot;dmin&quot;:0.5,&quot;rms&quot;:0.6,&quot;gap&quot;:92,&quot;magType&quot;:&quot;ml&quot;,&quot;type&quot;:&quot;earthquake&quot;,&quot;title&quot;:&quot;M 2.1 - 10 km N of Minto, Alaska&quot;},&quot;geometry&quot;:{&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[-149.366,65.243,16.3]},&quot;id&quot;:&quot;aka2026zpfajn&quot;}, {&quot;type&quot;:&quot;Feature&quot;,&quot;properties&quot;:{&quot;</pre></details><details><summary>[3] write quake_exp.py</summary><pre>import json
+import urllib.request
+import os
+from datetime import datetime
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+url = &quot;https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson&quot;
+print(&quot;Fetching:&quot;, url)
+with urllib.request.urlopen(url, timeout=30) as resp:
+    data = json.load(resp)
+
+features = data[&quot;features&quot;]
+mags = []
+lons = []
+lats = []
+times = []
+places = []
+
+for f in features:
+    props = f[&quot;properties&quot;]
+    geom = f[&quot;geometry&quot;]
+    mags.append(props.get(&quot;mag&quot;))
+    lons.append(geom[&quot;coordinates&quot;][0])
+    lats.append(geom[&quot;coordinates&quot;][1])
+    times.append(datetime.fromtimestamp(props[&quot;time&quot;] / 1000))
+    places.append(props.get(&quot;place&quot;, &quot;Unknown&quot;))
+
+print(f&quot;Total earthquakes: {len(mags)}&quot;)
+print(f&quot;Magnitude range: {min(mags):.2f} - {max(mags):.2f}&quot;)
+print(f&quot;Mean magnitude: {sum(mags) / len(mags):.2f}&quot;)
+print(f&quot;Max magnitude event: {max(features, key=lambda x: x[&#x27;properties&#x27;].get(&#x27;mag&#x27;) or 0)[&#x27;properties&#x27;].get(&#x27;title&#x27;)}&quot;)
+
+os.makedirs(&#x27;./out&#x27;, exist_ok=True)
+
+# 1. Magnitude histogram
+plt.figure(figsize=(8, 5))
+plt.hist(mags, bins=20, color=&#x27;steelblue&#x27;, edgecolor=&#x27;black&#x27;)
+plt.xlabel(&#x27;Magnitude&#x27;)
+plt.ylabel(&#x27;Count&#x27;)
+plt.title(&#x27;Earthquake Magnitude Distribution (Past 24 Hours)&#x27;)
+plt.grid(axis=&#x27;y&#x27;, alpha=0.3)
+plt.tight_layout()
+plt.savefig(&#x27;./out/earthquake_mag_hist.png&#x27;, dpi=150)
+plt.close()
+
+# 2. Location scatter map
+plt.figure(figsize=(10, 6))
+sc = plt.scatter(lons, lats, c=mags, cmap=&#x27;YlOrRd&#x27;, s=30, alpha=0.7, edgecolors=&#x27;k&#x27;, linewidth=0.3)
+plt.colorbar(sc, label=&#x27;Magnitude&#x27;)
+plt.xlabel(&#x27;Longitude&#x27;)
+plt.ylabel(&#x27;Latitude&#x27;)
+plt.title(&#x27;Earthquake Locations (Past 24 Hours)&#x27;)
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig(&#x27;./out/earthquake_map.png&#x27;, dpi=150)
+plt.close()
+
+# 3. Timeline
+plt.figure(figsize=(10, 4))
+plt.plot(times, mags, &#x27;o-&#x27;, markersize=3, alpha=0.6)
+plt.xlabel(&#x27;Time (UTC)&#x27;)
+plt.ylabel(&#x27;Magnitude&#x27;)
+plt.title(&#x27;Earthquake Magnitudes Over Time (Past 24 Hours)&#x27;)
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig(&#x27;./out/earthquake_timeline.png&#x27;, dpi=150)
+plt.close()
+
+print(&quot;Saved plots to ./out/&quot;)</pre><pre>저장함: quake_exp.py (2097자)</pre></details><details><summary>[4] shell cd ~/ws &amp;&amp; python quake_exp.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/quake_exp.py&quot;, line 5, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[5] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 123.8 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 351.9 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 241.7 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 339.6 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 349.9 MB/s  0:00:00
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python quake_exp.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 0]
+Fetching: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson
+Total earthquakes: 197
+Magnitude range: 0.11 - 5.50
+Mean magnitude: 1.75
+Max magnitude event: M 5.5 - 190 km SSE of Baubau, Indonesia
+Saved plots to ./out/
+total 232
+drwxr-xr-x 2 runner runner   4096 Dec 27 04:10 .
+drwxr-xr-x 3 runner runner   4096 Dec 27 04:10 ..
+-rw-r--r-- 1 runner runner  28440 Dec 27 04:10 earthquake_mag_hist.png
+-rw-r--r-- 1 runner runner  57746 Dec 27 04:10 earthquake_map.png
+-rw-r--r-- 1 runner runner 138723 Dec 27 04:10 earthquake_timeline.png
+</pre></details></html>
