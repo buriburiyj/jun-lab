@@ -1,0 +1,172 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>프로젝트 구텐베르크 고전 텍스트 단어 빈도 분석 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>프로젝트 구텐베르크 고전 텍스트 단어 빈도 분석 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 10번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 프로젝트 구텐베르크의 앨리스의 모험을 다운로드받아 파이썬으로 텍스트 분석 실험을 수행했습니다. 총 단어 수는 27419개, 고유 단어 수는 2380개였습니다. 불용어를 제거한 상위 20개 단어 중 alice가 398회로 가장 많았고, little 129회, herself 83회 순이었습니다. 등장인물 언급 횟수는 alice 398회, queen 76회, king 63회, turtle 60회, hatter 56회, gryphon 55회, rabbit 53회 순이었습니다. 12개 챕터를 모두 확인했고, 단어 빈도 막대그래프와 등장인물 언급 그래프를 ~/ws/out에 PNG 파일로 저장했습니다. 텍스트 정제와 정규표현식, collections.Counter, matplotlib Agg를 사용해 서버 환경에서도 그래프를 생성할 수 있음을 확인했습니다. 다음에는 여러 고전 작품을 비교 분석하거나 감성 분석을 시도해 볼 수 있습니다.</p><img src="out/character_mentions.png"><img src="out/top_words.png">
+<h2>결과 파일</h2><ul><li><a href="out/character_mentions.png">character_mentions.png</a></li><li><a href="out/top_words.png">top_words.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search ubuntu python interesting data analysis project terminal experiment</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s -I https://en.wikipedia.org/wiki/Special:Random --max-time 10</summary><pre></pre><pre>[종료코드 0]
+HTTP/2 302 
+date: Mon, 28 Dec 2026 15:30:28 GMT
+server: mw-web.eqiad.main-66bb8f76c9-562v4
+x-content-type-options: nosniff
+accept-ch: 
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+location: //en.wikipedia.org/wiki/RAF_Brenzett
+content-type: text/html; charset=UTF-8
+age: 0
+x-cache: cp1108 miss, cp1108 pass
+x-cache-status: pass
+strict-transport-security: max-age=106384710; includeSubDomains; preload
+report-to: { &quot;group&quot;: &quot;wm_nel&quot;, &quot;max_age&quot;: 604800, &quot;endpoints&quot;: [{ &quot;url&quot;: &quot;https://intake-logging.wikimedia.org/v1/events?stream=w3c.reportingapi.network_error&amp;schema_uri=/w3c/reportingapi/network_error/1.0.0&quot; }] }
+nel: { &quot;report_to&quot;: &quot;wm_nel&quot;, &quot;max_age&quot;: 604800, &quot;failure_fraction&quot;: 0.05, &quot;success_fraction&quot;: 0.0}
+set-cookie: WMF-Last-Access=28-Dec-2026;Path=/;HttpOnly;secure;Expires=Fri, 29 Jan 2027 12:00:00 GMT
+set-cookie: WMF-Last-Access-Global=28-Dec-2026;Path=/;Domain=.wikipedia.org;HttpOnly;secure;Expires=Fri, 29 Jan 2027 12:00:00 GMT
+x-client-ip: 20.84.47.33
+cache-control: private, s-maxage=0, max-age=0, must-revalidate, no-transform
+vary: Accept-Encoding,X-Forwarded-Proto,Cookie,Authorization,User-Agent
+set-cookie: GeoIP=US:VA:Dulles:39.04:-77.42:v4; Path=/; secure; Domain=.wikipedia.org
+set-cookie: NetworkProbeLimit=0.001;Path=/;Secure;SameSite=None;Max-Age=3600
+set-cookie: WMF-Uniq=I-HPLIAXLhAQYd5p_R09zgREAAAAAFvdPLoSb4zD4fbv9qUqSf26zCec7k-YwKQX;Domain=.wikipedia.org;Path=/;HttpOnly;secure;SameSite=None;Expires=Tue, 28 Dec 2027 00:00:00 GMT
+x-request-id: 533b6c80-29dd-4e66-8484-34499efcff6a
+x-analytics: 
+server-timing: WMF-Uniq;desc=&quot;de54-donor-status-consent-copy-comparison=treatment;&quot;,co_id;desc=&quot;ACA66517F2EA1C430D5363A6F84AEFB24CD88932&quot;
+
+</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; ls -la ~/ws</summary><pre></pre><pre>[종료코드 0]
+total 12
+drwxr-xr-x  3 runner runner 4096 Dec 28 15:30 .
+drwxr-x--- 12 runner runner 4096 Dec 28 15:30 ..
+drwxr-xr-x  2 runner runner 4096 Dec 28 15:30 out
+</pre></details><details><summary>[4] shell python3 --version &amp;&amp; pip3 --version &amp;&amp; which matplotlib 2&gt;/dev/null || echo &quot;no matplotlib&quot;</summary><pre></pre><pre>[종료코드 0]
+Python 3.12.16
+pip 26.3.1 from /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pip (python 3.12)
+no matplotlib
+</pre></details><details><summary>[5] shell pip3 install matplotlib --quiet 2&gt;&amp;1 | tail -5</summary><pre></pre><pre>[종료코드 0]
+</pre></details><details><summary>[6] fetch https://www.gutenberg.org/files/11/11-0.txt</summary><pre></pre><pre>*** START OF THE PROJECT GUTENBERG EBOOK 11 *** [Illustration] Alice’s Adventures in Wonderland by Lewis Carroll THE MILLENNIUM FULCRUM EDITION 3.0 Contents CHAPTER I. Down the Rabbit-Hole CHAPTER II. The Pool of Tears CHAPTER III. A Caucus-Race and a Long Tale CHAPTER IV. The Rabbit Sends in a Little Bill CHAPTER V. Advice from a Caterpillar CHAPTER VI. Pig and Pepper CHAPTER VII. A Mad Tea-Party CHAPTER VIII. The Queen’s Croquet-Ground CHAPTER IX. The Mock Turtle’s Story CHAPTER X. The Lobster Quadrille CHAPTER XI. Who Stole the Tarts? CHAPTER XII. Alice’s Evidence CHAPTER I. Down the Rabbit-Hole Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?” So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies, when suddenly a White Rabbit with pink eyes ran close by her. There was nothing so _very_ remarkable in that; nor did Alice think it so _very_ much out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be late!” (when she thought it over afterwards, it occurred to her that she ought to have wondered at this, but at the time it all seemed quite natural); but when the Rabbit actually _took a watch out of its waistcoat-pocket_, and looked at it, and then hurried on, Alice started to her feet, for it flashed across her mind that she had never before seen a rabbit with either a waistcoat-pocket, or a watch to take out of it, and burning with curiosity, she ran across the field after it, and fortunately was just in time to see it pop down a large rabbit-hole under the hedge. In another moment down went Alice after it, never once consid
+...(중략)...
+fall right _through_ the earth! How funny it’ll seem to come out among the people that walk with their heads downward! The Antipathies, I think—” (she was rather glad there _was_ no one listening, this time, as it didn’t sound at all the right word) “—but I shall have to ask them what the name of the country is, you know. Please, Ma’am, is this New Zealand or Australia?” (and she tried to curtsey as she spoke—fancy _curtseying_ as you’re falling through the air! Do you think you could manage it?) “And what an ignorant little girl she’ll think me for asking! No, it’ll never do to ask: perhaps I shall see it written up somewhere.” Down, down, down. There was nothing else to do, so Alice soon began talking again. “Dinah’ll miss me very much to-night, I should think!” (Dinah was the cat.) “I hope they’ll remember her saucer of milk at tea-time. Dinah my dear! I wish you were down here with me! There are no mice in the air, I’m afraid, but you might catch a bat, and that’s very like a mouse, you know. But do cats eat bats, I wonder?” And here Alice began to get rather sleepy, and went on saying to herself, in a dreamy sort of way, “Do cats eat bats? Do cats eat bats?” and sometimes, “Do bats eat cats?” for, you see, as she couldn’t answer either question, it didn’t much matter which way she put it. She felt that she was dozing off, and had just begun to dream that she was walking hand in hand with Dinah, and saying to her very earnestly, “Now, Dinah, tell me the truth: did you ever eat a bat?” when suddenly, thump! thump! down she came upon a heap of sticks and dry leaves, and the fall was over. Alice was not a bit hurt, and she jumped up on to her feet in a moment: she looked up, but it was all dark overhead; before her was another long passage, and the White Rabbit was still in sight, hurrying down it. There was not a moment to be lost: away went Alice like the wind, and was just in time to hear it say, as it turned a corner, “Oh my ears and whiskers, how late it’s get</pre></details><details><summary>[7] shell curl -s -o ~/ws/alice.txt &quot;https://www.gutenberg.org/files/11/11-0.txt&quot; &amp;&amp; wc -l ~/ws/alice.txt</summary><pre></pre><pre>[종료코드 0]
+3384 /home/runner/ws/alice.txt
+</pre></details><details><summary>[8] write ~/ws/analyze_alice.py</summary><pre>import re
+from collections import Counter
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+with open(&#x27;/home/runner/ws/alice.txt&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;, errors=&#x27;ignore&#x27;) as f:
+    text = f.read()
+
+start = text.find(&#x27;CHAPTER I.&#x27;)
+end = text.find(&#x27;End of the Project Gutenberg&#x27;)
+if start == -1:
+    start = 0
+if end == -1:
+    end = len(text)
+body = text[start:end]
+
+# Clean: keep letters and spaces, lowercase
+clean = re.sub(r&#x27;[^a-zA-Z\s]&#x27;, &#x27; &#x27;, body)
+words = clean.lower().split()
+stop = {&#x27;the&#x27;,&#x27;and&#x27;,&#x27;to&#x27;,&#x27;of&#x27;,&#x27;a&#x27;,&#x27;in&#x27;,&#x27;it&#x27;,&#x27;was&#x27;,&#x27;is&#x27;,&#x27;i&#x27;,&#x27;you&#x27;,&#x27;that&#x27;,&#x27;he&#x27;,&#x27;his&#x27;,&#x27;her&#x27;,&#x27;she&#x27;,&#x27;as&#x27;,&#x27;with&#x27;,&#x27;for&#x27;,&#x27;on&#x27;,&#x27;had&#x27;,&#x27;but&#x27;,&#x27;be&#x27;,&#x27;not&#x27;,&#x27;at&#x27;,&#x27;this&#x27;,&#x27;have&#x27;,&#x27;from&#x27;,&#x27;or&#x27;,&#x27;are&#x27;,&#x27;by&#x27;,&#x27;said&#x27;,&#x27;her&#x27;,&#x27;him&#x27;,&#x27;me&#x27;,&#x27;my&#x27;,&#x27;we&#x27;,&#x27;they&#x27;,&#x27;them&#x27;,&#x27;their&#x27;,&#x27;so&#x27;,&#x27;if&#x27;,&#x27;will&#x27;,&#x27;would&#x27;,&#x27;could&#x27;,&#x27;there&#x27;,&#x27;all&#x27;,&#x27;your&#x27;,&#x27;one&#x27;,&#x27;said&#x27;,&#x27;like&#x27;,&#x27;just&#x27;,&#x27;into&#x27;,&#x27;out&#x27;,&#x27;up&#x27;,&#x27;down&#x27;,&#x27;then&#x27;,&#x27;than&#x27;,&#x27;when&#x27;,&#x27;what&#x27;,&#x27;who&#x27;,&#x27;which&#x27;,&#x27;some&#x27;,&#x27;can&#x27;,&#x27;no&#x27;,&#x27;yes&#x27;,&#x27;oh&#x27;,&#x27;ah&#x27;,&#x27;well&#x27;,&#x27;now&#x27;,&#x27;also&#x27;,&#x27;only&#x27;,&#x27;very&#x27;,&#x27;more&#x27;,&#x27;most&#x27;,&#x27;other&#x27;,&#x27;such&#x27;,&#x27;do&#x27;,&#x27;does&#x27;,&#x27;did&#x27;,&#x27;done&#x27;,&#x27;get&#x27;,&#x27;got&#x27;,&#x27;go&#x27;,&#x27;went&#x27;,&#x27;come&#x27;,&#x27;came&#x27;,&#x27;see&#x27;,&#x27;saw&#x27;,&#x27;look&#x27;,&#x27;looked&#x27;,&#x27;make&#x27;,&#x27;made&#x27;,&#x27;take&#x27;,&#x27;took&#x27;,&#x27;give&#x27;,&#x27;gave&#x27;,&#x27;know&#x27;,&#x27;knew&#x27;,&#x27;think&#x27;,&#x27;thought&#x27;,&#x27;say&#x27;,&#x27;says&#x27;,&#x27;tell&#x27;,&#x27;told&#x27;,&#x27;ask&#x27;,&#x27;asked&#x27;,&#x27;want&#x27;,&#x27;wanted&#x27;,&#x27;need&#x27;,&#x27;needed&#x27;,&#x27;use&#x27;,&#x27;used&#x27;,&#x27;try&#x27;,&#x27;tried&#x27;,&#x27;put&#x27;,&#x27;set&#x27;,&#x27;let&#x27;,&#x27;let&#x27;,&#x27;may&#x27;,&#x27;might&#x27;,&#x27;must&#x27;,&#x27;shall&#x27;,&#x27;should&#x27;,&#x27;could&#x27;,&#x27;would&#x27;,&#x27;will&#x27;,&#x27;am&#x27;,&#x27;is&#x27;,&#x27;are&#x27;,&#x27;were&#x27;,&#x27;been&#x27;,&#x27;being&#x27;,&#x27;has&#x27;,&#x27;have&#x27;,&#x27;had&#x27;,&#x27;having&#x27;,&#x27;an&#x27;,&#x27;the&#x27;,&#x27;a&#x27;,&#x27;about&#x27;,&#x27;after&#x27;,&#x27;again&#x27;,&#x27;against&#x27;,&#x27;between&#x27;,&#x27;during&#x27;,&#x27;before&#x27;,&#x27;after&#x27;,&#x27;above&#x27;,&#x27;below&#x27;,&#x27;through&#x27;,&#x27;under&#x27;,&#x27;over&#x27;,&#x27;again&#x27;,&#x27;further&#x27;,&#x27;once&#x27;,&#x27;here&#x27;,&#x27;there&#x27;,&#x27;when&#x27;,&#x27;where&#x27;,&#x27;why&#x27;,&#x27;how&#x27;,&#x27;all&#x27;,&#x27;each&#x27;,&#x27;few&#x27;,&#x27;more&#x27;,&#x27;most&#x27;,&#x27;other&#x27;,&#x27;some&#x27;,&#x27;such&#x27;,&#x27;no&#x27;,&#x27;nor&#x27;,&#x27;not&#x27;,&#x27;only&#x27;,&#x27;own&#x27;,&#x27;same&#x27;,&#x27;so&#x27;,&#x27;than&#x27;,&#x27;too&#x27;,&#x27;very&#x27;,&#x27;just&#x27;,&#x27;don&#x27;,&#x27;should&#x27;,&#x27;now&#x27;,&#x27;d&#x27;,&#x27;ll&#x27;,&#x27;m&#x27;,&#x27;o&#x27;,&#x27;re&#x27;,&#x27;ve&#x27;,&#x27;y&#x27;,&#x27;ain&#x27;,&#x27;aren&#x27;,&#x27;couldn&#x27;,&#x27;didn&#x27;,&#x27;doesn&#x27;,&#x27;hadn&#x27;,&#x27;hasn&#x27;,&#x27;haven&#x27;,&#x27;isn&#x27;,&#x27;ma&#x27;,&#x27;mightn&#x27;,&#x27;mustn&#x27;,&#x27;needn&#x27;,&#x27;shan&#x27;,&#x27;shouldn&#x27;,&#x27;wasn&#x27;,&#x27;weren&#x27;,&#x27;won&#x27;,&#x27;wouldn&#x27;}
+
+filtered = [w for w in words if w not in stop and len(w) &gt; 2]
+counter = Counter(filtered)
+top20 = counter.most_common(20)
+
+print(&#x27;Total words:&#x27;, len(words))
+print(&#x27;Unique words:&#x27;, len(counter))
+print(&#x27;Top 20 words:&#x27;)
+for w, c in top20:
+    print(f&#x27;  {w}: {c}&#x27;)
+
+# Character mentions
+chars = [&#x27;alice&#x27;,&#x27;rabbit&#x27;,&#x27;queen&#x27;,&#x27;king&#x27;,&#x27;cat&#x27;,&#x27;mouse&#x27;,&#x27;duchess&#x27;,&#x27;caterpillar&#x27;,&#x27;hatter&#x27;,&#x27;hare&#x27;,&#x27;dormouse&#x27;,&#x27;turtle&#x27;,&#x27;gryphon&#x27;,&#x27;lobster&#x27;,&#x27;bill&#x27;,&#x27;mary&#x27;,&#x27;ann&#x27;,&#x27;pat&#x27;]
+char_counts = Counter()
+for w in words:
+    if w in chars:
+        char_counts[w] += 1
+print(&#x27;\nCharacter mentions:&#x27;)
+for ch, c in char_counts.most_common():
+    print(f&#x27;  {ch}: {c}&#x27;)
+
+# Chapters
+chapters = re.findall(r&#x27;CHAPTER [IVX]+\. [^\n]+&#x27;, body)
+print(&#x27;\nChapters found:&#x27;, len(chapters))
+for ch in chapters:
+    print(&#x27; &#x27;, ch)
+
+# Plot top words
+plt.figure(figsize=(10,6))
+ws = [x[0] for x in top20]
+cs = [x[1] for x in top20]
+plt.barh(ws[::-1], cs[::-1], color=&#x27;steelblue&#x27;)
+plt.xlabel(&#x27;Frequency&#x27;)
+plt.title(&#x27;Top 20 Words in Alice in Wonderland (stopwords removed)&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;/home/runner/ws/out/top_words.pn</pre><pre>저장함: analyze_alice.py (3502자)</pre></details><details><summary>[9] shell python3 ~/ws/analyze_alice.py</summary><pre></pre><pre>[종료코드 0]
+Total words: 27419
+Unique words: 2380
+Top 20 words:
+  alice: 398
+  little: 129
+  herself: 83
+  queen: 76
+  off: 73
+  time: 71
+  king: 63
+  turtle: 60
+  began: 58
+  mock: 57
+  way: 57
+  its: 57
+  hatter: 56
+  quite: 55
+  gryphon: 55
+  rabbit: 53
+  much: 51
+  first: 51
+  head: 50
+  thing: 49
+
+Character mentions:
+  alice: 398
+  queen: 76
+  king: 63
+  turtle: 60
+  hatter: 56
+  gryphon: 55
+  rabbit: 53
+  mouse: 44
+  duchess: 42
+  dormouse: 40
+  cat: 37
+  hare: 31
+  caterpillar: 29
+  bill: 18
+  lobster: 8
+  mary: 4
+  ann: 4
+  pat: 3
+
+Chapters found: 12
+  CHAPTER I.     Down the Rabbit-Hole
+  CHAPTER II.    The Pool of Tears
+  CHAPTER III.   A Caucus-Race and a Long Tale
+  CHAPTER IV.    The Rabbit Sends in a Little Bill
+  CHAPTER V.     Advice from a Caterpillar
+  CHAPTER VI.    Pig and Pepper
+  CHAPTER VII.   A Mad Tea-Party
+  CHAPTER VIII.  The Queen’s Croquet-Ground
+  CHAPTER IX.    The Mock Turtle’s Story
+  CHAPTER X.     The Lobster Quadrille
+  CHAPTER XI.    Who Stole the Tarts?
+  CHAPTER XII.   Alice’s Evidence
+
+Saved plots to /home/runner/ws/out/
+</pre></details><details><summary>[10] shell ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+total 116
+drwxr-xr-x 2 runner runner  4096 Dec 28 15:31 .
+drwxr-xr-x 3 runner runner  4096 Dec 28 15:31 ..
+-rw-r--r-- 1 runner runner 50954 Dec 28 15:31 character_mentions.png
+-rw-r--r-- 1 runner runner 55497 Dec 28 15:31 top_words.png
+</pre></details></html>
