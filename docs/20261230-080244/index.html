@@ -1,0 +1,116 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>리눅스 압축 알고리즘 성능 비교 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>리눅스 압축 알고리즘 성능 비교 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 5번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 흥미로운 주제로 리눅스 압축 알고리즘 성능 비교를 선택하고 직접 실험했습니다. 50MB 랜덤 데이터를 gzip, bzip2, xz, zstd 네 가지 알고리즘으로 압축과 압축 해제를 수행하고 시간과 크기를 측정했습니다. 모든 알고리즘에서 압축 해제 후 원본과 일치함을 확인했습니다.<br><br>결과 숫자:<br>- gzip: 압축 1.12초, 압축된 크기 52436828바이트, 압축 해제 0.07초<br>- bzip2: 압축 4.33초, 압축된 크기 52664464바이트, 압축 해제 2.66초<br>- xz: 압축 11.21초, 압축된 크기 52431360바이트, 압축 해제 0.09초<br>- zstd: 압축 0.04초, 압축된 크기 52430014바이트, 압축 해제 0.03초<br><br>알게 된 점:<br>랜덤 데이터는 압축률이 거의 1:1에 가깝게 나와 압축 효과가 거의 없었습니다. zstd가 압축과 압축 해제 모두 압도적으로 빠르며, bzip2는 압축 해제 시간이 가장 길었습니다. xz는 압축 시간이 가장 오래 걸렸지만 압축 해제는 빨랐습니다.<br><br>다음에 해 볼 것:<br>텍스트 파일이나 로그 파일 등 압축이 잘 되는 실제 데이터를 대상으로 같은 실험을 반복해 보고, 압축 수준 옵션을 달리해서 성능 차이를 추가로 측정해 볼 수 있습니다.</p><img src="out/compression_benchmark.png">
+<h2>결과 파일</h2><ul><li><a href="out/compression_benchmark.png">compression_benchmark.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting linux system performance experiment single computer benchmark</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://en.wikipedia.org/wiki/Linux</summary><pre></pre><pre>Linux - Wikipedia Jump to content Main menu Main menu move to sidebar hide Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents move to sidebar hide (Top) 1 Overview 2 History Toggle History subsection 2.1 Precursors 2.2 Creation 2.3 Copyright, trademark, and naming 2.3.1 Naming 2.4 Commercial and popular uptake 2.5 Development 3 Usage Toggle Usage subsection 3.1 Market share and uptake 4 Design Toggle Design subsection 4.1 User interface 4.2 Video input infrastructure 5 Development Toggle Development subsection 5.1 Community 5.2 Programming on Linux 5.3 Graphics and graphics design 6 Hardware support 7 Security 8 See also 9 Notes 10 References 11 External links Toggle the table of contents Linux 166 languages Acèh Afrikaans Alemannisch አማርኛ Aragonés अंगिका العربية ܐܪܡܝܐ الدارجة مصرى অসমীয়া Asturianu Azərbaycanca تۆرکجه Башҡортса Boarisch Žemaitėška Bikol Central Беларуская (тарашкевіца) Беларуская Български भोजपुरी বাংলা Brezhoneg Bosanski Basa Ugi Català 閩東語 / Mìng-dĕ̤ng-ngṳ̄ Cebuano کوردی Corsu Čeština Kaszëbsczi Cymraeg Dansk Deutsch Zazaki Dolnoserbski Ελληνικά Esperanto Español Eesti Euskara فارسی Suomi Võro Français Frysk Gaeilge Galego Avañe&#x27;ẽ 客家語 / Hak-kâ-ngî עברית हिन्दी Hrvatski Hornjoserbsce Kreyòl ayisyen Magyar Հայերեն Արեւմտահայերէն Interlingua Bahasa Indonesia Interlingue Ido Íslenska Medžuslovjansky Italiano 日本語 La .lojban. Jawa ქართული Qaraqalpaqsha Taqbaylit Қазақша ភាសាខ្មែរ ಕನ್ನಡ 한국어 کٲشُر Ripoarisch Kurdî Коми Кыргызча Latina Lëtzebuergesch Lingua Franca Nova Ligure Lombard Lingála ລາວ Lietuvių Latviešu मगही Basa Banyumasan Malagasy Māori Македонски Монгол मराठी Bahasa Melayu မြန်မာဘာသာ Nedersaksies Plattdüütsch नेपाली नेपाल भाषा Nederlands Norsk nynorsk Norsk bokmål Occitan ଓଡ଼ିଆ Ирон ਪੰਜਾਬੀ Polski Piemontèis پنجابی پ
+...(중략)...
+king state&quot;:{&quot;wt&quot;:&quot;Current&quot;},&quot;source model&quot;:{&quot;wt&quot;:&quot;[[Open source]] ([[Linux kernel|kernel]])&quot;},&quot;released&quot;:{&quot;wt&quot;:&quot;{{start date and age|1991|9|17|df=yes}} (kernel)&lt;ref&gt;{{Cite web|url=https://www.zdnet.com/article/linus-torvalds-reveals-the-true-30th-anniversary-of-linux-code/|title=Linus Torvalds reveals the &#x27;true&#x27; anniversary of Linux code |website=[[ZDNet]] |date=September 20, 2021 |access-date=August 29, 2025}}&lt;/ref&gt;&quot;},&quot;latest release version&quot;:{&quot;wt&quot;:&quot;&lt;!-- The kernel version is displayed on the \&quot;Linux kernel\&quot; article; please don&#x27;t insert it here, as this article covers Linux kernel + userland combos. --&gt;&quot;},&quot;latest release date&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;latest preview version&quot;:{&quot;wt&quot;:&quot;&lt;!-- The kernel version is displayed on the \&quot;Linux kernel\&quot; article; please don&#x27;t insert it here, as this article covers Linux kernel + userland combos. --&gt;&quot;},&quot;latest preview date&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;marketing target&quot;:{&quot;wt&quot;:&quot;General-purpose{{efn|[[Cloud computing]], [[embedded device]]s, [[mainframe computer]]s, [[mobile device]]s, [[personal computer]]s, [[server (computing)|servers]], and [[supercomputer]]s}}&quot;},&quot;language&quot;:{&quot;wt&quot;:&quot;Multilingual&quot;},&quot;updatemodel&quot;:{&quot;wt&quot;:&quot;&quot;},&quot;supported platforms&quot;:{&quot;wt&quot;:&quot;Various{{efn|[[DEC Alpha|Alpha]], [[ARC (processor)|ARC]], [[ARM architecture|ARM]], [[M·CORE|C-Sky]], [[Qualcomm Hexagon|Hexagon]], [[Loongson|LoongArch]], [[m68k]], [[Microblaze]], [[MIPS architecture|MIPS]], [[Nios II]], [[OpenRISC]], [[PA-RISC]], [[PowerPC]], [[Power ISA]], [[RISC-V]], [[ESA/390]], [[z/Architecture]], [[SuperH]], [[SPARC]], [[x86]], and [[Xtensa]]}} &lt;!-- Please do not include 64-bit extensions of 32-bit ISAs, e.g. sparc64, ppc64, x86-64, etc.; z/Architecture is an exception, as there&#x27;s no page for all flavors of the ISA from S/360 to z/Architecture --&gt;&quot;},&quot;kernel type&quot;:{&quot;wt&quot;:&quot;[[Monolithic kernel|Monolithic]] with [[loadable kernel module|dynamically loadable modules]]&quot;},&quot;influenced by&quot;:{&quot;wt&quot;:&quot;[[Unix]] and [[Minix]]&quot;},&quot;userland&quot;:{&quot;wt&quot;:&quot;Typically [[util-linux]]{{efn|util-linux is the standard se</pre></details><details><summary>[3] shell 실험 환경 준비 및 테스트 데이터 생성</summary><pre>mkdir -p ~/ws/out
+command -v gzip bzip2 xz zstd &gt;/dev/null 2&gt;&amp;1 || { sudo apt-get update -qq &amp;&amp; sudo apt-get install -y -qq gzip bzip2 xz-utils zstd; }
+dd if=/dev/urandom of=~/ws/test_data bs=1M count=50 status=progress</pre><pre>[종료코드 0]
+50+0 records in
+50+0 records out
+52428800 bytes (52 MB, 50 MiB) copied, 0.118002 s, 444 MB/s
+</pre></details><details><summary>[4] shell 압축 알고리즘 성능 비교 실험 실행 및 결과 저장</summary><pre>cd ~/ws
+rm -f compression_results.txt test_data.* test_data.*.out
+
+for algo in gzip bzip2 xz zstd; do
+  # 압축
+  start=$(date +%s.%N)
+  $algo -k -c test_data &gt; test_data.$algo 2&gt;/dev/null
+  end=$(date +%s.%N)
+  comp_time=$(echo &quot;$end - $start&quot; | bc)
+
+  # 압축된 파일 크기
+  comp_size=$(stat -c%s test_data.$algo)
+
+  # 압축 해제
+  start=$(date +%s.%N)
+  $algo -d -k -c test_data.$algo &gt; test_data.$algo.out 2&gt;/dev/null
+  end=$(date +%s.%N)
+  decomp_time=$(echo &quot;$end - $start&quot; | bc)
+
+  echo &quot;$algo $comp_time $comp_size $decomp_time&quot; &gt;&gt; compression_results.txt
+
+  # 무결성 검사
+  if cmp -s test_data test_data.$algo.out; then
+    echo &quot;$algo OK&quot;
+  else
+    echo &quot;$algo FAIL&quot;
+  fi
+
+  rm -f test_data.$algo test_data.$algo.out
+done
+
+cat compression_results.txt
+
+python3 - &lt;&lt;&#x27;PY&#x27;
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+algos=[]; ctime=[]; csize=[]; dtime=[]; ratio=[]
+orig=52428800
+with open(&#x27;compression_results.txt&#x27;) as f:
+    for line in f:
+        a, ct, cs, dt = line.split()
+    algos.append(a); ctime.append(float(ct)); csize.append(int(cs)); dtime.append(float(dt)); ratio.append(orig/int(cs))
+
+fig, axes = plt.subplots(1, 3, figsize=(12,4))
+axes[0].bar(algos, ctime, color=&#x27;steelblue&#x27;)
+axes[0].set_title(&#x27;Compression Time (s)&#x27;); axes[0].set_ylabel(&#x27;seconds&#x27;)
+axes[1].bar(algos, ratio, color=&#x27;orange&#x27;)
+axes[1].set_title(&#x27;Compression Ratio (original/compressed)&#x27;)
+axes[2].bar(algos, dtime, color=&#x27;green&#x27;)
+axes[2].set_title(&#x27;Decompression Time (s)&#x27;); axes[2].set_ylabel(&#x27;seconds&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;out/compression_benchmark.png&#x27;, dpi=150)
+print(&#x27;graph saved&#x27;)
+PY</pre><pre>[종료코드 1]
+gzip OK
+bzip2 OK
+xz OK
+zstd OK
+gzip 1.124479902 52436828 .072354467
+bzip2 4.332051523 52664464 2.661791627
+xz 11.206418101 52431360 .086082703
+zstd .043508026 52430014 .025984145
+Traceback (most recent call last):
+  File &quot;&lt;stdin&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[5] shell matplotlib 설치 및 압축 결과 그래프 생성</summary><pre>pip install -q matplotlib
+
+python3 - &lt;&lt;&#x27;PY&#x27;
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+algos=[]; ctime=[]; csize=[]; dtime=[]; ratio=[]
+orig=52428800
+with open(&#x27;compression_results.txt&#x27;) as f:
+    for line in f:
+        parts = line.split()
+        algos.append(parts[0])
+        ctime.append(float(parts[1]))
+        csize.append(int(parts[2]))
+        dtime.append(float(parts[3]))
+        ratio.append(orig/int(parts[2]))
+
+fig, axes = plt.subplots(1, 3, figsize=(12,4))
+axes[0].bar(algos, ctime, color=&#x27;steelblue&#x27;)
+axes[0].set_title(&#x27;Compression Time (s)&#x27;)
+axes[0].set_ylabel(&#x27;seconds&#x27;)
+axes[1].bar(algos, ratio, color=&#x27;orange&#x27;)
+axes[1].set_title(&#x27;Compression Ratio (original/compressed)&#x27;)
+axes[2].bar(algos, dtime, color=&#x27;green&#x27;)
+axes[2].set_title(&#x27;Decompression Time (s)&#x27;)
+axes[2].set_ylabel(&#x27;seconds&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;out/compression_benchmark.png&#x27;, dpi=150)
+print(&#x27;graph saved&#x27;)
+PY</pre><pre>[종료코드 0]
+graph saved
+</pre></details></html>
