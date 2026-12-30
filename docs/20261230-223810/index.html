@@ -1,0 +1,77 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 공개 이벤트 데이터 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>GitHub 공개 이벤트 데이터 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 7번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 실시간 공개 데이터를 가져와 분석하는 실험을 진행했다. GitHub Public Events API(https://api.github.com/events)를 fetch하여 최신 공개 이벤트 30건을 ~/ws/events.json에 저장했다. 이벤트 타입별 빈도를 세어 분석한 결과 PushEvent 23건, CreateEvent 7건으로 총 30건이 확인됐으며, 이를 바탕으로 막대 그래프를 생성해 ~/ws/out/github_events.png에 저장했다. matplotlib가 처음에 설치되어 있지 않아 pip로 설치한 뒤 실행했다. 공개 API를 활용한 실시간 데이터 수집과 간단한 시각화 분석을 직접 수행해 보았다는 점이 주요 결과다. 다음에는 더 많은 데이터를 여러 시점에 수집해 시간 추이 변화를 분석해 볼 수 있다.</p><img src="out/github_events.png">
+<h2>결과 파일</h2><ul><li><a href="out/github_events.png">github_events.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting free public APIs real time data python visualization</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://api.github.com/events</summary><pre></pre><pre>[ { &quot;id&quot;: &quot;31809925475&quot;, &quot;type&quot;: &quot;PushEvent&quot;, &quot;actor&quot;: { &quot;id&quot;: 111967294, &quot;login&quot;: &quot;WangX0111&quot;, &quot;display_login&quot;: &quot;WangX0111&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/WangX0111&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/111967294?&quot; }, &quot;repo&quot;: { &quot;id&quot;: 1475103006, &quot;name&quot;: &quot;WangX0111/sglang&quot;, &quot;url&quot;: &quot;https://api.github.com/repos/WangX0111/sglang&quot; }, &quot;payload&quot;: { &quot;repository_id&quot;: 1475103006, &quot;push_id&quot;: 57512074759, &quot;ref&quot;: &quot;refs/heads/feat/npu-rsi-observatory&quot;, &quot;head&quot;: &quot;1c813516e7ab1067e3124ee07c87ffa63139daf9&quot;, &quot;before&quot;: &quot;c42cebedf82867c0050adb9628677d003c7d586b&quot; }, &quot;public&quot;: true, &quot;created_at&quot;: &quot;2026-12-30T07:59:19Z&quot; }, { &quot;id&quot;: &quot;31809925498&quot;, &quot;type&quot;: &quot;PushEvent&quot;, &quot;actor&quot;: { &quot;id&quot;: 42213409, &quot;login&quot;: &quot;pshenok&quot;, &quot;display_login&quot;: &quot;pshenok&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/pshenok&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/42213409?&quot; }, &quot;repo&quot;: { &quot;id&quot;: 1510449549, &quot;name&quot;: &quot;pshenok/Wiki3D&quot;, &quot;url&quot;: &quot;https://api.github.com/repos/pshenok/Wiki3D&quot; }, &quot;payload&quot;: { &quot;repository_id&quot;: 1510449549, &quot;push_id&quot;: 57403548855, &quot;ref&quot;: &quot;refs/heads/anatomy/digestion-stages&quot;, &quot;head&quot;: &quot;2d523952306f264cf8e8232d98273d33ed713cb1&quot;, &quot;before&quot;: &quot;0742c20f32d1c671f3b3f702237c199edbafd528&quot; }, &quot;public&quot;: true, &quot;created_at&quot;: &quot;2026-12-29T18:40:12Z&quot; }, { &quot;id&quot;: &quot;31809925837&quot;, &quot;type&quot;: &quot;CreateEvent&quot;, &quot;actor&quot;: { &quot;id&quot;: 1253373, &quot;login&quot;: &quot;brianckeegan&quot;, &quot;display_login&quot;: &quot;brianckeegan&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/brianckeegan&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/1253373?&quot; }, &quot;repo&quot;: { &quot;id&quot;: 1155731392, &quot;name&quot;: &quot;brianckeegan/nx-backbone&quot;, &quot;url&quot;: &quot;https://api.github.com/repos/brianckeegan/nx-backbone&quot; }, &quot;payload&quot;: { &quot;ref&quot;: &quot;fix/extreme-weights&quot;, &quot;ref_type&quot;: &quot;branch&quot;, &quot;full_ref&quot;: &quot;refs/heads/fix/extreme-weights&quot;, &quot;master_branch&quot;: &quot;main&quot;, &quot;description&quot;: &quot;Implementation of backbone functions and filtering for complex networks&quot;, &quot;pusher_type&quot;: &quot;user&quot; }, &quot;public&quot;: true, &quot;created_at&quot;: &quot;2026-12-30T01:29:08Z&quot; }, 
+...(중략)...
+: &quot;refs/heads/gh-pages&quot;, &quot;head&quot;: &quot;b52e8b32add22476269f812f5ad90981132524cf&quot;, &quot;before&quot;: &quot;5ef66077840612940c179860bbae6ae06c70936a&quot; }, &quot;public&quot;: true, &quot;created_at&quot;: &quot;2026-12-29T18:40:12Z&quot;, &quot;org&quot;: { &quot;id&quot;: 4369522, &quot;login&quot;: &quot;takenet&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/orgs/takenet&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/4369522?&quot; } }, { &quot;id&quot;: &quot;31809925874&quot;, &quot;type&quot;: &quot;PushEvent&quot;, &quot;actor&quot;: { &quot;id&quot;: 336625277, &quot;login&quot;: &quot;mtaistanbul&quot;, &quot;display_login&quot;: &quot;mtaistanbul&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/mtaistanbul&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/336625277?&quot; }, &quot;repo&quot;: { &quot;id&quot;: 1400450233, &quot;name&quot;: &quot;mtaistanbul/Mtaistanbul.github.io&quot;, &quot;url&quot;: &quot;https://api.github.com/repos/mtaistanbul/Mtaistanbul.github.io&quot; }, &quot;payload&quot;: { &quot;repository_id&quot;: 1400450233, &quot;push_id&quot;: 57558305497, &quot;ref&quot;: &quot;refs/heads/main&quot;, &quot;head&quot;: &quot;14cde80bbcb561b3e7fef3de338081834c675401&quot;, &quot;before&quot;: &quot;072409a15406ef7175c90a56f24ad535f41dea8e&quot; }, &quot;public&quot;: true, &quot;created_at&quot;: &quot;2026-12-30T13:14:58Z&quot; }, { &quot;id&quot;: &quot;31809925882&quot;, &quot;type&quot;: &quot;DeleteEvent&quot;, &quot;actor&quot;: { &quot;id&quot;: 2489735, &quot;login&quot;: &quot;jcg9129&quot;, &quot;display_login&quot;: &quot;jcg9129&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/jcg9129&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/2489735?&quot; }, &quot;repo&quot;: { &quot;id&quot;: 1458925016, &quot;name&quot;: &quot;jcg9129/atl-cpp&quot;, &quot;url&quot;: &quot;https://api.github.com/repos/jcg9129/atl-cpp&quot; }, &quot;payload&quot;: { &quot;ref&quot;: &quot;gcc-bug-ref&quot;, &quot;ref_type&quot;: &quot;branch&quot;, &quot;full_ref&quot;: &quot;refs/heads/gcc-bug-ref&quot;, &quot;pusher_type&quot;: &quot;user&quot; }, &quot;public&quot;: true, &quot;created_at&quot;: &quot;2026-12-29T15:28:52Z&quot; }, { &quot;id&quot;: &quot;31809925883&quot;, &quot;type&quot;: &quot;PushEvent&quot;, &quot;actor&quot;: { &quot;id&quot;: 69723136, &quot;login&quot;: &quot;TemplarGeneral&quot;, &quot;display_login&quot;: &quot;TemplarGeneral&quot;, &quot;gravatar_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://api.github.com/users/TemplarGeneral&quot;, &quot;avatar_url&quot;: &quot;https://avatars.githubusercontent.com/u/69723136?&quot; }, &quot;repo&quot;: { &quot;id&quot;: 1055920953, &quot;name&quot;: &quot;MillenniumDawn/Millennium-Dawn&quot;, &quot;url&quot;: &quot;https://api.github.com/repos/MillenniumDawn/Millennium-Dawn&quot; }, &quot;pa</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; curl -s https://api.github.com/events -o ~/ws/events.json &amp;&amp; python3 - &lt;&lt;&#x27;PY&#x27;</summary><pre></pre><pre>[종료코드 0]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `PY&#x27;)
+</pre></details><details><summary>[4] shell ls -la ~/ws ~/ws/out 2&gt;/dev/null; echo &quot;---&quot;; head -c 200 ~/ws/events.json 2&gt;/dev/null; echo; echo &quot;</summary><pre></pre><pre>[종료코드 0]
+/home/runner/ws:
+total 40
+drwxr-xr-x  3 runner runner  4096 Dec 30 13:38 .
+drwxr-x--- 12 runner runner  4096 Dec 30 13:38 ..
+-rw-r--r--  1 runner runner 25745 Dec 30 13:38 events.json
+drwxr-xr-x  2 runner runner  4096 Dec 30 13:38 out
+
+/home/runner/ws/out:
+total 8
+drwxr-xr-x 2 runner runner 4096 Dec 30 13:38 .
+drwxr-xr-x 3 runner runner 4096 Dec 30 13:38 ..
+---
+[
+  {
+    &quot;id&quot;: &quot;31809951992&quot;,
+    &quot;type&quot;: &quot;PushEvent&quot;,
+    &quot;actor&quot;: {
+      &quot;id&quot;: 37525926,
+      &quot;login&quot;: &quot;jinioh88&quot;,
+      &quot;display_login&quot;: &quot;jinioh88&quot;,
+      &quot;gravatar_id&quot;: &quot;&quot;,
+      &quot;url&quot;: &quot;https:
+---
+Python 3.12.16
+</pre></details><details><summary>[5] write ~/ws/analyze.py</summary><pre>import json, collections
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+with open(&#x27;/home/runner/ws/events.json&#x27;) as f:
+    data = json.load(f)
+
+counts = collections.Counter(e[&#x27;type&#x27;] for e in data)
+print(&#x27;Total events:&#x27;, len(data))
+for k, v in counts.most_common():
+    print(k, v)
+
+items = counts.most_common(10)
+labels = [x[0] for x in items]
+vals = [x[1] for x in items]
+
+plt.figure(figsize=(8, 5))
+plt.bar(labels, vals, color=&#x27;steelblue&#x27;)
+plt.title(&#x27;GitHub Public Events by Type&#x27;)
+plt.xlabel(&#x27;Event Type&#x27;)
+plt.ylabel(&#x27;Count&#x27;)
+plt.xticks(rotation=45, ha=&#x27;right&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;/home/runner/ws/out/github_events.png&#x27;, dpi=150)
+print(&#x27;saved plot&#x27;)</pre><pre>저장함: analyze.py (692자)</pre></details><details><summary>[6] shell python3 ~/ws/analyze.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/analyze.py&quot;, line 2, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[7] shell pip install matplotlib --quiet &amp;&amp; python3 ~/ws/analyze.py &amp;&amp; ls -la ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+Total events: 30
+PushEvent 23
+CreateEvent 7
+saved plot
+total 36
+drwxr-xr-x 2 runner runner  4096 Dec 30 13:39 .
+drwxr-xr-x 3 runner runner  4096 Dec 30 13:38 ..
+-rw-r--r-- 1 runner runner 27356 Dec 30 13:39 github_events.png
+</pre></details></html>
