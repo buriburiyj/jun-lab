@@ -1,0 +1,10 @@
+https://example.com,200,cloudflare,0,0,0,0,0,0.029968
+https://github.com,200,github.com,1,1,1,1,1,0.027840
+https://wikipedia.org,301,mw-web.eqiad.main-66bb8f76c9-jhxlr,1,0,0,0,0,0.022424
+https://nginx.org,200,nginx/1.31.8,1,0,0,0,0,0.074358
+https://google.com,301,gws,0,1,0,0,1,0.029247
+https://stackoverflow.com,302,cloudflare,1,1,0,1,0,0.126067
+https://reddit.com,301,snooserv,1,1,1,0,1,0.021852
+https://naver.com,301,nfront,1,0,0,0,0,0.779342
+https://daum.net,404,,1,0,0,0,0,0.751671
+https://apple.com,301,,0,0,0,0,0,0.019883
