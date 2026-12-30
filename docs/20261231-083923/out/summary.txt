@@ -1,0 +1,26 @@
+rows: 1704
+years: [1952, 1957, 1962, 1967, 1972, 1977, 1982, 1987, 1992, 1997, 2002, 2007]
+countries: 142
+continents: ['Asia', 'Europe', 'Africa', 'Americas', 'Oceania']
+latest year: 2007
+latest year mean lifeExp by continent:
+continent
+Africa      54.81
+Americas    73.61
+Asia        70.73
+Europe      77.65
+Oceania     80.72
+latest year mean gdpPercap by continent:
+continent
+Africa       3089.0
+Americas    11003.0
+Asia        12473.0
+Europe      25054.0
+Oceania     29810.0
+correlation gdpPercap-lifeExp overall: 0.584
+correlation by continent (latest year):
+  Africa: 0.385 (n=52)
+  Americas: 0.591 (n=25)
+  Asia: 0.689 (n=33)
+  Europe: 0.85 (n=30)
+  Oceania: 1.0 (n=2)

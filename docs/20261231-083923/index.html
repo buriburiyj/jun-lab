@@ -1,0 +1,121 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>갭마인더 자료로 소득과 기대수명 관계 분석</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>갭마인더 자료로 소득과 기대수명 관계 분석</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 7번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 갭마인더 공공 자료를 찾아 직접 다운로드하고 분석했다. 1952년부터 2007년까지 5년 단위로 142개국의 인구, 대륙, 기대수명, 1인당 GDP 자료 1704행을 받았다. 판다스로 요약하고 맷플로립으로 그래프 두 장을 그렸다. 2007년 대륙별 평균 기대수명은 오세아니아 80.72세, 유럽 77.65세, 아메리카 73.61세, 아시아 70.73세, 아프리카 54.81세였다. 1인당 GDP 평균은 오세아니아 29810달러, 유럽 25054달러, 아시아 12473달러, 아메리카 11003달러, 아프리카 3089달러였다. 전체 자료에서 1인당 GDP와 기대수명의 상관계수는 0.584로 양의 관계를 보였다. 대륙별로 보면 2007년 유럽이 0.85로 가장 강했고 아프리카는 0.385로 약했다. 결과 파일은 ~/ws/out에 summary.txt, scatter_latest.png, lifeexp_trend.png로 저장했다. 다음에는 더 많은 연도나 다른 지표(아동 사망률 등)를 추가해 추세를 더 자세히見て볼 수 있다.</p><img src="out/lifeexp_trend.png"><img src="out/scatter_latest.png">
+<h2>결과 파일</h2><ul><li><a href="out/lifeexp_trend.png">lifeexp_trend.png</a></li><li><a href="out/scatter_latest.png">scatter_latest.png</a></li><li><a href="out/summary.txt">summary.txt</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting public dataset data analysis project python beginner</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -sI https://raw.githubusercontent.com/plotly/datasets/master/gapminderDataFiveYear.csv | head -</summary><pre></pre><pre>[종료코드 0]
+HTTP/2 200 
+cache-control: max-age=300
+content-security-policy: default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; sandbox
+content-type: text/plain; charset=utf-8
+etag: &quot;be05f319b038ca23b72f3f76540a08979f4cd29e0802799f4ba6fdc95c1f5b15&quot;
+</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; curl -L -o ~/ws/gapminder.csv https://raw.githubusercontent.com/plotly/datasets</summary><pre></pre><pre>[종료코드 0]
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+100  82079 100  82079   0      0  1.22M      0                              0
+100  82079 100  82079   0      0  1.22M      0                              0
+100  82079 100  82079   0      0  1.22M      0                              0
+country,year,pop,continent,lifeExp,gdpPercap
+Afghanistan,1952,8425333,Asia,28.801,779.4453145
+Afghanistan,1957,9240934,Asia,30.332,820.8530296
+1705 /home/runner/ws/gapminder.csv
+</pre></details><details><summary>[4] shell python3 -c &quot;import pandas; import matplotlib; print(&#x27;ok&#x27;)&quot; 2&gt;&amp;1 || pip install pandas matplotlib 2&gt;&amp;</summary><pre></pre><pre>[종료코드 0]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;pandas&#x27;
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, pandas, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.6.0 packaging-26.4 pandas-3.1.2 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[5] shell cd ~/ws &amp;&amp; python3 - &lt;&lt;&#x27;PY&#x27;</summary><pre></pre><pre>[종료코드 0]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `PY&#x27;)
+</pre></details><details><summary>[6] write ~/ws/analyze.py</summary><pre>import pandas as pd
+import matplotlib.pyplot as plt
+import os
+
+df = pd.read_csv(&#x27;gapminder.csv&#x27;)
+out = &#x27;out&#x27;
+os.makedirs(out, exist_ok=True)
+
+lines = []
+lines.append(f&quot;rows: {len(df)}&quot;)
+lines.append(f&quot;years: {sorted(df[&#x27;year&#x27;].unique().tolist())}&quot;)
+lines.append(f&quot;countries: {df[&#x27;country&#x27;].nunique()}&quot;)
+lines.append(f&quot;continents: {df[&#x27;continent&#x27;].unique().tolist()}&quot;)
+latest = int(df[&#x27;year&#x27;].max())
+dlatest = df[df[&#x27;year&#x27;] == latest]
+lines.append(f&quot;latest year: {latest}&quot;)
+lines.append(&quot;latest year mean lifeExp by continent:&quot;)
+lines.append(dlatest.groupby(&#x27;continent&#x27;)[&#x27;lifeExp&#x27;].mean().round(2).to_string())
+lines.append(&quot;latest year mean gdpPercap by continent:&quot;)
+lines.append(dlatest.groupby(&#x27;continent&#x27;)[&#x27;gdpPercap&#x27;].mean().round(0).to_string())
+lines.append(&quot;correlation gdpPercap-lifeExp overall: &quot; + str(round(df[&#x27;gdpPercap&#x27;].corr(df[&#x27;lifeExp&#x27;]), 3)))
+lines.append(&quot;correlation by continent (latest year):&quot;)
+for cont, g in dlatest.groupby(&#x27;continent&#x27;):
+    lines.append(f&quot;  {cont}: {round(g[&#x27;gdpPercap&#x27;].corr(g[&#x27;lifeExp&#x27;]), 3)} (n={len(g)})&quot;)
+open(f&#x27;{out}/summary.txt&#x27;, &#x27;w&#x27;).write(&quot;\n&quot;.join(lines))
+
+plt.figure(figsize=(8, 6))
+for cont, g in dlatest.groupby(&#x27;continent&#x27;):
+    plt.scatter(g[&#x27;gdpPercap&#x27;], g[&#x27;lifeExp&#x27;], label=cont, alpha=0.7, s=40)
+plt.xscale(&#x27;log&#x27;)
+plt.xlabel(&#x27;GDP per capita&#x27;)
+plt.ylabel(&#x27;Life expectancy&#x27;)
+plt.title(f&#x27;Life expectancy vs GDP per capita ({latest})&#x27;)
+plt.legend(title=&#x27;Continent&#x27;)
+plt.tight_layout()
+plt.savefig(f&#x27;{out}/scatter_latest.png&#x27;)
+plt.close()
+
+avg = df.groupby([&#x27;continent&#x27;, &#x27;year&#x27;])[&#x27;lifeExp&#x27;].mean().reset_index()
+plt.figure(figsize=(8, 6))
+for cont, g in avg.groupby(&#x27;continent&#x27;):
+    plt.plot(g[&#x27;year&#x27;], g[&#x27;lifeExp&#x27;], marker=&#x27;o&#x27;, label=cont)
+plt.xlabel(&#x27;Year&#x27;)
+plt.ylabel(&#x27;Average life expectancy&#x27;)
+plt.title(&#x27;Average life expectancy by continent over time&#x27;)
+plt.legend(title=&#x27;Continent&#x27;)
+plt.tight_layout()
+plt.savefig(f&#x27;{out}/lifeexp_trend.png&#x27;)
+plt.close()
+
+print(&quot;\n&quot;.join(lines))
+print(&quot;saved files in&quot;, out)</pre><pre>저장함: analyze.py (1967자)</pre></details><details><summary>[7] shell cd ~/ws &amp;&amp; python3 analyze.py &amp;&amp; ls -l out/</summary><pre></pre><pre>[종료코드 0]
+rows: 1704
+years: [1952, 1957, 1962, 1967, 1972, 1977, 1982, 1987, 1992, 1997, 2002, 2007]
+countries: 142
+continents: [&#x27;Asia&#x27;, &#x27;Europe&#x27;, &#x27;Africa&#x27;, &#x27;Americas&#x27;, &#x27;Oceania&#x27;]
+latest year: 2007
+latest year mean lifeExp by continent:
+continent
+Africa      54.81
+Americas    73.61
+Asia        70.73
+Europe      77.65
+Oceania     80.72
+latest year mean gdpPercap by continent:
+continent
+Africa       3089.0
+Americas    11003.0
+Asia        12473.0
+Europe      25054.0
+Oceania     29810.0
+correlation gdpPercap-lifeExp overall: 0.584
+correlation by continent (latest year):
+  Africa: 0.385 (n=52)
+  Americas: 0.591 (n=25)
+  Asia: 0.689 (n=33)
+  Europe: 0.85 (n=30)
+  Oceania: 1.0 (n=2)
+saved files in out
+total 116
+-rw-r--r-- 1 runner runner 64635 Dec 30 23:40 lifeexp_trend.png
+-rw-r--r-- 1 runner runner 46192 Dec 30 23:40 scatter_latest.png
+-rw-r--r-- 1 runner runner   674 Dec 30 23:40 summary.txt
+</pre></details></html>
