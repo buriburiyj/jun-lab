@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>콘웨이의 라이프 게임 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>콘웨이의 라이프 게임 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 9번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>인터넷에서 콘웨이의 라이프 게임을 찾아 위키피디아에서 규칙을 확인하고 파이썬으로 직접 시뮬레이션을 구현했다. 60x80 격자에서 초기 생존 확률 0.3으로 시작해 10세대까지 시뮬레이션하고, 각 세대를 2x5 그리드로 시각화해 ~/ws/out/game_of_life.png에 저장했다. numpy와 matplotlib을 pip로 설치하는 과정이 필요했다. 라이프 게임의 단순 규칙(과밀과 외로움으로 죽음, 정확히 3개 이웃이면 탄생)만으로도 복잡한 패턴이 만들어지는 것을 확인했다. 다음에는 글라이더 건 같은 특수 패턴을 직접 배치해 장기적인 변화를 관찰해 보고 싶다.</p><img src="out/game_of_life.png">
+<h2>결과 파일</h2><ul><li><a href="out/game_of_life.png">game_of_life.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search 재미있는 리눅스 터미널 실험 파이썬 시각화 프로젝트</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell ls -la ~/ws &amp;&amp; pwd &amp;&amp; uname -a</summary><pre></pre><pre>[종료코드 0]
+total 12
+drwxr-xr-x  3 runner runner 4096 Dec 31 04:54 .
+drwxr-x--- 12 runner runner 4096 Dec 31 04:54 ..
+drwxr-xr-x  2 runner runner 4096 Dec 31 04:54 out
+/home/runner/ws
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+</pre></details><details><summary>[3] fetch https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life</summary><pre></pre><pre>Conway&#x27;s Game of Life - Wikipedia Jump to content Main menu Main menu move to sidebar hide Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents move to sidebar hide (Top) 1 Rules 2 History 3 Analysis Toggle Analysis subsection 3.1 Pattern taxonomy 3.1.1 Oblique spaceships 3.1.2 Self-replication 3.2 Computability theory 3.3 Other disciplines 4 Simulation Toggle Simulation subsection 4.1 History 4.2 Algorithms 4.3 Modern programs 5 Variations 6 In popular culture 7 See also 8 Notes 9 References 10 External links Toggle the table of contents Conway&#x27;s Game of Life 39 languages العربية Azərbaycanca تۆرکجه Български Català Čeština Cymraeg Deutsch Ελληνικά Esperanto Español Euskara فارسی Suomi Français עברית Magyar Interlingua Italiano 日本語 한국어 Latina Lietuvių Latviešu Nederlands Norsk bokmål Polski Português Română Русский Simple English Slovenčina Svenska Türkçe Українська Tiếng Việt Volapük 粵語 中文 Edit links Article Talk English Read Edit View history Save Tools Tools move to sidebar hide Actions Read Edit View history Save General What links here Related changes Upload file Permanent link Page information Cite this page Get shortened URL Switch to legacy parser Print/export Download as PDF Printable version In other projects Abstract Wikipedia Wikimedia Commons Wikidata item Appearance move to sidebar hide From Wikipedia, the free encyclopedia Two-dimensional cellular automaton &quot;Conway game&quot; redirects here. For Conway&#x27;s surreal number game theory, see Surreal number . A single Gosper glider gun creating gliders A screenshot of a puffer-type breeder (red) that leaves glider guns (green) in its wake, which in turn create gliders (blue) ( animation ) The Game of Life , also known as Conway&#x27;s Game of Life (sometimes abbreviated as CGoL ) or simply Li
+...(중략)...
+r diagonally adjacent. At each step in time, the following transitions occur: Any live cell with fewer than two live neighbours dies, as if by underpopulation. Any live cell with two or three live neighbours lives on to the next generation. Any live cell with more than three live neighbours dies, as if by overpopulation. Any dead cell with exactly three live neighbours becomes a live cell, as if by reproduction. [ 4 ] [ 5 ] : 3 This makes it described by the rulestring B3/S23, [ nb 1 ] where the numbers before the slash signify conditions for dead cells becoming alive, and the ones after it signifying survival conditions for cells that are already alive. [ 5 ] : 5 The initial pattern constitutes the seed of the system. The first generation is created by applying the above rules simultaneously to every cell in the seed, live or dead; births and deaths occur simultaneously, and the discrete moment at which this happens is sometimes called a tick . {{cite web|title=NaiveLife Emulated: A reading-order simulation of Life|url=https://conwaylife.com/forums/viewtopic.php?f=11&amp;t=4523&amp;p=128919|website=ConwayLife.com|access-date=29 November 2021|language=en|date=24 May 2020}}&lt;/ref&gt;&lt;ref&gt;{{cite web|last1=Goucher|first1=Adam|title=Re: Thread For Your Accidental Discoveries|url=https://conwaylife.com/forums/viewtopic.php?f=2&amp;t=279&amp;p=13168#p13168|website=ConwayLife.com|access-date=29 November 2021|language=en|archive-date=29 November 2021|archive-url=https://web.archive.org/web/20211129154301/https://www.conwaylife.com/forums/viewtopic.php?f=2&amp;t=279&amp;p=13168#p13168|url-status=live}}&lt;/ref&gt; because it is a common beginners&#x27; mistake among people attempting to program Conway&#x27;s Game of Life.&lt;ref&gt;{{cite web|author1=((Ian07))|title=Re: Strange spaceship that is supposed to be impossible and infinite cell spread|url=https://conwaylife.com/forums/viewtopic.php?f=9&amp;t=4288&amp;p=88701#p88701|archive-date=29 November 2021|archive-url=https://web.archive.org/web/20211129164454/https://conwaylife.com</pre></details><details><summary>[4] write game_of_life.py</summary><pre>import numpy as np
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+import os
+
+os.makedirs(&#x27;/home/runner/ws/out&#x27;, exist_ok=True)
+
+np.random.seed(42)
+rows, cols = 60, 80
+grid = (np.random.rand(rows, cols) &gt; 0.7).astype(int)
+
+def count_neighbors(g):
+    n = np.zeros_like(g)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            if dx == 0 and dy == 0:
+                continue
+            n += np.roll(np.roll(g, dx, axis=0), dy, axis=1)
+    return n
+
+def step(g):
+    n = count_neighbors(g)
+    new = g.copy()
+    new[(g == 1) &amp; ((n &lt; 2) | (n &gt; 3))] = 0
+    new[(g == 0) &amp; (n == 3)] = 1
+    return new
+
+generations = [grid]
+for _ in range(9):
+    grid = step(grid)
+    generations.append(grid)
+
+fig, axes = plt.subplots(2, 5, figsize=(12, 6))
+for i, ax in enumerate(axes.flat):
+    ax.imshow(generations[i], cmap=&#x27;binary&#x27;, interpolation=&#x27;nearest&#x27;)
+    ax.set_title(&#x27;Gen %d&#x27; % i)
+    ax.axis(&#x27;off&#x27;)
+plt.tight_layout()
+plt.savefig(&#x27;/home/runner/ws/out/game_of_life.png&#x27;, dpi=150)
+print(&#x27;saved /home/runner/ws/out/game_of_life.png&#x27;)</pre><pre>저장함: game_of_life.py (1066자)</pre></details><details><summary>[5] shell python3 game_of_life.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/game_of_life.py&quot;, line 1, in &lt;module&gt;
+    import numpy as np
+ModuleNotFoundError: No module named &#x27;numpy&#x27;
+</pre></details><details><summary>[6] shell pip install numpy</summary><pre></pre><pre>[종료코드 0]
+Collecting numpy
+  Downloading numpy-2.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.8 kB)
+Downloading numpy-2.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.4/16.4 MB 121.5 MB/s  0:00:00
+Installing collected packages: numpy
+Successfully installed numpy-2.6.0
+</pre></details><details><summary>[7] shell python3 game_of_life.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;/home/runner/ws/game_of_life.py&quot;, line 2, in &lt;module&gt;
+    import matplotlib
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[8] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Requirement already satisfied: numpy&gt;=1.25 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from matplotlib) (2.6.0)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 108.4 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 153.4 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 322.2 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 166.1 MB/s  0:00:00
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, kiwisolver, fonttools, cycler, contourpy, python-dateutil, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[9] shell python3 game_of_life.py &amp;&amp; ls -la out/</summary><pre></pre><pre>[종료코드 0]
+saved /home/runner/ws/out/game_of_life.png
+total 48
+drwxr-xr-x 2 runner runner  4096 Dec 31 04:55 .
+drwxr-xr-x 3 runner runner  4096 Dec 31 04:55 ..
+-rw-r--r-- 1 runner runner 40472 Dec 31 04:55 game_of_life.png
+</pre></details></html>
