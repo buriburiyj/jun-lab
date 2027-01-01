@@ -1,0 +1,109 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>몬티 홀 문제 시뮬레이션 연구</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>몬티 홀 문제 시뮬레이션 연구</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 6번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>위키백과에서 몬티 홀 문제 원리를 확인한 후, 우분투 터미널에서 파이썬과 매트플롯립을 이용해 1만 회 시뮬레이션을 직접 실행했습니다. 실행 결과, 처음 선택을 유지할 때의 당첨 확률은 약 33.49퍼센트(3349회), 문짝을 바꿀 때의 당첨 확률은 약 66.51퍼센트(6651회)로 나타났습니다. 이는 이론값인 1/3과 2/3에 매우 가깝습니다. 그래프는 out/monty_hall.png에 저장했습니다. 알게 된 점은, 호스트가 빈 문을 열어주는 추가 정보가 있을 때 처음 선택을 고수하는 것보다 문짝을 바꾸는 전략이 당첨 확률을 약 2배로 높인다는 점입니다. 직관과 달리 수학적으로 입증된 반직관적 결과였습니다. 다음에는 문짝 수를 100개 이상으로 늘린 변형 실험이나, 호스트의 행동 규칙을 바꿨을 때 승률이 어떻게 변하는지 추가로 실험해 보고 싶습니다.</p><img src="out/monty_hall.png">
+<h2>결과 파일</h2><ul><li><a href="out/monty_hall.png">monty_hall.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search easy interesting python experiment ubuntu terminal data visualization</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] fetch https://en.wikipedia.org/wiki/Monty_Hall_problem</summary><pre></pre><pre>Monty Hall problem - Wikipedia Jump to content Main menu Main menu move to sidebar hide Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents move to sidebar hide (Top) 1 Paradox Toggle Paradox subsection 1.1 Standard assumptions 1.2 Simple solutions 2 Savant and the media furor 3 Confusion and criticism Toggle Confusion and criticism subsection 3.1 Sources of confusion 3.2 Criticism of the simple solutions 4 Solutions using conditional probability and other solutions Toggle Solutions using conditional probability and other solutions subsection 4.1 Refining the simple solution 4.2 Conditional probability by direct calculation 4.3 Bayes&#x27; theorem 4.4 Solutions by simulation 5 Variants Toggle Variants subsection 5.1 Other host behaviors 5.2 N doors 5.3 Quantum version 6 History 7 See also Toggle See also subsection 7.1 Similar puzzles in probability and decision theory 8 References Toggle References subsection 8.1 Bibliography 9 Further reading 10 External links Toggle the table of contents Monty Hall problem 47 languages አማርኛ العربية Asturianu Azərbaycanca বাংলা Català Čeština Cymraeg Dansk Deutsch Emiliàn e rumagnòl Esperanto Español Eesti Euskara فارسی Suomi Français Galego עברית हिन्दी Magyar Հայերեն Bahasa Indonesia Italiano 日本語 ქართული 한국어 Lietuvių Latviešu Nedersaksies Nederlands Norsk bokmål Polski Português Română Русский සිංහල Simple English Српски / srpski Svenska ไทย Türkçe Українська Tiếng Việt 粵語 中文 Edit links Article Talk English Read Edit View history Save Tools Tools move to sidebar hide Actions Read Edit View history Save General What links here Related changes Upload file Permanent link Page information Cite this page Get shortened URL Switch to legacy parser Print/export Download as PDF Printable version In other projects Wik
+...(중략)...
+itially. The given probabilities depend on specific assumptions about how the host and contestant choose their doors. An important insight is that, with these standard conditions, there is more information about doors 2 and 3 than was available at the beginning of the game when door 1 was chosen by the player: the host&#x27;s action adds value to the door not eliminated, but not to the one chosen by the contestant originally. Another insight is that switching doors is a different action from choosing between the two remaining doors at random, as the former action uses the previous information and the latter does not. Other possible behaviors of the host than the one described can reveal different additional information, or none at all, leading to different probabilities. In her response, Savant states: Suppose there are a million doors, and you pick door #1. Then the host, who knows what&#x27;s behind the doors and will always avoid the one with the prize, opens them all except door #777,777. You&#x27;d switch to that door pretty fast, wouldn&#x27;t you? Many readers of Savant&#x27;s column refused to believe switching is beneficial and rejected her explanation. After the problem appeared in Parade , approximately 10,000 readers, including nearly 1,000 with PhDs , wrote to the magazine, most of them calling Savant wrong. [ 4 ] Even when given explanations, simulations, and formal mathematical proofs, many people still did not accept that switching is the best strategy. [ 5 ] Paul Erdős , one of the most prolific mathematicians in history, remained unconvinced until he was shown a computer simulation demonstrating Savant&#x27;s predicted result. [ 6 ] The problem is a paradox of the veridical type, because the solution is so counterintuitive it can seem absurd but is nevertheless demonstrably true. The Monty Hall problem is mathematically related closely to the earlier three prisoners problem and to the much older Bertrand&#x27;s box paradox . Paradox [ edit ] Steve Selvin wrote a letter to the Americ</pre></details><details><summary>[3] shell mkdir -p ~/ws/out &amp;&amp; cd ~/ws &amp;&amp; python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot; &amp;&amp; pyt</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[4] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.8 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 164.4 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 103.7 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 297.2 MB/s  0:00:00
+Downloading numpy-2.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.4/16.4 MB 122.3 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 103.6 MB/s  0:00:00
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.6.0 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[5] write monty_hall.py</summary><pre>import random
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+trials = 10000
+switch_wins = 0
+stay_wins = 0
+switch_history = []
+stay_history = []
+
+for i in range(1, trials + 1):
+    prize = random.randint(0, 2)
+    choice = random.randint(0, 2)
+    # host opens a door that is not the prize and not the player&#x27;s choice
+    remaining = [d for d in range(3) if d != choice and d != prize]
+    host_opens = random.choice(remaining)
+    # switch choice: the door that is not choice and not host_opens
+    switch_choice = [d for d in range(3) if d != choice and d != host_opens][0]
+
+    if choice == prize:
+        stay_wins += 1
+    if switch_choice == prize:
+        switch_wins += 1
+
+    switch_history.append(switch_wins / i)
+    stay_history.append(stay_wins / i)
+
+print(f&quot;Trials: {trials}&quot;)
+print(f&quot;Stay win rate:  {stay_wins/trials:.4f} ({stay_wins})&quot;)
+print(f&quot;Switch win rate:{switch_wins/trials:.4f} ({switch_wins})&quot;)
+
+plt.figure(figsize=(8, 5))
+plt.plot(range(1, trials + 1), switch_history, label=&#x27;Switch&#x27;, color=&#x27;tab:blue&#x27;)
+plt.plot(range(1, trials + 1), stay_history, label=&#x27;Stay&#x27;, color=&#x27;tab:red&#x27;)
+plt.axhline(2/3, color=&#x27;tab:blue&#x27;, linestyle=&#x27;--&#x27;, alpha=0.5)
+plt.axhline(1/3, color=&#x27;tab:red&#x27;, linestyle=&#x27;--&#x27;, alpha=0.5)
+plt.xlabel(&#x27;Trial number&#x27;)
+plt.ylabel(&#x27;Win rate&#x27;)
+plt.title(&#x27;Monty Hall problem simulation&#x27;)
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig(&#x27;out/monty_hall.png&#x27;, dpi=150)
+print(&quot;Saved out/monty_hall.png&quot;)
+</pre><pre>저장함: monty_hall.py (1476자)</pre></details><details><summary>[6] shell cd ~/ws &amp;&amp; python3 monty_hall.py &amp;&amp; ls -lh out/</summary><pre></pre><pre>[종료코드 0]
+Trials: 10000
+Stay win rate:  0.3349 (3349)
+Switch win rate:0.6651 (6651)
+Saved out/monty_hall.png
+total 48K
+-rw-r--r-- 1 runner runner 48K Jan  1 23:14 monty_hall.png
+</pre></details></html>
