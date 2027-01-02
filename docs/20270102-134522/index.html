@@ -1,0 +1,99 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>서울 날씨 데이터 시각화 실험</title>
+<style>body{font-family:sans-serif;max-width:860px;margin:auto;padding:16px;line-height:1.6}
+pre{background:#f4f4f4;padding:10px;overflow:auto;white-space:pre-wrap;font-size:13px}img{max-width:100%}
+details{border-bottom:1px solid #ddd;padding:4px 0}</style>
+<p><a href="../">← 연구 목록</a></p><h1>서울 날씨 데이터 시각화 실험</h1>
+<p>주제: 인터넷에서 흥미로운 주제를 하나 찾아서 직접 실험해 봐<br>결과: 성공 · 행동 7번 · 모델 nvidia/nemotron-3.5-super-vl-120b-a12b</p>
+<h2>정리</h2><p>오픈 메테오 공개 날씨 API에서 서울의 3일치 시간별 기온, 습도, 풍속 데이터를 curl로 받아 JSON 파일에 저장했다. matplotlib을 설치해 기온, 습도, 풍속을 세 개의 그래프로 그렸고, ~/ws/out/seoul_weather.png에 164KB 크기로 저장했다. 데이터는 72시간 분량이며 기온 범위는 영하 9.8도에서 영하 0.6도였다. API 키 없이도 공개 데이터를 바로 받아 분석할 수 있음을 확인했다. 다음에는 여러 도시를 비교하거나 과거 기상 데이터를 받아 추세를 분석해 볼 수 있다.</p><img src="out/seoul_weather.png">
+<h2>결과 파일</h2><ul><li><a href="out/seoul_weather.png">seoul_weather.png</a></li></ul><h2>작업 기록</h2><details><summary>[1] search interesting public data API experiment computer no key 2024</summary><pre></pre><pre>검색이 막혔어요. 검색어를 바꾸거나, 아는 주소를 fetch 하거나, shell에서 curl을 써 봐.</pre></details><details><summary>[2] shell curl -s &quot;https://api.open-meteo.com/v1/forecast?latitude=37.5665&amp;longitude=126.9780&amp;hourly=temperatu</summary><pre></pre><pre>[종료코드 0]
+{&quot;latitude&quot;:37.55,&quot;longitude&quot;:127.0,&quot;generationtime_ms&quot;:0.07355213165283203,&quot;utc_offset_seconds&quot;:32400,&quot;timezone&quot;:&quot;Asia/Seoul&quot;,&quot;timezone_abbreviation&quot;:&quot;GMT+9&quot;,&quot;elevation&quot;:34.0,&quot;hourly_units&quot;:{&quot;time&quot;:&quot;iso8601&quot;,&quot;temperature_2m&quot;:&quot;°C&quot;,&quot;relativehumidity_2m&quot;:&quot;%&quot;,&quot;windspeed_10m&quot;:&quot;km/h&quot;},&quot;hourly&quot;:{&quot;time&quot;:[&quot;2027-01-02T00:00&quot;,&quot;2027-01-02T01:00&quot;,&quot;2027-01-02T02:00&quot;,&quot;2027-01-02T03:00&quot;,&quot;2027-01-02T04:00&quot;,&quot;2027-01-02T05:00&quot;,&quot;2027-01-02T06:00&quot;,&quot;2027-01-02T07:00&quot;,&quot;2027-01-02T08:00&quot;,&quot;2027-01-02T09:00&quot;,&quot;2027-01-02T10:00&quot;,&quot;2027-01-02T11:00&quot;,&quot;2027-01-02T12:00&quot;,&quot;2027-01-02T13:00&quot;,&quot;2027-01-02T14:00&quot;,&quot;2027-01-02T15:00&quot;,&quot;2027-01-02T16:00&quot;,&quot;2027-01-02T17:00&quot;,&quot;2027-01-02T18:00&quot;,&quot;2027-01-02T19:00&quot;,&quot;2027-01-02T20:00&quot;,&quot;2027-01-02T21:00&quot;,&quot;2027-01-02T22:00&quot;,&quot;2027-01-02T23:00&quot;,&quot;2027-01-03T00:00&quot;,&quot;2027-01-03T01:00&quot;,&quot;2027-01-03T02:00&quot;,&quot;2027-01-03T03:00&quot;,&quot;2027-01-03T04:00&quot;,&quot;2027-01-03T05:00&quot;,&quot;2027-01-03T06:00&quot;,&quot;2027-01-03T07:00&quot;,&quot;2027-01-03T08:00&quot;,&quot;2027-01-03T09:00&quot;,&quot;2027-01-03T10:00&quot;,&quot;2027-01-03T11:00&quot;,&quot;2027-01-03T12:0</pre></details><details><summary>[3] shell python3 -c &quot;import matplotlib; print(matplotlib.__version__)&quot; &amp;&amp; mkdir -p ~/ws/out</summary><pre></pre><pre>[종료코드 1]
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+</pre></details><details><summary>[4] shell pip install matplotlib</summary><pre></pre><pre>[종료코드 0]
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy&gt;=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler&gt;=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools&gt;=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver&gt;=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting numpy&gt;=1.25 (from matplotlib)
+  Downloading numpy-2.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.8 kB)
+Collecting packaging&gt;=20.0 (from matplotlib)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow&gt;=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing&gt;=3 (from matplotlib)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil&gt;=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil&gt;=2.7-&gt;matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 135.3 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 147.9 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 116.1 MB/s  0:00:00
+Downloading numpy-2.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.4/16.4 MB 143.6 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 147.3 MB/s  0:00:00
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, contourpy, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.6.0 packaging-26.4 pillow-13.0.0 pyparsing-3.3.4 python-dateutil-4.0.0 tzdata-2026.6
+</pre></details><details><summary>[5] shell python3 &lt;&lt; &#x27;EOF&#x27;</summary><pre></pre><pre>[종료코드 0]
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `EOF&#x27;)
+</pre></details><details><summary>[6] write ~/ws/plot_weather.py</summary><pre>import json, os
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+from datetime import datetime
+
+path = os.path.expanduser(&#x27;~/ws/weather.json&#x27;)
+with open(path) as f:
+    data = json.load(f)
+
+h = data[&#x27;hourly&#x27;]
+times = [datetime.fromisoformat(t) for t in h[&#x27;time&#x27;]]
+temp = h[&#x27;temperature_2m&#x27;]
+hum = h[&#x27;relativehumidity_2m&#x27;]
+wind = h[&#x27;windspeed_10m&#x27;]
+
+fig, axes = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
+axes[0].plot(times, temp, color=&#x27;tab:red&#x27;, label=&#x27;Temperature (C)&#x27;)
+axes[0].set_ylabel(&#x27;Temperature (C)&#x27;)
+axes[0].legend(); axes[0].grid(True)
+
+axes[1].plot(times, hum, color=&#x27;tab:blue&#x27;, label=&#x27;Relative Humidity (%)&#x27;)
+axes[1].set_ylabel(&#x27;Humidity (%)&#x27;)
+axes[1].legend(); axes[1].grid(True)
+
+axes[2].plot(times, wind, color=&#x27;tab:green&#x27;, label=&#x27;Wind Speed (km/h)&#x27;)
+axes[2].set_ylabel(&#x27;Wind Speed (km/h)&#x27;)
+axes[2].set_xlabel(&#x27;Time&#x27;)
+axes[2].legend(); axes[2].grid(True)
+
+fig.suptitle(&#x27;Seoul Weather Forecast (Open-Meteo)&#x27;)
+fig.autofmt_xdate()
+plt.tight_layout()
+out = os.path.expanduser(&#x27;~/ws/out/seoul_weather.png&#x27;)
+plt.savefig(out, dpi=150)
+print(&#x27;saved&#x27;, out, os.path.getsize(out), &#x27;bytes&#x27;)
+print(&#x27;hours:&#x27;, len(times), &#x27;temp range:&#x27;, min(temp), &#x27;-&#x27;, max(temp))</pre><pre>저장함: plot_weather.py (1193자)</pre></details><details><summary>[7] shell python3 ~/ws/plot_weather.py &amp;&amp; ls -lh ~/ws/out/</summary><pre></pre><pre>[종료코드 0]
+saved /home/runner/ws/out/seoul_weather.png 164393 bytes
+hours: 72 temp range: -9.8 - -0.6
+total 164K
+-rw-r--r-- 1 runner runner 161K Jan  2 04:45 seoul_weather.png
+</pre></details></html>
